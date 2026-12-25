@@ -1,0 +1,36 @@
+{
+  "hero_id": 21,
+  "name": "npc_dota_hero_windrunner",
+  "cn_name": "风行者",
+  "en_name": "Windranger",
+  "role": 4,
+  "role_label": "4号位 (对线压制/超远双捆先手/游走节拍器)",
+  "patch": "7.42",
+  "is_flex_core_in_pubs": true,
+  "recommended_facet": "7.42版本已精简整合原命石机制 (内置先天【清风徐来】突破移速上限且免疫极限减速)",
+  "facet_reason": "风步+先天移速地板值让4号位风行在前期抢符、封野与残局拉扯中拥有顶级机动性。",
+  "skill_build": "1级E(风步)对拼无伤换血或1级W(强力击)抢远程兵，2级补齐W+E，3级点Q(束缚击)；主W副Q，有大点大。",
+  "item_progression_summary": "魔杖+鞋子(游走绿鞋/进攻假腿) → 7.42高分4号位主流三件套：【精华蒸馏器(1775金，骨灰升级提供真视留人)】+【圣化裹布(2600金，移速加成完美契合先天且抗爆发)】或【阿托斯(2250金，稳定接3.3秒双捆)/推推】 → 中后期必补【跳刀】(秒双捆开团)+【魔晶(狂风推人救大哥/断高地)】+【BKB/散失(仅大顺风转半核)】。",
+  "recommended_utility_items": [
+    "essence_distiller",
+    "consecrated_wraps",
+    "rod_of_atos",
+    "force_staff",
+    "blink",
+    "aghanims_shard",
+    "cyclone",
+    "solar_crest"
+  ],
+  "discouraged_greedy_items_when_behind": [
+    "maelstrom",
+    "monkey_king_bar",
+    "greater_crit",
+    "desolator"
+  ],
+  "pos4_benchmarks": {
+    "first_core_item_sec": 940,
+    "max_avg_deaths": 6.0,
+    "target_kill_participation": 0.63
+  },
+  "high_mmr_habits": "1) 4号位风行最忌讳“把自己当2号位打”——开大招追着人冲进敌方塔下或人堆吃控制暴毙（看你最近风行9/11/23那局就是高击杀伴随高阵亡）；2) 4号位风行的灵魂是【跳刀/阿托斯先手双捆】+【魔晶狂风救人分割战场】，大招用来打信息位或拆眼拆塔，不要为了贪一点平A伤害放弃安全站位；3) 强力击可开树路+53秒远程双拉野点。"
+}

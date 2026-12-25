@@ -1,0 +1,50 @@
+{
+  "account_id": 173389887,
+  "rank_name": "万古流芳 1 (Ancient 1)",
+  "estimated_mmr": 3900,
+  "target_rank_name": "超凡入圣 1 (Divine 1)",
+  "target_mmr": 4650,
+  "target_benchmark_percentile": 0.75,
+  "peer_benchmark_percentile": 0.55,
+  "primary_role": 4,
+  "primary_role_name": "4号位 (游走/软辅 Soft Support)",
+  "initial_lookback_matches": 60,
+  "benchmark_heroes": [
+    {
+      "hero_id": 119,
+      "name": "npc_dota_hero_dark_willow",
+      "cn_name": "邪影芳灵 (小花仙)",
+      "en_name": "Dark Willow",
+      "role": 4
+    },
+    {
+      "hero_id": 121,
+      "name": "npc_dota_hero_grimstroke",
+      "cn_name": "天涯墨客",
+      "en_name": "Grimstroke",
+      "role": 4
+    },
+    {
+      "hero_id": 123,
+      "name": "npc_dota_hero_hoodwink",
+      "cn_name": "森海飞霞 (小松鼠)",
+      "en_name": "Hoodwink",
+      "role": 4
+    },
+    {
+      "hero_id": 21,
+      "name": "npc_dota_hero_windrunner",
+      "cn_name": "风行者",
+      "en_name": "Windranger",
+      "role": 4
+    }
+  ],
+  "match_filter": {
+    "allowed_lobby_types": [0, 1, 2, 7, 9],
+    "allowed_game_modes": [1, 2, 3, 4, 5, 16, 22],
+    "excluded_game_modes": [7, 9, 11, 13, 15, 18, 19, 20, 21, 23],
+    "min_duration_seconds": 600,
+    "include_party": true,
+    "include_inhouse_league": true
+  }
+}

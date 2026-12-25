@@ -1,0 +1,37 @@
+{
+  "hero_id": 123,
+  "name": "npc_dota_hero_hoodwink",
+  "cn_name": "森海飞霞 (小松鼠)",
+  "en_name": "Hoodwink",
+  "role": 4,
+  "role_label": "4号位 (树林高机动先手/破被动爆发软辅)",
+  "patch": "7.42",
+  "is_flex_core_in_pubs": true,
+  "recommended_facet": "7.42版本已精简整合原命石机制 (内置先天【迷雾林旅人】靠近树木概率偏转攻击)",
+  "facet_reason": "贴树站位天然克制敌方5号位平A换血与物理点杀，边路树林拉扯上限极高。",
+  "skill_build": "1级Q(橡果冲击)种树配合2级W(野地奇袭)稳定捆眩，3级点1级E(密林奔走)保命；主W副Q，6级点大招(神枪在手，关键破被动Break手段)。",
+  "item_progression_summary": "鞋子+魔杖 → 7.42版本4号位最热门首件【精华蒸馏器(1775金，骨灰升级，给捆住目标挂真视+持续伤害)】+ 秘法鞋 → 第二件补【推推(2200金)/长盾Pavise/圣化裹布(2600金)】或顺风先手【阿托斯/跳刀】 → 后期补【魔晶/羊刀/微光】。",
+  "recommended_utility_items": [
+    "essence_distiller",
+    "force_staff",
+    "consecrated_wraps",
+    "pavise",
+    "blink",
+    "rod_of_atos",
+    "cyclone",
+    "glimmer_cape",
+    "aghanims_shard"
+  ],
+  "discouraged_greedy_items_when_behind": [
+    "maelstrom",
+    "desolator",
+    "greater_crit",
+    "gleipnir"
+  ],
+  "pos4_benchmarks": {
+    "first_core_item_sec": 920,
+    "max_avg_deaths": 5.8,
+    "target_kill_participation": 0.62
+  },
+  "high_mmr_habits": "1) 注意7.42版本【缚灵索(Gleipnir)】由阿托斯+精气之球+裂隙石合成，不再由小电锤合成！4号位小松鼠逆风切忌裸憋小电锤抢大哥钱且毫无救人能力，优先1775金【精华蒸馏器】+推推/跳刀；2) 凭借E穿树林在边路深线断兵或插敌方三角区高台眼，逼敌方回防但绝不恋战；3) 大招留给敌方刚背兽/幽鬼/人马/PA等核心被动怪打Break破被动。"
+}

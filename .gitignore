@@ -1,0 +1,16 @@
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.venv/
+venv/
+
+# Raw OpenDota API cache (~9MB+, reproducible via `python main.py sync`)
+# Note: Long-term SQLite DB (`data/dota_history.db`), exports (`data/exports/`),
+# growth ledger (`journal/`), guides (`reference/`), and `reports/` ARE tracked for remote access!
+data/raw/
+
+# OS files
+.DS_Store
+Thumbs.db

@@ -1,0 +1,35 @@
+{
+  "hero_id": 121,
+  "name": "npc_dota_hero_grimstroke",
+  "cn_name": "天涯墨客",
+  "en_name": "Grimstroke",
+  "role": 4,
+  "role_label": "4号位 (远距消耗/双大招联动/驱散救人辅)",
+  "patch": "7.42",
+  "is_flex_core_in_pubs": false,
+  "recommended_facet": "7.42版本已精简整合原命石机制 (内置先天【墨迹】攻击与技能留视野轨迹)",
+  "facet_reason": "7.42版本移除了墨客旧版命石分支，先天【墨迹】命中敌方留墨水视野，配合7.42新小件【血腥投石索(925金)】前期留人能力极强。",
+  "skill_build": "配近战冲脸3号位(如斧王/人马/大圣/斯温)可1级W(墨涌)2级Q；常规线主Q(命运之笔)推线清幻象+副W或副E(幻影之拥)，6级必点缚魂。",
+  "item_progression_summary": "魔杖+秘法鞋(必出，支撑高频Q推线) → 顺风进攻可过渡【血腥投石索(925金)】 → 首件核心装【微光披风(2150金)】或【以太透镜(2100金)/推推(2200金)】+ 【阿哈利姆魔晶(1400金，墨涌强驱散救大哥神技)】 → 中后期补【跳刀】(精准双缚魂)与【A杖(暗黑绘卷克制敌方物理大核)】。",
+  "recommended_utility_items": [
+    "glimmer_cape",
+    "aether_lens",
+    "force_staff",
+    "blink",
+    "aghanims_shard",
+    "ghost",
+    "aeon_disk",
+    "ultimate_scepter"
+  ],
+  "discouraged_greedy_items_when_behind": [
+    "octarine_core",
+    "dagon_5",
+    "refresher"
+  ],
+  "pos4_benchmarks": {
+    "first_core_item_sec": 960,
+    "max_avg_deaths": 6.5,
+    "target_kill_participation": 0.64
+  },
+  "high_mmr_habits": "1) 墨客是无位移脆皮法师，阵亡过多的头号原因是走太靠前挂E/大招——牢记Q施法距离极远，团战始终站在己方3号位身后700~900码；2) 15分钟后优先攒1400金买【魔晶】，给切入大哥套带驱散+回血的墨涌胜过一切输出装；3) 10~18分钟用两个Q快速收掉没人要的危险塔前线，既守塔又能稳定15分钟掏出微光/以太/跳刀。"
+}

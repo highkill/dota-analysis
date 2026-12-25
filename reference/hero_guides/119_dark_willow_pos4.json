@@ -1,0 +1,37 @@
+{
+  "hero_id": 119,
+  "name": "npc_dota_hero_dark_willow",
+  "cn_name": "邪影芳灵 (小花仙)",
+  "en_name": "Dark Willow",
+  "role": 4,
+  "role_label": "4号位 (游走/反手阵地软辅)",
+  "patch": "7.42",
+  "is_flex_core_in_pubs": false,
+  "recommended_facet": "7.42版本已精简整合原命石机制 (内置先天【仙灵之尘】暗影之境回血回蓝翻倍)",
+  "facet_reason": "7.42版本移除了旧版三选一命石，核心玩法围绕先天【仙灵之尘】利用暗影之境(W)无目标状态高频换血续航。",
+  "skill_build": "1级Q(荆棘迷宫)抢符/封路，2级W(暗影之境)，主W副Q，4级补1级E(诅咒王冠)，6级点大招(作祟/恐吓)。",
+  "item_progression_summary": "出门真眼封小野+魔棒+风灵纹/榴弹 → 绿鞋(或秘法) → 7.42版本核心高性价比装【精华蒸馏器(1775金，骨灰升级，提供陷阱真视+回血)】或【吹风(2600金，稳定接E+Q且自保解沉默)】 → 中后期补【跳刀】先手恐吓 + 【圣化裹布(2600金，移速+360全伤护盾)/推推/盘子】。",
+  "recommended_utility_items": [
+    "essence_distiller",
+    "cyclone",
+    "blink",
+    "consecrated_wraps",
+    "force_staff",
+    "glimmer_cape",
+    "aeon_disk",
+    "aether_lens",
+    "spirit_vessel"
+  ],
+  "discouraged_greedy_items_when_behind": [
+    "ultimate_scepter",
+    "moon_shard",
+    "octarine_core",
+    "sheepstick"
+  ],
+  "pos4_benchmarks": {
+    "first_core_item_sec": 930,
+    "max_avg_deaths": 6.0,
+    "target_kill_participation": 0.62
+  },
+  "high_mmr_habits": "1) 对线期绝不交完W还硬站在兵线前平A，W进入冷却立刻退回树林吃先天回血；2) 团战第一任务是用Q(荆棘迷宫)+恐吓分割敌方后排与冲脸核，而不是开W冲前排单杀被反秒；3) 逆风局严禁裸憋4200金A杖，先出吹风/精华蒸馏器/推推保证活下来打出第二套Q+E+W。"
+}
