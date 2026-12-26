@@ -21,7 +21,7 @@ def _esc(val: Any) -> str:
 
 
 def _build_radar_svg(scores: Dict[str, int]) -> str:
-    """Render a 5-axis SVG Radar Chart comparing Player Current vs Peer (65) vs Target Divine (80)."""
+    """Render a 5-axis SVG Radar Chart comparing Player Current vs Peer (65) vs Target Divine (80) on bright cards."""
     axes = [
         ("英雄池与版本", scores.get("hero_pool", 60)),
         ("前10分钟对线", scores.get("laning", 60)),
@@ -29,7 +29,7 @@ def _build_radar_svg(scores: Dict[str, int]) -> str:
         ("团战参战与生存", scores.get("teamfight_survival", 60)),
         ("视野反制与资源", scores.get("vision_objective", 60)),
     ]
-    cx, cy, radius = 190.0, 175.0, 118.0
+    cx, cy, radius = 190.0, 175.0, 116.0
     n = len(axes)
 
     def pt(idx: int, val_pct: float) -> tuple[float, float]:
@@ -40,15 +40,16 @@ def _build_radar_svg(scores: Dict[str, int]) -> str:
     grid_polys = []
     for ring in (25, 50, 65, 80, 100):
         pts = " ".join(f"{pt(i, ring)[0]:.1f},{pt(i, ring)[1]:.1f}" for i in range(n))
-        stroke = "#334155" if ring not in (65, 80) else ("#64748b" if ring == 65 else "#f59e0b")
+        stroke = "#e2e8f0" if ring not in (65, 80) else ("#94a3b8" if ring == 65 else "#f59e0b")
         dash = 'stroke-dasharray="4,3"' if ring in (65, 80) else ""
-        grid_polys.append(f'<polygon points="{pts}" fill="none" stroke="{stroke}" stroke-width="1" {dash}/>')
+        fill = "rgba(248,250,252,0.7)" if ring == 100 else "none"
+        grid_polys.append(f'<polygon points="{pts}" fill="{fill}" stroke="{stroke}" stroke-width="1.1" {dash}/>')
 
     spokes = []
     labels = []
     for i, (label, val) in enumerate(axes):
         x_end, y_end = pt(i, 100)
-        spokes.append(f'<line x1="{cx}" y1="{cy}" x2="{x_end:.1f}" y2="{y_end:.1f}" stroke="#334155" stroke-width="1"/>')
+        spokes.append(f'<line x1="{cx}" y1="{cy}" x2="{x_end:.1f}" y2="{y_end:.1f}" stroke="#e2e8f0" stroke-width="1"/>')
         lx, ly = pt(i, 123)
         anchor = "middle"
         if lx < cx - 25:
@@ -56,14 +57,14 @@ def _build_radar_svg(scores: Dict[str, int]) -> str:
         elif lx > cx + 25:
             anchor = "start"
         labels.append(
-            f'<text x="{lx:.1f}" y="{ly:.1f}" fill="#e2e8f0" font-size="12" text-anchor="{anchor}" dominant-baseline="middle">'
+            f'<text x="{lx:.1f}" y="{ly:.1f}" fill="#1e293b" font-size="12" font-weight="600" text-anchor="{anchor}" dominant-baseline="middle">'
             f'{_esc(label)} ({val})</text>'
         )
 
     divine_pts = " ".join(f"{pt(i, 80)[0]:.1f},{pt(i, 80)[1]:.1f}" for i in range(n))
     player_pts = " ".join(f"{pt(i, v)[0]:.1f},{pt(i, v)[1]:.1f}" for i, (_, v) in enumerate(axes))
     dots = "".join(
-        f'<circle cx="{pt(i, v)[0]:.1f}" cy="{pt(i, v)[1]:.1f}" r="4" fill="#38bdf8" stroke="#0f172a" stroke-width="1.5"/>'
+        f'<circle cx="{pt(i, v)[0]:.1f}" cy="{pt(i, v)[1]:.1f}" r="4.5" fill="#2563eb" stroke="#ffffff" stroke-width="1.8"/>'
         for i, (_, v) in enumerate(axes)
     )
 
@@ -71,16 +72,16 @@ def _build_radar_svg(scores: Dict[str, int]) -> str:
     <svg viewBox="0 0 380 355" class="radar-svg" role="img" aria-label="五维能力雷达图">
       {''.join(grid_polys)}
       {''.join(spokes)}
-      <polygon points="{divine_pts}" fill="rgba(245, 158, 11, 0.06)" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="5,3"/>
-      <polygon points="{player_pts}" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="2.5"/>
+      <polygon points="{divine_pts}" fill="rgba(245, 158, 11, 0.08)" stroke="#d97706" stroke-width="1.5" stroke-dasharray="5,3"/>
+      <polygon points="{player_pts}" fill="rgba(37, 99, 235, 0.18)" stroke="#2563eb" stroke-width="2.5"/>
       {dots}
       {''.join(labels)}
-      <g transform="translate(16, 336)" font-size="11" fill="#94a3b8">
-        <rect x="0" y="-8" width="10" height="10" fill="rgba(56,189,248,0.5)" stroke="#38bdf8"/>
+      <g transform="translate(16, 338)" font-size="11" fill="#475569" font-weight="500">
+        <rect x="0" y="-8" width="10" height="10" rx="2" fill="rgba(37,99,235,0.28)" stroke="#2563eb" stroke-width="1.4"/>
         <text x="15" y="0">当前基线</text>
         <line x1="80" y1="-3" x2="96" y2="-3" stroke="#64748b" stroke-width="1.5" stroke-dasharray="3,2"/>
         <text x="101" y="0">万古同段(65)</text>
-        <line x1="185" y1="-3" x2="201" y2="-3" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4,2"/>
+        <line x1="185" y1="-3" x2="201" y2="-3" stroke="#d97706" stroke-width="1.5" stroke-dasharray="4,2"/>
         <text x="206" y="0">超凡目标线(80)</text>
       </g>
     </svg>
@@ -92,7 +93,7 @@ def _build_rolling_line_svg(
     key: str,
     title: str,
     target_line: Optional[float] = None,
-    color: str = "#38bdf8",
+    color: str = "#2563eb",
     unit: str = "",
 ) -> str:
     pts_raw = [(r["index"], r[key], r.get("hero_cn", ""), r.get("match_date", "")) for r in rolling if r.get(key) is not None]
@@ -100,7 +101,7 @@ def _build_rolling_line_svg(
         return f'<div class="empty-chart">{_esc(title)}：样本不足</div>'
 
     w, h = 520.0, 200.0
-    pad_l, pad_r, pad_t, pad_b = 44.0, 18.0, 26.0, 30.0
+    pad_l, pad_r, pad_t, pad_b = 46.0, 18.0, 24.0, 28.0
     vals = [float(p[1]) for p in pts_raw]
     if target_line is not None:
         vals.append(target_line)
@@ -117,30 +118,33 @@ def _build_rolling_line_svg(
         y = pad_t + (h - pad_t - pad_b) * (1.0 - (val - vmin) / max(0.01, vmax - vmin))
         return x, y
 
-    poly = " ".join(f"{xy(i, float(p[1]))[0]:.1f},{xy(i, float(p[1]))[1]:.1f}" for i, p in enumerate(pts_raw))
+    pts_xy = [xy(i, float(p[1])) for i, p in enumerate(pts_raw)]
+    poly = " ".join(f"{px:.1f},{py:.1f}" for px, py in pts_xy)
+    area_poly = f"{pts_xy[0][0]:.1f},{h - pad_b:.1f} " + poly + f" {pts_xy[-1][0]:.1f},{h - pad_b:.1f}"
+
     grid_lines = []
     for step in range(4):
         gv = vmin + (vmax - vmin) * (step / 3.0)
         _, gy = xy(0, gv)
         grid_lines.append(
-            f'<line x1="{pad_l}" y1="{gy:.1f}" x2="{w - pad_r}" y2="{gy:.1f}" stroke="#1e293b" stroke-width="1"/>'
-            f'<text x="{pad_l - 6}" y="{gy + 4:.1f}" fill="#64748b" font-size="10" text-anchor="end">{gv:.1f}{unit}</text>'
+            f'<line x1="{pad_l}" y1="{gy:.1f}" x2="{w - pad_r}" y2="{gy:.1f}" stroke="#e2e8f0" stroke-width="1"/>'
+            f'<text x="{pad_l - 6}" y="{gy + 4:.1f}" fill="#64748b" font-size="10.5" text-anchor="end">{gv:.1f}{unit}</text>'
         )
 
     target_svg = ""
     if target_line is not None:
         _, ty = xy(0, target_line)
         target_svg = (
-            f'<line x1="{pad_l}" y1="{ty:.1f}" x2="{w - pad_r}" y2="{ty:.1f}" stroke="#f59e0b" stroke-width="1.4" stroke-dasharray="5,3"/>'
-            f'<text x="{w - pad_r - 4}" y="{ty - 5:.1f}" fill="#f59e0b" font-size="10" text-anchor="end">目标 {target_line}{unit}</text>'
+            f'<line x1="{pad_l}" y1="{ty:.1f}" x2="{w - pad_r}" y2="{ty:.1f}" stroke="#d97706" stroke-width="1.5" stroke-dasharray="5,3"/>'
+            f'<text x="{w - pad_r - 4}" y="{ty - 5:.1f}" fill="#b45309" font-size="10.5" font-weight="600" text-anchor="end">目标 {target_line}{unit}</text>'
         )
 
     circles = []
     for i, (idx_num, val, hcn, mdate) in enumerate(pts_raw):
-        cx, cy = xy(i, float(val))
+        cx, cy = pts_xy[i]
         if i % max(1, n // 15) == 0 or i == n - 1:
             circles.append(
-                f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="3" fill="{color}">'
+                f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="3.6" fill="{color}" stroke="#ffffff" stroke-width="1.5">'
                 f'<title>第{idx_num}场 ({mdate} {hcn}): {val}{unit}</title></circle>'
             )
 
@@ -151,13 +155,14 @@ def _build_rolling_line_svg(
     return f"""
     <div class="chart-box">
       <div class="chart-header">
-        <span>{_esc(title)} (10场滚动均值)</span>
+        <span><strong>{_esc(title)}</strong> <small>(10场滚动均值)</small></span>
         <strong style="color:{color}">当前: {last_val}{unit}</strong>
       </div>
       <svg viewBox="0 0 {w} {h}" class="line-svg">
+        <polygon points="{area_poly}" fill="{color}" fill-opacity="0.08"/>
         {''.join(grid_lines)}
         {target_svg}
-        <polyline fill="none" stroke="{color}" stroke-width="2.3" points="{poly}"/>
+        <polyline fill="none" stroke="{color}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" points="{poly}"/>
         {''.join(circles)}
         <text x="{pad_l}" y="{h - 8}" fill="#64748b" font-size="10">最早 ({_esc(first_date)})</text>
         <text x="{w - pad_r}" y="{h - 8}" fill="#64748b" font-size="10" text-anchor="end">最新 ({_esc(last_date)})</text>

@@ -62,20 +62,31 @@ class TestModule4Assemblers(unittest.TestCase):
 
         svg_map = render_tactical_minimap_svg(fb)
         self.assertIn("<svg", svg_map)
+        self.assertIn("dota_map_740.webp", svg_map)
         self.assertIn("假眼", svg_map)
 
         svg_curve = render_gold_macro_curve_svg(fb)
         self.assertIn("<polyline", svg_curve)
 
         asm = DeepMatchReviewAssembler()
+        card_html = asm.assemble_html_card(
+            fb, rep, archetype_tag="测试概要卡", standalone_link="./matches/match_9159817415.html", card_index=1
+        )
+        self.assertIn("match-dossier-card", card_html)
+        self.assertIn("toggleMatchCard", card_html)
+        self.assertIn("完整复盘", card_html)
+
         with tempfile.TemporaryDirectory() as tmp:
-            paths = asm.save_standalone_match_files(fb, rep, out_dir=tmp)
+            matches_dir = Path(tmp) / "matches"
+            paths = asm.save_standalone_match_files(fb, rep, out_dir=matches_dir)
             md_content = Path(paths["md"]).read_text(encoding="utf-8")
             html_content = Path(paths["html"]).read_text(encoding="utf-8")
+            self.assertTrue((Path(tmp) / "assets" / "dota_map_740.webp").exists())
             self.assertIn("做得好的地方", md_content)
             self.assertIn("逐波大团战完整过程审计", md_content)
             self.assertIn("每次阵亡五维环境审计", md_content)
             self.assertIn("minimap-svg", html_content)
+            self.assertIn("../assets/dota_map_740.webp", html_content)
 
 
 if __name__ == "__main__":

@@ -1,6 +1,8 @@
 """V2 Dashboard, Coaching Report & Long-Term Growth Ledger Assemblers (Module 4).
-Integrates symmetric Strengths (Keep Doing) + Weaknesses (Causal Fixes), 5-Scenario Macro Scores,
-and full V2 Deep Match Review Cards with SVG Minimaps.
+Daylight Tactical Studio Edition:
+  - Bright, refined porcelain-and-slate visual design
+  - Distinct, collapsible Match Dossier Summary Cards on Tab 1 (with Expand All / Collapse All + Result Filters + Direct Jump to Standalone Dossier)
+  - Real Dota 2 7.40+ terrain basemap in `reports/assets/dota_map_740.webp`
 """
 
 from __future__ import annotations
@@ -11,7 +13,11 @@ import json
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
-from src.assemblers.match_review_assembler import DeepMatchReviewAssembler, SHARED_V2_REVIEW_CSS
+from src.assemblers.match_review_assembler import (
+    DeepMatchReviewAssembler,
+    SHARED_V2_REVIEW_CSS,
+    ensure_minimap_asset,
+)
 from src.features.entities import MatchFeatureBundle
 from src.report_generator import _build_radar_svg, _build_rolling_line_svg
 from src.strategies.base import MatchStrategyReport
@@ -49,6 +55,8 @@ class V2ReportAssembler:
         snapshots_history: List[Dict[str, Any]],
         active_goals: List[Dict[str, Any]],
     ) -> Dict[str, str]:
+        ensure_minimap_asset(self.reports_dir)
+
         date_str = datetime.now(tz=CST).strftime("%Y%m%d")
         html_path = self.reports_dir / f"dashboard_{date_str}.html"
         latest_html_path = self.reports_dir / "latest_dashboard.html"
@@ -56,16 +64,24 @@ class V2ReportAssembler:
         growth_log_path = self.journal_dir / "growth_log.md"
         milestones_path = self.journal_dir / "milestones.json"
 
-        # 1. Generate standalone deep match review files & inline HTML cards
+        # 1. Generate standalone deep match review files & collapsible summary cards
         review_html_cards: List[str] = []
         review_md_blocks: List[str] = []
-        for tag_label, fb, s_rep in deep_reviews:
+        for idx, (tag_label, fb, s_rep) in enumerate(deep_reviews, start=1):
             self.match_asm.save_standalone_match_files(
                 fb, s_rep, out_dir=self.matches_report_dir, archetype_tag=tag_label
             )
             rel_link = f"./matches/match_{fb.match_id}.html"
             review_html_cards.append(
-                self.match_asm.assemble_html_card(fb, s_rep, archetype_tag=tag_label, standalone_link=rel_link)
+                self.match_asm.assemble_html_card(
+                    fb,
+                    s_rep,
+                    archetype_tag=tag_label,
+                    standalone_link=rel_link,
+                    card_index=idx,
+                    default_expanded=False,
+                    map_image_href="./assets/dota_map_740.webp",
+                )
             )
             review_md_blocks.append(
                 self.match_asm.assemble_markdown(fb, s_rep, archetype_tag=tag_label)
@@ -282,10 +298,10 @@ class V2ReportAssembler:
         tsum = analysis.get("tactical_summary", {})
         radar_svg = _build_radar_svg(analysis.get("dimension_scores", {}))
 
-        chart_wr = _build_rolling_line_svg(rolling_series, "rolling_win_rate", "胜率趋势", target_line=55.0, color="#34d399", unit="%")
-        chart_deaths = _build_rolling_line_svg(rolling_series, "rolling_deaths", "场均死亡趋势 (越低越好)", target_line=6.5, color="#f87171", unit="")
-        chart_kp = _build_rolling_line_svg(rolling_series, "rolling_kp", "参战率趋势", target_line=63.0, color="#38bdf8", unit="%")
-        chart_core = _build_rolling_line_svg(rolling_series, "rolling_first_core_min", "首件核心装时间 (越早越好)", target_line=15.5, color="#c084fc", unit="m")
+        chart_wr = _build_rolling_line_svg(rolling_series, "rolling_win_rate", "胜率趋势", target_line=55.0, color="#059669", unit="%")
+        chart_deaths = _build_rolling_line_svg(rolling_series, "rolling_deaths", "场均死亡趋势 (越低越好)", target_line=6.5, color="#e11d48", unit="")
+        chart_kp = _build_rolling_line_svg(rolling_series, "rolling_kp", "参战率趋势", target_line=63.0, color="#2563eb", unit="%")
+        chart_core = _build_rolling_line_svg(rolling_series, "rolling_first_core_min", "首件核心装时间 (越早越好)", target_line=15.5, color="#7c3aed", unit="m")
 
         strengths_cards = "".join(
             f"""
@@ -310,7 +326,7 @@ class V2ReportAssembler:
         )
 
         queue_rows = "".join(
-            f"<tr><td>{_esc(q['label'])}</td><td>{q['matches']}</td><td>{q['wins']}-{q['losses']}</td>"
+            f"<tr><td><strong>{_esc(q['label'])}</strong></td><td>{q['matches']}</td><td>{q['wins']}-{q['losses']}</td>"
             f"<td class='{'good' if q['win_rate']>=52 else ('bad' if q['win_rate']<48 else '')}'>{q['win_rate']}%</td>"
             f"<td>{q['avg_deaths']}</td><td>{q['avg_kp']}%</td><td>{q['avg_kda']}</td></tr>"
             for q in analysis.get("queue_breakdown", [])
@@ -321,7 +337,7 @@ class V2ReportAssembler:
             f"<td>{h['wins']}-{h['losses']}</td>"
             f"<td class='{'good' if h['win_rate']>=55 else ('bad' if h['win_rate']<=42 else '')}'>{h['win_rate']}%</td>"
             f"<td>{h['avg_kda']}</td><td>{h['avg_deaths']}</td><td>{h['avg_kp']}%</td><td>{h['avg_gpm']}</td></tr>"
-            for h in analysis.get("hero_matrix", [])[:18]
+            for h in analysis.get("hero_matrix", [])[:12]
         )
 
         bench_cards = []
@@ -354,23 +370,34 @@ class V2ReportAssembler:
                 """
                 if guide else ""
             )
-            bench_cards.append(f'<div class="card"><h3>{_esc(ev["hero_cn"])} <small>{_esc(ev.get("en_name",""))}</small></h3>{stats_html}{guide_html}</div>')
+            bench_cards.append(
+                f'<div class="card"><h3>{_esc(ev["hero_cn"])} <small style="color:#64748b;font-weight:500;">{_esc(ev.get("en_name",""))}</small></h3>{stats_html}{guide_html}</div>'
+            )
 
-        goal_cards = "".join(
-            f"""
-            <div class="goal-card">
-              <div class="goal-top"><span class="tag">{_esc(g['category'])}</span><span class="tier-tag">{_esc(g.get('status','pending').upper())}</span></div>
-              <h4>{_esc(g['description'])}</h4>
-              <div class="fb-ev">基线: <b>{g.get('baseline_value')}</b> → 当前: <b>{g.get('current_value')}</b> | 验收线: <b>{g['operator']} {g.get('target_value')}</b></div>
-              <p style="font-size:12px;color:#94a3b8;margin:6px 0 0;">{_esc(g['action_plan'])}</p>
-            </div>
-            """
-            for g in active_goals
-        )
+        status_label_map = {
+            "achieved": ("已达标", "win-badge"),
+            "improving": ("改善中", "tag"),
+            "needs_work": ("待突破", "loss-badge"),
+            "pending": ("基线跟踪", "tier-tag"),
+        }
+        goal_cards_list = []
+        for g in active_goals:
+            st_cn, st_cls = status_label_map.get(str(g.get("status", "pending")), ("跟踪中", "tier-tag"))
+            goal_cards_list.append(
+                f"""
+                <div class="goal-card">
+                  <div class="goal-top"><span class="tag">{_esc(g['category'])}</span><span class="{st_cls}">{st_cn}</span></div>
+                  <h4>{_esc(g['description'])}</h4>
+                  <div class="fb-ev">基线: <b>{g.get('baseline_value')}</b> → 当前: <b>{g.get('current_value')}</b> | 验收线: <b>{g['operator']} {g.get('target_value')}</b></div>
+                  <p style="font-size:12px;color:#64748b;margin:7px 0 0;">{_esc(g['action_plan'])}</p>
+                </div>
+                """
+            )
+        goal_cards = "".join(goal_cards_list)
 
         snap_rows = "".join(
-            f"<tr><td>{_esc(s['snapshot_tag'])}</td><td>{_esc(s['created_at'][:16])}</td><td>{s['match_count']}</td>"
-            f"<td>{s['win_rate']}%</td><td>{s['pos4_win_rate']}%</td><td>{s['avg_deaths']}</td>"
+            f"<tr><td><code>{_esc(s['snapshot_tag'])}</code></td><td>{_esc(s['created_at'][:16])}</td><td>{s['match_count']}</td>"
+            f"<td><b>{s['win_rate']}%</b></td><td class='good'>{s['pos4_win_rate']}%</td><td>{s['avg_deaths']}</td>"
             f"<td>{s.get('avg_kp')}%</td><td>{round((s['avg_first_core_sec'] or 0)/60.0,1) if s.get('avg_first_core_sec') else '-'}m</td></tr>"
             for s in snapshots_history
         )
@@ -379,68 +406,98 @@ class V2ReportAssembler:
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dota 2 V2 个人长期追踪与 4 号位战术深度复盘仪表盘 — {_esc(player_meta.get('persona_name'))}</title>
+<title>Dota 2 个人长期追踪与 4 号位深度战术复盘仪表盘 — {_esc(player_meta.get('persona_name'))}</title>
 <style>
-  body {{ margin:0; font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; background:#0b1120; color:#e2e8f0; line-height:1.55; }}
-  .container {{ max-width:1300px; margin:0 auto; padding:22px 18px 60px; }}
-  header {{ display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px; padding-bottom:16px; border-bottom:1px solid #263554; margin-bottom:18px; }}
-  header h1 {{ margin:0; font-size:21px; color:#f8fafc; }}
-  header .sub {{ color:#94a3b8; font-size:13px; margin-top:4px; }}
-  .pill-bar {{ display:flex; gap:8px; flex-wrap:wrap; }}
-  .tab-btn {{ background:#131c31; color:#94a3b8; border:1px solid #263554; padding:8px 15px; border-radius:8px; cursor:pointer; font-size:13px; font-weight:600; }}
-  .tab-btn.active, .tab-btn:hover {{ background:#1e3a5f; color:#fff; border-color:#38bdf8; }}
-  .tab-pane {{ display:none; }} .tab-pane.active {{ display:block; }}
-  .kpi-grid {{ display:grid; grid-template-columns:repeat(auto-fit, minmax(165px, 1fr)); gap:11px; margin-bottom:18px; }}
-  .kpi {{ background:#131c31; border:1px solid #263554; border-radius:10px; padding:12px 14px; }}
-  .kpi span {{ display:block; font-size:12px; color:#94a3b8; }}
-  .kpi strong {{ display:block; font-size:20px; margin-top:3px; color:#fff; }}
-  .kpi small {{ font-size:11px; color:#94a3b8; }}
+  {SHARED_V2_REVIEW_CSS}
+  /* Bright Header & Segmented Navigation */
+  .hero-header {{ background:#ffffff; border:1px solid #e2e8f0; border-top:4px solid #2563eb; border-radius:18px; padding:20px 24px; margin-bottom:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:16px; box-shadow:0 4px 20px -6px rgba(15,23,42,0.06); }}
+  .hero-header h1 {{ margin:0; font-size:21px; color:#0f172a; letter-spacing:-0.02em; }}
+  .hero-header .sub {{ color:#475569; font-size:13px; margin-top:5px; }}
+
+  .pill-bar {{ display:flex; gap:6px; flex-wrap:wrap; background:#f1f5f9; padding:5px; border-radius:12px; border:1px solid #e2e8f0; }}
+  .tab-btn {{ background:transparent; color:#475569; border:none; padding:8px 15px; border-radius:9px; cursor:pointer; font-size:13px; font-weight:700; transition:all 0.15s; }}
+  .tab-btn:hover {{ color:#0f172a; background:rgba(255,255,255,0.6); }}
+  .tab-btn.active {{ background:#ffffff; color:#2563eb; box-shadow:0 1px 4px rgba(15,23,42,0.08); }}
+  .tab-pane {{ display:none; }}
+  .tab-pane.active {{ display:block; }}
+
+  /* KPI Strip */
+  .kpi-grid {{ display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:12px; margin-bottom:20px; }}
+  .kpi {{ background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; padding:14px 16px; box-shadow:0 1px 3px rgba(15,23,42,0.03); position:relative; overflow:hidden; }}
+  .kpi::before {{ content:""; position:absolute; top:0; left:0; right:0; height:3px; background:var(--kpi-accent, #2563eb); }}
+  .kpi span {{ display:block; font-size:12px; color:#64748b; font-weight:600; }}
+  .kpi strong {{ display:block; font-size:21px; margin:4px 0 2px; color:#0f172a; font-weight:800; }}
+  .kpi small {{ font-size:11.5px; color:#64748b; }}
+
+  /* Deep Review Toolbar */
+  .reviews-toolbar {{ background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; padding:12px 18px; margin-bottom:16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; box-shadow:0 1px 2px rgba(15,23,42,0.02); }}
+  .toolbar-hint {{ font-size:13px; color:#475569; }}
+  .toolbar-hint strong {{ color:#0f172a; }}
+  .toolbar-actions {{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }}
+  .filter-chip {{ background:#f8fafc; border:1px solid #cbd5e1; color:#475569; padding:5px 12px; border-radius:999px; font-size:12px; font-weight:600; cursor:pointer; }}
+  .filter-chip.active, .filter-chip:hover {{ background:#eff6ff; border-color:#2563eb; color:#1d4ed8; }}
+  .util-btn {{ background:#ffffff; border:1px solid #cbd5e1; color:#1e293b; padding:5px 12px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer; }}
+  .util-btn:hover {{ background:#f1f5f9; border-color:#94a3b8; }}
+
+  /* Grids for Tabs 2/3/4 */
   .grid-2 {{ display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; }}
   .grid-radar {{ display:grid; grid-template-columns:390px 1fr; gap:16px; margin-bottom:16px; }}
   .bh-grid {{ display:grid; grid-template-columns:repeat(auto-fit, minmax(520px, 1fr)); gap:16px; }}
-  .goals-grid {{ display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:12px; }}
-  .goal-card {{ background:#1a2642; border:1px solid #263554; border-radius:10px; padding:13px; }}
-  .goal-card h4 {{ margin:7px 0 5px; font-size:13.5px; }}
-  .goal-top {{ display:flex; justify-content:space-between; }}
-  .bh-stats {{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; background:#1a2642; padding:10px; border-radius:8px; font-size:12px; margin-bottom:8px; }}
-  .bh-stats span {{ display:block; color:#94a3b8; font-size:11px; }}
-  .bh-findings {{ margin:6px 0 10px; padding-left:18px; font-size:12.5px; color:#fcd34d; }}
-  .bh-guide {{ border-top:1px dashed #263554; padding-top:9px; font-size:12.5px; display:flex; flex-direction:column; gap:5px; }}
-  .chart-box {{ background:#131c31; border:1px solid #263554; border-radius:10px; padding:14px; }}
+  .goals-grid {{ display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:14px; }}
+  .goal-card {{ background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:15px; }}
+  .goal-card h4 {{ margin:8px 0 6px; font-size:14px; color:#0f172a; }}
+  .goal-top {{ display:flex; justify-content:space-between; align-items:center; }}
+  .bh-stats {{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; background:#f8fafc; border:1px solid #e2e8f0; padding:11px; border-radius:10px; font-size:12.5px; margin-bottom:10px; }}
+  .bh-stats span {{ display:block; color:#64748b; font-size:11px; }}
+  .bh-stats strong {{ color:#0f172a; }}
+  .bh-findings {{ margin:6px 0 12px; padding-left:18px; font-size:12.5px; color:#b45309; }}
+  .bh-guide {{ border-top:1px dashed #cbd5e1; padding-top:10px; font-size:12.5px; color:#334155; display:flex; flex-direction:column; gap:6px; }}
+  .chart-box {{ background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; padding:16px; box-shadow:0 1px 3px rgba(15,23,42,0.02); }}
   @media (max-width:920px) {{ .grid-2, .grid-radar, .bh-grid {{ grid-template-columns:1fr; }} }}
-  {SHARED_V2_REVIEW_CSS}
 </style>
 </head>
 <body>
 <div class="container">
-  <header>
+  <header class="hero-header">
     <div>
-      <h1>Dota 2 个人长期追踪与 4 号位战术深度复盘系统 (V2 双擎版)</h1>
+      <h1>Dota 2 个人长期追踪与 4 号位深度战术复盘系统</h1>
       <div class="sub">
-        玩家：<strong>{_esc(player_meta.get('persona_name'))}</strong> (ID: {profile_cfg.get('account_id')}) ·
-        {_esc(profile_cfg.get('rank_name'))} → 目标：{_esc(profile_cfg.get('target_rank_name'))} ·
-        快照：<code>{_esc(snapshot_tag)}</code> (版本 {_esc(player_meta.get('latest_patch'))})
+        玩家：<strong>{_esc(player_meta.get('persona_name'))}</strong> (ID: <code>{profile_cfg.get('account_id')}</code>) ·
+        {_esc(profile_cfg.get('rank_name'))} → 目标：<strong>{_esc(profile_cfg.get('target_rank_name'))}</strong> ·
+        快照：<code>{_esc(snapshot_tag)}</code> · 版本 <b>{_esc(player_meta.get('latest_patch'))}</b>
       </div>
     </div>
-    <div class="pill-bar">
-      <button class="tab-btn active" onclick="switchTab('reviews', this)">重点场次六阶段深度复盘 ({len(review_html_cards)}场)</button>
-      <button class="tab-btn" onclick="switchTab('overview', this)">双向优缺点与顺均逆风总览</button>
-      <button class="tab-btn" onclick="switchTab('benchmarks', this)">四大标杆英雄对标</button>
-      <button class="tab-btn" onclick="switchTab('trends', this)">长期趋势与成长账本</button>
-    </div>
+    <nav class="pill-bar" aria-label="主视图切换">
+      <button type="button" class="tab-btn active" onclick="switchTab('reviews', this)">重点场次深度复盘 ({len(review_html_cards)}场)</button>
+      <button type="button" class="tab-btn" onclick="switchTab('overview', this)">双向优缺点与局势总览</button>
+      <button type="button" class="tab-btn" onclick="switchTab('benchmarks', this)">四大标杆英雄对标</button>
+      <button type="button" class="tab-btn" onclick="switchTab('trends', this)">长期趋势与成长账本</button>
+    </nav>
   </header>
 
   <div class="kpi-grid">
-    <div class="kpi"><span>总胜率 / 4号位胜率</span><strong>{analysis['win_rate']}% / {analysis['pos4_win_rate']}%</strong><small>总{analysis['match_count']}场 · 4号位{analysis['pos4_count']}场</small></div>
-    <div class="kpi"><span>顺 / 均 / 逆风决策均分</span><strong>{tsum.get('avg_ahead_score') or '-'} / {tsum.get('avg_even_score') or '-'} / {tsum.get('avg_deficit_score') or '-'}</strong><small>深度评估 {tsum.get('deep_evaluated_count', 0)} 场</small></div>
-    <div class="kpi"><span>假眼平均存活寿命</span><strong>{tsum.get('avg_obs_lifespan_sec') or '-'} s</strong><small>满分360s · 暗图视野分 {tsum.get('avg_dark_vision_score') or '-'}</small></div>
-    <div class="kpi"><span>7m智慧符 / 灯台占领</span><strong>{tsum.get('wisdom_7m_rate_pct') or '-'}% / {tsum.get('avg_watcher_captures') or '-'}次</strong><small>场均控莲花 {tsum.get('avg_lotus_count') or '-'} 颗</small></div>
-    <div class="kpi"><span>10-25m 抠钱 vs 闲逛</span><strong>{tsum.get('avg_farm_wave_minutes') or '-'}m / {tsum.get('avg_idle_wander_minutes') or '-'}m</strong><small>首件核心装 {m.get('avg_first_core_min') or '-'} min</small></div>
-    <div class="kpi"><span>场均死亡 (胜 / 败)</span><strong>{m.get('avg_deaths')}</strong><small>胜局 {m.get('avg_deaths_win')} vs 败局 {m.get('avg_deaths_loss')}</small></div>
+    <div class="kpi" style="--kpi-accent:#10b981;"><span>总胜率 / 4号位胜率</span><strong>{analysis['win_rate']}% / {analysis['pos4_win_rate']}%</strong><small>有效 {analysis['match_count']} 场 · 4号位 {analysis['pos4_count']} 场</small></div>
+    <div class="kpi" style="--kpi-accent:#2563eb;"><span>顺 / 均 / 逆风决策均分</span><strong>{tsum.get('avg_ahead_score') or '-'} / {tsum.get('avg_even_score') or '-'} / {tsum.get('avg_deficit_score') or '-'}</strong><small>录像深度评估 {tsum.get('deep_evaluated_count', 0)} 场</small></div>
+    <div class="kpi" style="--kpi-accent:#f59e0b;"><span>假眼平均存活寿命</span><strong>{tsum.get('avg_obs_lifespan_sec') or '-'} s</strong><small>满分 360s · 暗图视野分 {tsum.get('avg_dark_vision_score') or '-'}</small></div>
+    <div class="kpi" style="--kpi-accent:#6366f1;"><span>7m智慧符 / 灯台占领</span><strong>{tsum.get('wisdom_7m_rate_pct') or '-'}% / {tsum.get('avg_watcher_captures') or '-'}次</strong><small>场均夺取莲花 {tsum.get('avg_lotus_count') or '-'} 颗</small></div>
+    <div class="kpi" style="--kpi-accent:#8b5cf6;"><span>10-25m 抠钱 vs 闲逛</span><strong>{tsum.get('avg_farm_wave_minutes') or '-'}m / {tsum.get('avg_idle_wander_minutes') or '-'}m</strong><small>首件核心装 {m.get('avg_first_core_min') or '-'} min</small></div>
+    <div class="kpi" style="--kpi-accent:#f43f5e;"><span>场均死亡 (胜 / 败)</span><strong>{m.get('avg_deaths')}</strong><small>胜局 {m.get('avg_deaths_win')} vs 败局 {m.get('avg_deaths_loss')}</small></div>
   </div>
 
-  <!-- TAB 1 (DEFAULT): DEEP TACTICAL MATCH REVIEWS -->
+  <!-- TAB 1 (DEFAULT): COLLAPSIBLE DEEP MATCH DOSSIERS -->
   <div id="tab-reviews" class="tab-pane active">
+    <div class="reviews-toolbar">
+      <div class="toolbar-hint">
+        💡 <strong>三级渐进式复盘</strong>：当前展示 <strong>{len(review_html_cards)} 场</strong> L3 帧级典型对局核心概要；点击卡片可<strong>展开地形图与核心诊断</strong>，点击<strong>「完整复盘 ↗」</strong>查看全量逐波团战/死亡/眼位表。
+      </div>
+      <div class="toolbar-actions">
+        <button type="button" class="filter-chip active" onclick="filterMatches('all', this)">全部 ({len(review_html_cards)})</button>
+        <button type="button" class="filter-chip" onclick="filterMatches('loss', this)">败局痛点复盘</button>
+        <button type="button" class="filter-chip" onclick="filterMatches('win', this)">胜局压制范本</button>
+        <button type="button" class="util-btn" onclick="setAllMatchCards(true)">全部展开 ▾</button>
+        <button type="button" class="util-btn" onclick="setAllMatchCards(false)">全部收起 ▴</button>
+      </div>
+    </div>
     {''.join(review_html_cards)}
   </div>
 
@@ -463,9 +520,13 @@ class V2ReportAssembler:
       </div>
       <div class="card">
         <h3>队列拆解与高频英雄矩阵</h3>
-        <table><thead><tr><th>场景</th><th>场次</th><th>胜-负</th><th>胜率</th><th>场均死</th><th>参战率</th><th>KDA</th></tr></thead><tbody>{queue_rows}</tbody></table>
-        <div style="height:10px;"></div>
-        <table><thead><tr><th>英雄</th><th>位置</th><th>场次</th><th>胜-负</th><th>胜率</th><th>KDA</th><th>场均死</th><th>参战率</th><th>GPM</th></tr></thead><tbody>{hero_rows[:10]}</tbody></table>
+        <div class="table-scroll">
+          <table><thead><tr><th>场景</th><th>场次</th><th>胜-负</th><th>胜率</th><th>场均死</th><th>参战率</th><th>KDA</th></tr></thead><tbody>{queue_rows}</tbody></table>
+        </div>
+        <div style="height:12px;"></div>
+        <div class="table-scroll">
+          <table><thead><tr><th>英雄</th><th>位置</th><th>场次</th><th>胜-负</th><th>胜率</th><th>KDA</th><th>场均死</th><th>参战率</th><th>GPM</th></tr></thead><tbody>{hero_rows}</tbody></table>
+        </div>
       </div>
     </div>
   </div>
@@ -481,7 +542,9 @@ class V2ReportAssembler:
     <div class="grid-2">{chart_wr}{chart_deaths}{chart_kp}{chart_core}</div>
     <div class="card">
       <h3>历史周期快照归档</h3>
-      <table><thead><tr><th>快照标识</th><th>记录时间</th><th>样本数</th><th>总胜率</th><th>4号位胜率</th><th>场均死</th><th>参战率</th><th>首件核心装</th></tr></thead><tbody>{snap_rows}</tbody></table>
+      <div class="table-scroll">
+        <table><thead><tr><th>快照标识</th><th>记录时间</th><th>样本数</th><th>总胜率</th><th>4号位胜率</th><th>场均死</th><th>参战率</th><th>首件核心装</th></tr></thead><tbody>{snap_rows}</tbody></table>
+      </div>
     </div>
   </div>
 </div>
@@ -491,6 +554,32 @@ function switchTab(tabId, btn) {{
   document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
   document.getElementById('tab-' + tabId).classList.add('active');
   btn.classList.add('active');
+}}
+
+function toggleMatchCard(summaryEl) {{
+  const card = summaryEl.closest('.match-dossier-card');
+  if (!card) return;
+  const isExp = card.classList.toggle('expanded');
+  const btn = card.querySelector('.btn-expand-toggle');
+  if (btn) btn.textContent = isExp ? '收起详情 ▴' : '展开详情 ▾';
+}}
+
+function setAllMatchCards(expand) {{
+  document.querySelectorAll('.match-dossier-card').forEach(card => {{
+    if (card.style.display === 'none') return;
+    card.classList.toggle('expanded', expand);
+    const btn = card.querySelector('.btn-expand-toggle');
+    if (btn) btn.textContent = expand ? '收起详情 ▴' : '展开详情 ▾';
+  }});
+}}
+
+function filterMatches(mode, chipBtn) {{
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  chipBtn.classList.add('active');
+  document.querySelectorAll('.match-dossier-card').forEach(card => {{
+    const res = card.getAttribute('data-result');
+    card.style.display = (mode === 'all' || res === mode) ? 'block' : 'none';
+  }});
 }}
 </script>
 </body></html>"""
