@@ -1,0 +1,14 @@
+"""Module 4: Result Assemblers, SVG Minimap & Fact Verifier (`src/assemblers/`)."""
+
+from src.assemblers.dashboard_assembler import V2ReportAssembler
+from src.assemblers.match_review_assembler import DeepMatchReviewAssembler
+from src.assemblers.svg_minimap import render_gold_macro_curve_svg, render_tactical_minimap_svg
+from src.assemblers.verifier import ReviewFactVerifier
+
+__all__ = [
+    "DeepMatchReviewAssembler",
+    "ReviewFactVerifier",
+    "V2ReportAssembler",
+    "render_gold_macro_curve_svg",
+    "render_tactical_minimap_svg",
+]

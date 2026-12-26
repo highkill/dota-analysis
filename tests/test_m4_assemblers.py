@@ -1,0 +1,82 @@
+"""Unit tests for Module 4 (`src/assemblers/`):
+Verifies ReviewFactVerifier (catches out-of-range hallucinated timestamps in both refs & prose),
+offline SVG tactical minimap & economy curve rendering, and full single-match MD/HTML assembly on real data.
+"""
+
+from __future__ import annotations
+
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from src.assemblers import (
+    DeepMatchReviewAssembler,
+    ReviewFactVerifier,
+    render_gold_macro_curve_svg,
+    render_tactical_minimap_svg,
+)
+from src.features import FeatureBuilder
+from src.ingestion import OpenDotaIngestor
+from src.strategies import FindingPolarity, StrategyFinding, StrategyRegistry
+
+
+class TestModule4Assemblers(unittest.TestCase):
+    def test_verifier_catches_hallucinated_timestamps_and_allows_valid(self) -> None:
+        real_path = Path("data/raw/matches/9159817415.json")
+        if not real_path.exists():
+            return
+        bundle = OpenDotaIngestor().normalize_match_json(json.loads(real_path.read_text(encoding="utf-8")))
+        fb = FeatureBuilder().build_features(bundle, account_id=173389887)
+        rep = StrategyRegistry().evaluate_match(fb)
+
+        verifier = ReviewFactVerifier()
+        ok, errs = verifier.verify_report(fb, rep)
+        self.assertTrue(ok, f"Real evaluated report must pass verifier: {errs}")
+
+        # Inject a hallucinated timestamp (95:00 in a 41-minute match!) -> MUST FAIL verification
+        rep.findings.append(
+            StrategyFinding(
+                strategy_id="fake",
+                phase="测试",
+                polarity=FindingPolarity.WEAKNESS,
+                title="伪造时间测试",
+                attribution="个人执行偏差",
+                fact_evidence="在 95:30 发生不存在的团战。",
+                why_chain="测试",
+                counterfactual_or_advice="测试",
+                referenced_timestamps_sec=[5730],
+            )
+        )
+        ok_bad, errs_bad = verifier.verify_report(fb, rep)
+        self.assertFalse(ok_bad)
+        self.assertGreaterEqual(len(errs_bad), 1)
+
+    def test_svg_minimap_and_standalone_deep_review_assembly(self) -> None:
+        real_path = Path("data/raw/matches/9159817415.json")
+        if not real_path.exists():
+            return
+        bundle = OpenDotaIngestor().normalize_match_json(json.loads(real_path.read_text(encoding="utf-8")))
+        fb = FeatureBuilder().build_features(bundle, account_id=173389887)
+        rep = StrategyRegistry().evaluate_match(fb)
+
+        svg_map = render_tactical_minimap_svg(fb)
+        self.assertIn("<svg", svg_map)
+        self.assertIn("假眼", svg_map)
+
+        svg_curve = render_gold_macro_curve_svg(fb)
+        self.assertIn("<polyline", svg_curve)
+
+        asm = DeepMatchReviewAssembler()
+        with tempfile.TemporaryDirectory() as tmp:
+            paths = asm.save_standalone_match_files(fb, rep, out_dir=tmp)
+            md_content = Path(paths["md"]).read_text(encoding="utf-8")
+            html_content = Path(paths["html"]).read_text(encoding="utf-8")
+            self.assertIn("做得好的地方", md_content)
+            self.assertIn("逐波大团战完整过程审计", md_content)
+            self.assertIn("每次阵亡五维环境审计", md_content)
+            self.assertIn("minimap-svg", html_content)
+
+
+if __name__ == "__main__":
+    unittest.main()

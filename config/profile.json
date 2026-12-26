@@ -46,5 +46,20 @@
     "min_duration_seconds": 600,
     "include_party": true,
     "include_inhouse_league": true
-  }
+  },
+  "macro_thresholds": {
+    "ahead_gold_lead": 3000,
+    "deficit_gold_behind": -3000,
+    "even_gold_band": 2500
+  },
+  "retention_policy": {
+    "keep_recent_full": 10,
+    "sample_every_n": 5
+  },
+  "steam_replays_dirs": [
+    "C:/Program Files (x86)/Steam/steamapps/common/dota 2 beta/game/dota/replays",
+    "D:/SteamLibrary/steamapps/common/dota 2 beta/game/dota/replays",
+    "E:/SteamLibrary/steamapps/common/dota 2 beta/game/dota/replays",
+    "F:/SteamLibrary/steamapps/common/dota 2 beta/game/dota/replays"
+  ]
 }

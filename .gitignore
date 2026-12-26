@@ -6,10 +6,20 @@ __pycache__/
 .venv/
 venv/
 
-# Raw OpenDota API cache (~9MB+, reproducible via `python main.py sync`)
-# Note: Long-term SQLite DB (`data/dota_history.db`), exports (`data/exports/`),
-# growth ledger (`journal/`), guides (`reference/`), and `reports/` ARE tracked for remote access!
+# Local high-volume raw / replay / sliding detail stores (managed locally, excluded from Git)
+# Note: Permanent SQLite DB (`data/dota_history.db`), exports (`data/exports/`),
+# growth ledger (`journal/`), guides (`reference/`), skills (`.agent/skills/`), and `reports/` ARE tracked!
 data/raw/
+data/replays/
+data/traces/
+data/detail_store/
+
+# Portable JRE & compiled Clarity binaries (reproducible via tools/clarity_extractor/setup_clarity.py)
+tools/clarity_extractor/jre/
+tools/clarity_extractor/maven/
+tools/clarity_extractor/target/
+tools/clarity_extractor/lib/
+tools/clarity_extractor/*.jar
 
 # OS files
 .DS_Store

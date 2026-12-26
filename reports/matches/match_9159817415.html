@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Match 9159817415 深度战术复盘 — 邪影芳灵</title>
+<style>
+  body { margin:0; font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; background:#0b1120; color:#e2e8f0; line-height:1.55; padding:24px 16px; }
+  .wrap { max-width:1240px; margin:0 auto; }
+  a { color:#38bdf8; text-decoration:none; }
+  
+  .card { background:#131c31; border:1px solid #263554; border-radius:12px; padding:18px; margin-bottom:18px; }
+  .tag { display:inline-block; background:#1e3a5f; color:#38bdf8; padding:2px 8px; border-radius:4px; font-size:11px; font-weight:600; margin-right:6px; }
+  .tier-tag { display:inline-block; background:#312e81; color:#c7d2fe; padding:2px 8px; border-radius:4px; font-size:11px; font-weight:600; margin-right:6px; }
+  .win-badge { background:rgba(52,211,153,0.2); color:#34d399; padding:2px 7px; border-radius:4px; font-size:11px; font-weight:700; margin-right:6px; }
+  .loss-badge { background:rgba(248,113,113,0.2); color:#f87171; padding:2px 7px; border-radius:4px; font-size:11px; font-weight:700; margin-right:6px; }
+  .rv-header { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:6px; }
+  .rv-header small { color:#94a3b8; margin-left:6px; }
+  .rv-kda { font-weight:600; color:#38bdf8; font-size:13px; }
+  .standalone-link { margin-left:10px; font-size:12px; color:#fbbf24; }
+  .rv-sub { font-size:12.5px; color:#94a3b8; margin-bottom:12px; }
+  .rv-visuals { display:grid; grid-template-columns:270px 1fr; gap:16px; align-items:center; background:#1a2642; padding:12px; border-radius:10px; margin-bottom:14px; }
+  @media (max-width:860px) { .rv-visuals, .dual-findings-grid { grid-template-columns:1fr !important; } }
+  .minimap-svg { width:100%; max-width:260px; display:block; margin:0 auto; }
+  .line-svg { width:100%; height:auto; display:block; }
+  .chart-header { display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:4px; color:#cbd5e1; }
+  .phase-score-strip { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; font-size:12px; }
+  .phase-score-strip span { background:#0f172a; border:1px solid #263554; padding:4px 9px; border-radius:6px; color:#94a3b8; }
+  .phase-score-strip b { color:#38bdf8; margin-left:3px; }
+  .dual-findings-grid { display:grid; grid-template-columns:1fr 1.15fr; gap:14px; margin-top:8px; }
+  .dual-findings-grid h4 { margin:0 0 8px; font-size:14px; }
+  .finding-box { padding:11px 13px; border-radius:8px; margin-bottom:9px; font-size:12.5px; background:#1a2642; }
+  .strength-box { border-left:3px solid #34d399; }
+  .weakness-box { border-left:3px solid #f59e0b; }
+  .fb-title { margin-bottom:5px; color:#f8fafc; }
+  .fb-title small { color:#94a3b8; }
+  .fb-ev { color:#cbd5e1; margin-bottom:4px; }
+  .fb-why { color:#93c5fd; margin-bottom:4px; }
+  .fb-adv { color:#fde68a; margin-bottom:4px; }
+  .fb-drill { color:#34d399; background:rgba(52,211,153,0.08); padding:4px 8px; border-radius:4px; margin-top:4px; }
+  .rv-details { margin-top:10px; background:#0f172a; border:1px solid #263554; border-radius:8px; padding:8px 12px; font-size:12.5px; }
+  .rv-details summary { cursor:pointer; color:#38bdf8; font-weight:600; }
+  .details-body h4 { margin:12px 0 6px; color:#f8fafc; font-size:13px; }
+  table { width:100%; border-collapse:collapse; font-size:12.5px; margin-bottom:8px; }
+  th, td { padding:7px 8px; text-align:left; border-bottom:1px solid #263554; }
+  th { color:#94a3b8; font-weight:600; }
+  .good { color:#34d399; font-weight:600; }
+  .bad { color:#f87171; font-weight:600; }
+  .muted-note { color:#64748b; font-size:12px; padding:8px; }
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div style="margin-bottom:14px;font-size:13px;"><a href="../latest_dashboard.html">← 返回个人长期总仪表盘</a></div>
+  
+        <div class="card review-card-v2">
+          <div class="rv-header">
+            <div>
+              <span class="tag">均势/长局惜败深度复盘</span>
+              <span class="tier-tag">L3 .dem帧级</span>
+              <span class="loss-badge">失利</span>
+              <strong>邪影芳灵 (4号位)</strong>
+              <small>Match #9159817415 · 2026-12-22 00:30 · 41.1分钟 · 对黑/职业联赛</small>
+            </div>
+            <div class="rv-kda">
+              KDA 5/12/16 · 参战 67.7% · GPM 240 
+            </div>
+          </div>
+          <div class="rv-sub">
+            己方：马格纳斯、影魔、撼地者、邪影芳灵、暗影恶魔 &nbsp;<b>VS</b>&nbsp; 敌方：沙王、幻影长矛手、寒冬飞龙、全能骑士、拉比克
+          </div>
+          
+            <div class="rv-visuals">
+              <div class="rv-map-col">
+    <svg viewBox="0 0 256 282" class="minimap-svg" role="img" aria-label="战术迷你地图">
+      <rect x="2" y="2" width="252" height="252" rx="8" fill="#0f1f1c" stroke="#334155" stroke-width="1.5"/>
+      <!-- River diagonal (top-left to bottom-right in screen coords: (16,30) -> (238,236)) -->
+      <path d="M 18 36 Q 128 128 238 226" fill="none" stroke="#164e63" stroke-width="14" stroke-linecap="round" opacity="0.7"/>
+      <!-- Lanes -->
+      <polyline points="24,232 24,24 232,24" fill="none" stroke="#1e293b" stroke-width="5" opacity="0.65"/>
+      <polyline points="24,232 232,232 232,24" fill="none" stroke="#1e293b" stroke-width="5" opacity="0.65"/>
+      <line x1="24" y1="232" x2="232" y2="24" stroke="#1e293b" stroke-width="5" opacity="0.65"/>
+      <!-- Radiant & Dire Bases -->
+      <rect x="12" y="206" width="38" height="38" rx="4" fill="rgba(34,197,94,0.2)" stroke="#22c55e" stroke-width="1"/>
+      <text x="31" y="229" font-size="9" fill="#86efac" text-anchor="middle">天辉</text>
+      <rect x="206" y="12" width="38" height="38" rx="4" fill="rgba(239,68,68,0.2)" stroke="#ef4444" stroke-width="1"/>
+      <text x="225" y="35" font-size="9" fill="#fca5a5" text-anchor="middle">夜魇</text>
+      <circle cx="92.0" cy="184.0" r="6.5" fill="none" stroke="#475569" stroke-width="0.9" stroke-dasharray="2,2"><title>常规高台眼位: 天辉主野区高台</title></circle><circle cx="140.0" cy="190.0" r="6.5" fill="none" stroke="#475569" stroke-width="0.9" stroke-dasharray="2,2"><title>常规高台眼位: 天辉下路野区高台</title></circle><circle cx="78.0" cy="132.0" r="6.5" fill="none" stroke="#475569" stroke-width="0.9" stroke-dasharray="2,2"><title>常规高台眼位: 天辉三角区高台</title></circle><circle cx="164.0" cy="72.0" r="6.5" fill="none" stroke="#475569" stroke-width="0.9" stroke-dasharray="2,2"><title>常规高台眼位: 夜魇主野区高台</title></circle><circle cx="116.0" cy="66.0" r="6.5" fill="none" stroke="#475569" stroke-width="0.9" stroke-dasharray="2,2"><title>常规高台眼位: 夜魇上路野区高台</title></circle><circle cx="178.0" cy="124.0" r="6.5" fill="none" stroke="#475569" stroke-width="0.9" stroke-dasharray="2,2"><title>常规高台眼位: 夜魇三角区高台</title></circle><circle cx="88.0" cy="94.0" r="6.5" fill="none" stroke="#475569" stroke-width="0.9" stroke-dasharray="2,2"><title>常规高台眼位: 上河道符点高台</title></circle><circle cx="168.0" cy="162.0" r="6.5" fill="none" stroke="#475569" stroke-width="0.9" stroke-dasharray="2,2"><title>常规高台眼位: 下河道符点高台</title></circle>
+      <circle cx="212.0" cy="220.0" r="8.5" fill="rgba(56, 189, 248, 0.5)"/><circle cx="4.0" cy="114.0" r="5.6" fill="rgba(56, 189, 248, 0.31)"/><circle cx="4.0" cy="116.0" r="5.4" fill="rgba(56, 189, 248, 0.3)"/><circle cx="72.0" cy="62.0" r="5.2" fill="rgba(56, 189, 248, 0.28)"/><circle cx="46.0" cy="62.0" r="4.8" fill="rgba(56, 189, 248, 0.26)"/><circle cx="24.0" cy="228.0" r="4.8" fill="rgba(56, 189, 248, 0.26)"/><circle cx="44.0" cy="58.0" r="4.5" fill="rgba(56, 189, 248, 0.24)"/><circle cx="44.0" cy="54.0" r="4.3" fill="rgba(56, 189, 248, 0.23)"/><circle cx="42.0" cy="60.0" r="4.3" fill="rgba(56, 189, 248, 0.23)"/><circle cx="58.0" cy="56.0" r="4.3" fill="rgba(56, 189, 248, 0.23)"/><circle cx="66.0" cy="42.0" r="4.1" fill="rgba(56, 189, 248, 0.21)"/><circle cx="52.0" cy="52.0" r="4.1" fill="rgba(56, 189, 248, 0.21)"/><circle cx="48.0" cy="52.0" r="4.1" fill="rgba(56, 189, 248, 0.21)"/><circle cx="42.0" cy="64.0" r="4.1" fill="rgba(56, 189, 248, 0.21)"/><circle cx="40.0" cy="70.0" r="4.1" fill="rgba(56, 189, 248, 0.21)"/><circle cx="46.0" cy="52.0" r="4.1" fill="rgba(56, 189, 248, 0.21)"/><circle cx="44.0" cy="60.0" r="4.1" fill="rgba(56, 189, 248, 0.21)"/><circle cx="40.0" cy="92.0" r="4.1" fill="rgba(56, 189, 248, 0.21)"/><circle cx="40.0" cy="56.0" r="3.9" fill="rgba(56, 189, 248, 0.2)"/><circle cx="44.0" cy="62.0" r="3.9" fill="rgba(56, 189, 248, 0.2)"/><circle cx="50.0" cy="60.0" r="3.9" fill="rgba(56, 189, 248, 0.2)"/><circle cx="38.0" cy="60.0" r="3.9" fill="rgba(56, 189, 248, 0.2)"/><circle cx="42.0" cy="66.0" r="3.9" fill="rgba(56, 189, 248, 0.2)"/><circle cx="60.0" cy="54.0" r="3.9" fill="rgba(56, 189, 248, 0.2)"/><circle cx="42.0" cy="58.0" r="3.9" fill="rgba(56, 189, 248, 0.2)"/><circle cx="42.0" cy="54.0" r="3.9" fill="rgba(56, 189, 248, 0.2)"/><circle cx="44.0" cy="66.0" r="3.9" fill="rgba(56, 189, 248, 0.2)"/><circle cx="42.0" cy="70.0" r="3.9" fill="rgba(56, 189, 248, 0.2)"/><circle cx="114.0" cy="62.0" r="3.7" fill="rgba(56, 189, 248, 0.18)"/><circle cx="58.0" cy="52.0" r="3.7" fill="rgba(56, 189, 248, 0.18)"/><circle cx="34.0" cy="54.0" r="3.7" fill="rgba(56, 189, 248, 0.18)"/><circle cx="32.0" cy="60.0" r="3.7" fill="rgba(56, 189, 248, 0.18)"/><circle cx="36.0" cy="66.0" r="3.7" fill="rgba(56, 189, 248, 0.18)"/><circle cx="44.0" cy="64.0" r="3.7" fill="rgba(56, 189, 248, 0.18)"/><circle cx="48.0" cy="60.0" r="3.7" fill="rgba(56, 189, 248, 0.18)"/><circle cx="52.0" cy="56.0" r="3.7" fill="rgba(56, 189, 248, 0.18)"/><circle cx="54.0" cy="54.0" r="3.7" fill="rgba(56, 189, 248, 0.18)"/><circle cx="50.0" cy="58.0" r="3.7" fill="rgba(56, 189, 248, 0.18)"/><circle cx="36.0" cy="70.0" r="3.7" fill="rgba(56, 189, 248, 0.18)"/><circle cx="46.0" cy="60.0" r="3.7" fill="rgba(56, 189, 248, 0.18)"/><circle cx="56.0" cy="52.0" r="3.7" fill="rgba(56, 189, 248, 0.18)"/><circle cx="40.0" cy="54.0" r="3.7" fill="rgba(56, 189, 248, 0.18)"/><circle cx="38.0" cy="72.0" r="3.7" fill="rgba(56, 189, 248, 0.18)"/><circle cx="36.0" cy="52.0" r="3.7" fill="rgba(56, 189, 248, 0.18)"/><circle cx="54.0" cy="58.0" r="3.7" fill="rgba(56, 189, 248, 0.18)"/>
+      <circle cx="26.2" cy="33.4" r="4.4" fill="#facc15" stroke="#0f172a" stroke-width="1.1"><title>假眼 -00:47 (上路莲花/双生门角) — 存活 360s (非标高存活)</title></circle><rect x="65.0" y="51.4" width="5.2" height="5.2" fill="#60a5fa" opacity="0.85" transform="rotate(45 67.6 54.0)"><title>真眼 02:18 (上路大小野封拉区)</title></rect><rect x="80.4" y="6.0" width="5.2" height="5.2" fill="#60a5fa" opacity="0.85" transform="rotate(45 83.0 8.6)"><title>真眼 10:54 (上路兵线与树林带)</title></rect><circle cx="91.0" cy="19.6" r="4.4" fill="#facc15" stroke="#0f172a" stroke-width="1.1"><title>假眼 11:01 (上路兵线与树林带) — 存活 360s (非标高存活)</title></circle><rect x="88.8" y="69.4" width="5.2" height="5.2" fill="#60a5fa" opacity="0.85" transform="rotate(45 91.4 72.0)"><title>真眼 11:11 (上路大小野封拉区)</title></rect><rect x="119.2" y="124.6" width="5.2" height="5.2" fill="#60a5fa" opacity="0.85" transform="rotate(45 121.8 127.2)"><title>真眼 13:47 (中路河道)</title></rect><g><circle cx="156.4" cy="115.8" r="4.8" fill="#ef4444" stroke="#0f172a" stroke-width="1"/><text x="156.4" y="118.3" font-size="7" fill="#fff" text-anchor="middle" font-weight="bold">×</text><title>假眼 17:24 (敌方主野区(夜魇)) — 存活 326s 被寒冬飞龙反掉</title></g><rect x="141.6" y="137.2" width="5.2" height="5.2" fill="#60a5fa" opacity="0.85" transform="rotate(45 144.2 139.8)"><title>真眼 17:37 (中路河道)</title></rect><rect x="142.4" y="174.8" width="5.2" height="5.2" fill="#60a5fa" opacity="0.85" transform="rotate(45 145.0 177.4)"><title>真眼 20:32 (己方主野区)</title></rect><rect x="57.2" y="141.8" width="5.2" height="5.2" fill="#60a5fa" opacity="0.85" transform="rotate(45 59.8 144.4)"><title>真眼 22:44 (上路兵线与树林带)</title></rect><rect x="62.0" y="118.4" width="5.2" height="5.2" fill="#60a5fa" opacity="0.85" transform="rotate(45 64.6 121.0)"><title>真眼 22:51 (己方三角区)</title></rect><circle cx="145.6" cy="174.8" r="4.4" fill="#facc15" stroke="#0f172a" stroke-width="1.1"><title>假眼 23:14 (己方主野区) — 存活 360s (非标高存活)</title></circle><circle cx="97.4" cy="124.0" r="4.4" fill="#facc15" stroke="#0f172a" stroke-width="1.1"><title>假眼 26:50 (己方三角区) — 存活 360s (非标高存活)</title></circle><rect x="115.8" y="209.6" width="5.2" height="5.2" fill="#60a5fa" opacity="0.85" transform="rotate(45 118.4 212.2)"><title>真眼 27:06 (下路兵线与树林带)</title></rect><g><circle cx="108.0" cy="196.0" r="4.8" fill="#ef4444" stroke="#0f172a" stroke-width="1"/><text x="108.0" y="198.5" font-size="7" fill="#fff" text-anchor="middle" font-weight="bold">×</text><title>假眼 27:17 (下路兵线与树林带) — 存活 166s 被寒冬飞龙反掉</title></g><rect x="140.0" y="187.0" width="5.2" height="5.2" fill="#60a5fa" opacity="0.85" transform="rotate(45 142.6 189.6)"><title>真眼 28:36 (己方主野区)</title></rect><rect x="105.2" y="193.2" width="5.2" height="5.2" fill="#60a5fa" opacity="0.85" transform="rotate(45 107.8 195.8)"><title>真眼 30:41 (下路兵线与树林带)</title></rect><circle cx="170.8" cy="203.2" r="4.4" fill="#facc15" stroke="#0f172a" stroke-width="1.1"><title>假眼 31:01 (下路大小野封拉区) — 存活 360s (非标高存活)</title></circle><rect x="130.8" y="182.6" width="5.2" height="5.2" fill="#60a5fa" opacity="0.85" transform="rotate(45 133.4 185.2)"><title>真眼 31:19 (己方主野区)</title></rect><g><circle cx="73.6" cy="139.4" r="4.8" fill="#ef4444" stroke="#0f172a" stroke-width="1"/><text x="73.6" y="141.9" font-size="7" fill="#fff" text-anchor="middle" font-weight="bold">×</text><title>假眼 32:00 (己方三角区) — 存活 156s 被拉比克反掉</title></g><circle cx="96.4" cy="124.6" r="4.4" fill="#facc15" stroke="#0f172a" stroke-width="1.1"><title>假眼 32:59 (己方三角区) — 存活 360s (非标高存活)</title></circle><rect x="51.6" y="192.4" width="5.2" height="5.2" fill="#60a5fa" opacity="0.85" transform="rotate(45 54.2 195.0)"><title>真眼 34:37 (天辉高地/基地)</title></rect><rect x="57.8" y="142.2" width="5.2" height="5.2" fill="#60a5fa" opacity="0.85" transform="rotate(45 60.4 144.8)"><title>真眼 35:04 (上路兵线与树林带)</title></rect><g><circle cx="60.2" cy="144.4" r="4.8" fill="#ef4444" stroke="#0f172a" stroke-width="1"/><text x="60.2" y="146.9" font-size="7" fill="#fff" text-anchor="middle" font-weight="bold">×</text><title>假眼 35:05 (上路兵线与树林带) — 存活 96s 被寒冬飞龙反掉</title></g><rect x="5.2" y="143.2" width="5.2" height="5.2" fill="#60a5fa" opacity="0.85" transform="rotate(45 7.8 145.8)"><title>真眼 37:22 (上路兵线与树林带)</title></rect><g><circle cx="72.6" cy="227.4" r="4.8" fill="#ef4444" stroke="#0f172a" stroke-width="1"/><text x="72.6" y="229.9" font-size="7" fill="#fff" text-anchor="middle" font-weight="bold">×</text><title>假眼 37:58 (下路兵线与树林带) — 存活 101s 被拉比克反掉</title></g><rect x="67.6" y="241.2" width="5.2" height="5.2" fill="#60a5fa" opacity="0.85" transform="rotate(45 70.2 243.8)"><title>真眼 38:31 (下路兵线与树林带)</title></rect><rect x="60.6" y="207.2" width="5.2" height="5.2" fill="#60a5fa" opacity="0.85" transform="rotate(45 63.2 209.8)"><title>真眼 39:18 (天辉高地/基地)</title></rect>
+      <g><line x1="204.0" y1="215.1" x2="211.0" y2="222.1" stroke="#f43f5e" stroke-width="2"/><line x1="211.0" y1="215.1" x2="204.0" y2="222.1" stroke="#f43f5e" stroke-width="2"/><title>阵亡 08:29 被全能骑士击杀 (孤立无友军)</title></g><g><line x1="121.9" y1="120.8" x2="128.9" y2="127.8" stroke="#f43f5e" stroke-width="2"/><line x1="128.9" y1="120.8" x2="121.9" y2="127.8" stroke="#f43f5e" stroke-width="2"/><title>阵亡 11:42 被沙王击杀 (交火区)</title></g><g><line x1="131.1" y1="79.1" x2="138.1" y2="86.1" stroke="#f43f5e" stroke-width="2"/><line x1="138.1" y1="79.1" x2="131.1" y2="86.1" stroke="#f43f5e" stroke-width="2"/><title>阵亡 12:39 被沙王击杀 (交火区)</title></g><g><line x1="167.3" y1="141.8" x2="174.3" y2="148.8" stroke="#f43f5e" stroke-width="2"/><line x1="174.3" y1="141.8" x2="167.3" y2="148.8" stroke="#f43f5e" stroke-width="2"/><title>阵亡 18:05 被沙王击杀 (交火区)</title></g><g><line x1="116.2" y1="126.69999999999999" x2="123.2" y2="133.7" stroke="#f43f5e" stroke-width="2"/><line x1="123.2" y1="126.69999999999999" x2="116.2" y2="133.7" stroke="#f43f5e" stroke-width="2"/><title>阵亡 21:49 被全能骑士击杀 (交火区)</title></g><g><line x1="128.5" y1="163.4" x2="135.5" y2="170.4" stroke="#f43f5e" stroke-width="2"/><line x1="135.5" y1="163.4" x2="128.5" y2="170.4" stroke="#f43f5e" stroke-width="2"/><title>阵亡 23:25 被全能骑士击杀 (孤立无友军)</title></g><g><line x1="215.8" y1="203.8" x2="222.8" y2="210.8" stroke="#f43f5e" stroke-width="2"/><line x1="222.8" y1="203.8" x2="215.8" y2="210.8" stroke="#f43f5e" stroke-width="2"/><title>阵亡 25:25 被寒冬飞龙击杀 (交火区)</title></g><g><line x1="114.2" y1="212.1" x2="121.2" y2="219.1" stroke="#f43f5e" stroke-width="2"/><line x1="121.2" y1="212.1" x2="114.2" y2="219.1" stroke="#f43f5e" stroke-width="2"/><title>阵亡 27:30 被沙王击杀 (交火区)</title></g><g><line x1="131.6" y1="188.1" x2="138.6" y2="195.1" stroke="#f43f5e" stroke-width="2"/><line x1="138.6" y1="188.1" x2="131.6" y2="195.1" stroke="#f43f5e" stroke-width="2"/><title>阵亡 28:39 被沙王击杀 (孤立无友军)</title></g><g><line x1="90.2" y1="114.6" x2="97.2" y2="121.6" stroke="#f43f5e" stroke-width="2"/><line x1="97.2" y1="114.6" x2="90.2" y2="121.6" stroke="#f43f5e" stroke-width="2"/><title>阵亡 33:43 被幻影长矛手击杀 (交火区)</title></g><g><line x1="51.5" y1="211.4" x2="58.5" y2="218.4" stroke="#f43f5e" stroke-width="2"/><line x1="58.5" y1="211.4" x2="51.5" y2="218.4" stroke="#f43f5e" stroke-width="2"/><title>阵亡 38:56 被幻影长矛手击杀 (交火区)</title></g><g><line x1="31.9" y1="198.4" x2="38.9" y2="205.4" stroke="#f43f5e" stroke-width="2"/><line x1="38.9" y1="198.4" x2="31.9" y2="205.4" stroke="#f43f5e" stroke-width="2"/><title>阵亡 40:37 被全能骑士击杀 (交火区)</title></g>
+      <!-- Legend -->
+      <g transform="translate(8, 271)" font-size="9.5" fill="#94a3b8">
+        <circle cx="5" cy="-3" r="4" fill="rgba(56,189,248,0.55)"/><text x="12" y="0">0-10m热区</text>
+        <circle cx="72" cy="-3" r="3.8" fill="#facc15"/><text x="79" y="0">存活假眼</text>
+        <circle cx="131" cy="-3" r="3.8" fill="#ef4444"/><text x="138" y="0">被反假眼</text>
+        <rect x="188" y="-6" width="5" height="5" fill="#60a5fa"/><text x="197" y="0">真眼</text>
+      </g>
+    </svg>
+    </div>
+              <div class="rv-curve-col">
+                
+    <div class="macro-curve-wrap">
+      <div class="chart-header">
+        <span>己方视角经济差与顺/均/逆风分布</span>
+        <small>顺风 7m · 均势 22m · 逆风 12m</small>
+      </div>
+      <svg viewBox="0 0 480.0 175.0" class="line-svg">
+        <line x1="46.0" y1="32.6" x2="466.0" y2="32.6" stroke="#34d399" stroke-width="1" stroke-dasharray="3,3"/>
+        <text x="42.0" y="35.6" font-size="9.5" fill="#34d399" text-anchor="end">+3k顺</text>
+        <line x1="46.0" y1="47.0" x2="466.0" y2="47.0" stroke="#475569" stroke-width="1.2"/>
+        <text x="42.0" y="50.0" font-size="9.5" fill="#94a3b8" text-anchor="end">0</text>
+        <line x1="46.0" y1="61.3" x2="466.0" y2="61.3" stroke="#f87171" stroke-width="1" stroke-dasharray="3,3"/>
+        <text x="42.0" y="64.3" font-size="9.5" fill="#f87171" text-anchor="end">-3k逆</text>
+        <polyline fill="none" stroke="#38bdf8" stroke-width="2.2" points="46.0,46.5 56.5,48.1 67.0,43.7 77.5,42.9 88.0,40.4 98.5,39.7 109.0,38.1 119.5,35.8 130.0,36.5 140.5,33.7 151.0,31.2 161.5,32.9 172.0,35.6 182.5,33.2 193.0,33.1 203.5,27.7 214.0,30.9 224.5,27.9 235.0,39.5 245.5,48.9 256.0,46.2 266.5,39.3 277.0,32.3 287.5,30.1 298.0,20.0 308.5,39.0 319.0,41.7 329.5,53.4 340.0,59.3 350.5,70.5 361.0,70.2 371.5,75.6 382.0,77.2 392.5,89.0 403.0,100.6 413.5,105.3 424.0,104.5 434.5,106.0 445.0,113.9 455.5,128.9 466.0,149.0"/>
+        <text x="46.0" y="169.0" font-size="9.5" fill="#64748b">1:00</text>
+        <text x="466.0" y="169.0" font-size="9.5" fill="#64748b" text-anchor="end">41:00</text>
+      </svg>
+    </div>
+    
+                <div class="phase-score-strip">
+                  <span>对线 <b>93</b></span>
+                  <span>游走 <b>91</b></span>
+                  <span>顺风压制 <b>82</b></span>
+                  <span>均势破局 <b>89</b></span>
+                  <span>逆风转型 <b>85</b></span>
+                  <span>视野暗图 <b>58</b></span>
+                  <span>团战生存 <b>51</b></span>
+                </div>
+              </div>
+            </div>
+            
+          <div class="dual-findings-grid">
+            <div><h4>✅ 本局高光优势 (继续保持)</h4>
+            <div class="finding-box strength-box">
+              <div class="fb-title">✅ [1. 对线期细节与弃线游走决策 (00:00–10:00)] <strong>对线期压制与站位拉扯稳健，成功帮 3 号位打出优势线</strong> <small>(主动创造)</small></div>
+              <div class="fb-ev"><b>实锤证据：</b>分路（邪影芳灵+马格纳斯 vs 幻影长矛手/寒冬飞龙）前10分钟阵亡 1 次、参与击杀 2 次，10分钟等级 6 级（补刀 0/2），帮己方核心【马格纳斯】在10分钟建立 +1329 经济差（走位热区：上路大小野封拉区(52.6%)、上路兵线与树林带(25.1%)、下路大小野封拉区(6.7%)）。</div>
+              <div class="fb-why"><b>战术价值：</b>利用树林侧翼站位消耗敌方血量且自身不死，不仅压低了敌方1号位补刀效率，还保住了自己准时拿绿鞋/秘法的节奏。</div>
+            </div>
+            
+            <div class="finding-box strength-box">
+              <div class="fb-title">✅ [3C. 均势局机会把握：强势期开雾响应与人数差破局] <strong>均势期关键装到手第一时间开雾抓信息差（强势期捕捉敏锐）</strong> <small>(主动创造)</small></div>
+              <div class="fb-ev"><b>实锤证据：</b>在 15:44 【马格纳斯】刚做出【闪烁匕首(跳刀)】后，仅隔 13 秒即迅速开雾/发起进攻抢占先机。</div>
+              <div class="fb-why"><b>战术价值：</b>均势局最大的破局利器就是“对手还不知道你们刚拿到第一把跳刀/BKB/关键装”的那 45 秒信息差窗口。</div>
+            </div>
+            
+            <div class="finding-box strength-box">
+              <div class="fb-title">✅ [3B. 顺风局压制：侵略视野、占图窒息与赢团转化] <strong>顺风期视野前压与半场窒息控图执行到位</strong> <small>(主动创造)</small></div>
+              <div class="fb-ev"><b>实锤证据：</b>本局共处于顺风期（经济领先≥3k）7 分钟，期间插下假眼 3 颗，其中 2 颗（67%）直接压进敌方野区/三角区腹地，且你在敌方半场驻留压制占比达 12.4%。</div>
+              <div class="fb-why"><b>战术价值：</b>顺风把假眼插进敌方主野区与三角区能彻底剥夺敌方1号位打野发育空间，迫使对手要么缩高地坐以待毙、要么露头被抓，迅速将3k优势滚成10k胜势。</div>
+            </div>
+            
+            <div class="finding-box strength-box">
+              <div class="fb-title">✅ [2. 游走期节点：控符、智慧神符、双生门与囤野 (04:00–14:00)] <strong>7 分钟首颗智慧神符（经验节点）精准拿下</strong> <small>(主动创造)</small></div>
+              <div class="fb-ev"><b>实锤证据：</b>第一波 7:00 智慧神符成功收入囊中（由你在 07:03 亲自控下）；14 分钟智慧神符状态：未记录拾取。</div>
+              <div class="fb-why"><b>战术价值：</b>7 分钟经验符决定 4 号位能否在 7:30 第一时间跳到 6 级学出大招（如小花仙恐吓、墨客缚魂），直接决定 8 分钟河道符团战的胜负。</div>
+            </div>
+            
+            <div class="finding-box strength-box">
+              <div class="fb-title">✅ [5 &amp; 3E. 视野生命周期与外塔掉光后的暗图安全做眼] <strong>假眼点位隐蔽性高，平均存活长达 273 秒（满分 360 秒）</strong> <small>(主动创造)</small></div>
+              <div class="fb-ev"><b>实锤证据：</b>本局共插假眼 11 颗，平均存活 273 秒，90秒内被秒反仅 0 颗。</div>
+              <div class="fb-why"><b>战术价值：</b>避开常规固定高台眼位能让假眼提供长达 4~6 分钟的连续敌方动向信息，远胜插高台 20 秒被反还送对手 200+ 金经验。</div>
+            </div>
+            
+            <div class="finding-box strength-box">
+              <div class="fb-title">✅ [3C. 均势局机会把握：强势期开雾响应与人数差破局] <strong>均势期成功利用兵线牵制制造“多打少”局部胜势</strong> <small>(团队协同与人数差)</small></div>
+              <div class="fb-ev"><b>实锤证据：</b>均势期在 21:23 抓住人数差打出 5打4 并获胜（净赚 +1527 金）。</div>
+              <div class="fb-why"><b>战术价值：</b>实证统计表明均势局参战人数多1~2人的一方团战胜率高达 74%，推线逼一人回防再开团是最稳健的破僵手段。</div>
+            </div>
+            
+            <div class="finding-box strength-box">
+              <div class="fb-title">✅ [3D. 逆风局运营与出装：抠钱断线、蹲核避团与保命装动态转型] <strong>逆风期蹲守己方核心破雾反打站位意识好</strong> <small>(主动创造)</small></div>
+              <div class="fb-ev"><b>实锤证据：</b>在经济落后 ≥3k 的 12 分钟逆风期内，你有 39.6% 的存活时间保持在己方头号核心侧后方 400–1400 码掩护圈内。</div>
+              <div class="fb-why"><b>战术价值：</b>逆风局敌方必然高频开雾抓你们唯一能刷钱的大哥，4号位提前蹲在侧后树林替大哥破雾+给救人装是翻盘的核心保障。</div>
+            </div>
+            
+            <div class="finding-box strength-box">
+              <div class="fb-title">✅ [3D. 逆风局运营与出装：抠钱断线、蹲核避团与保命装动态转型] <strong>逆风期保命功能装选型务实，契合敌方阵容威胁</strong> <small>(主动创造)</small></div>
+              <div class="fb-ev"><b>实锤证据：</b>面对敌方（沙王、幻影长矛手、寒冬飞龙、全能骑士、拉比克），在逆风压力下务实做出了【幽魂权杖(绿杖)】提升团队容错率。</div>
+              <div class="fb-why"><b>战术价值：</b>2000 金档救人装配件极其平滑，能在逆风团战救下核心一次即可直接打赢翻盘团。</div>
+            </div>
+            
+            <div class="finding-box strength-box">
+              <div class="fb-title">✅ [2. 游走期节点：控符、智慧神符、双生门与囤野 (04:00–14:00)] <strong>地图侦查灯台（Watcher）控制力极强（点亮 12 次）</strong> <small>(主动创造)</small></div>
+              <div class="fb-ev"><b>实锤证据：</b>全场主动占领/点亮侦查灯台 12 次，免费提供大范围野区入口预警视野。</div>
+              <div class="fb-why"><b>战术价值：</b>灯台是不占假眼配额的零成本持续视野，高频翻灯能极大压缩敌方开雾绕后路径。</div>
+            </div>
+            
+            <div class="finding-box strength-box">
+              <div class="fb-title">✅ [1. 对线期细节与弃线游走决策 (00:00–10:00)] <strong>边路疗伤莲花控制出色（共夺取使用 2 颗）</strong> <small>(主动创造)</small></div>
+              <div class="fb-ev"><b>实锤证据：</b>本局成功控下并使用疗伤莲花 2 次，配合拉野/控线动作 3 次、断兵/勾兵 7 次。</div>
+              <div class="fb-why"><b>战术价值：</b>每 3 分钟的莲花等于免费 125 血+125 蓝瞬回，抢到即多打一套技能换血优势，还能断绝敌方1号位无伤赖线的资本。</div>
+            </div>
+            
+            <div class="finding-box strength-box">
+              <div class="fb-title">✅ [2. 游走期节点：控符、智慧神符、双生门与囤野 (04:00–14:00)] <strong>河道控符与双生门跨路联动意识活跃</strong> <small>(主动创造)</small></div>
+              <div class="fb-ev"><b>实锤证据：</b>前 12 分钟控符记录：协防河道；双生门引导传送 1 次，前期跨路产生击杀/助攻 1 次，全场 TP 使用 11 次。</div>
+              <div class="fb-why"><b>战术价值：</b>控住 4/6/8 分钟水符/功能符能直接打断敌方中单魔瓶续航，帮己方中单赢下中路并辐射全局。</div>
+            </div>
+            
+            <div class="finding-box strength-box">
+              <div class="fb-title">✅ [1. 对线期细节与弃线游走决策 (00:00–10:00)] <strong>对线期封野/反封野真眼执行到位</strong> <small>(主动创造)</small></div>
+              <div class="fb-ev"><b>实锤证据：</b>前 3 分半内在大小野封拉区布置了封野/反封野真眼（出门装：铁树枝干、铁树枝干、回复戒指、树之祭祀(吃树)、血腥榴弹），前 8 分钟补充补给/榴弹共 3 件。</div>
+              <div class="fb-why"><b>战术价值：</b>封死敌方5号位小野能阻止敌方消兵控线，迫使兵线自然推向己方劣势路塔前，保障3号位安全吃线。</div>
+            </div>
+            </div>
+            <div><h4>🔧 本局核心短板 (因果链 + 反事实推演)</h4>
+            <div class="finding-box weakness-box">
+              <div class="fb-title">🔧 [5 &amp; 3E. 视野生命周期与外塔掉光后的暗图安全做眼] <strong>【暗图做眼送头】外塔失守后孤身进黑区插/排眼并在 20 秒内被抓死（3 次）</strong> <small>(个人执行偏差)</small></div>
+              <div class="fb-ev"><b>实锤证据：</b>己方中一塔与边路外塔告破后，你在 23:25, 27:30, 28:39 刚插下真/假眼不到 20 秒即遭敌方击杀。</div>
+              <div class="fb-why"><b>两层因果：</b>外塔掉光后河道与主野区入口已沦为敌方控制区；在敌方核心地图消失时独自摸黑去插眼，等于肉身撞进敌方蹲人的怀里，死后眼也立刻被顺手反掉（人眼双亡）。</div>
+              <div class="fb-adv"><b>反事实与解法：</b>【外塔掉光不送头做眼三铁律】：
+1) 绝不独行做深眼——必须借全队开雾（Smoke）抓人时顺路在身后落非标眼，一旦破雾立刻后撤；
+2) 没雾时只做“防绕后底线眼”：插在己方二塔侧翼树林缺口、高地外沿兵线路灯位（只看对面来不来抓，不贪河道高台）；
+3) 上高坡前先用墨客Q(墨迹探人)/风行W(开树探路)/小花仙荆棘/松鼠Q探草丛！</div>
+              <div class="fb-drill">🎯 <b>下把必练微习惯：</b>外塔掉光后想去插眼时，先看小地图：敌方超过 3 人黑头像且我没开雾？立刻停步退回二塔线插路灯眼！</div>
+            </div>
+            
+            <div class="finding-box weakness-box">
+              <div class="fb-title">🔧 [4 &amp; 6. 团战表现、死亡五维审计与关键胜负手反事实推演] <strong>【团战站位越界】在 2 波大团战中成为己方第一个暴毙的人</strong> <small>(个人执行偏差)</small></div>
+              <div class="fb-ev"><b>实锤证据：</b>全队共记录 10 波大团（你参战 10 波），你在 11:25, 21:23 开打的团战中均是己方第一个阵亡者。</div>
+              <div class="fb-why"><b>两层因果：</b>第一层：开团对峙期站位越过了己方 3 号位，肉身暴露在敌方第一波跳刀/先手视野内；第二层：【邪影芳灵】属于多轮技能控制/拉扯型 4 号位，开团秒死意味着少打至少两轮控制与救人装，团战瞬间沦为 4 打 5。</div>
+              <div class="fb-adv"><b>反事实与解法：</b>开团前强制自己藏在侧翼树林或 3 号位身后 700~900 码雾区，等敌方第一波关键先手交到你家前排身上后，你再反手进场给控制！</div>
+              <div class="fb-drill">🎯 <b>下把必练微习惯：</b>团战开打前默念：看不见敌方跳刀位绝不露头站在兵线上，永远让3号位走在我前面一个身位。</div>
+            </div>
+            
+            <div class="finding-box weakness-box">
+              <div class="fb-title">🔧 [4 &amp; 6. 团战表现、死亡五维审计与关键胜负手反事实推演] <strong>【全局胜负手拐点 25:00–28:00】3 分钟内团队经济断崖下跌 -6976 金</strong> <small>(团队协同与人数差)</small></div>
+              <div class="fb-ev"><b>实锤证据：</b>团队经济差从 +5642 骤变至 -1334（期间关键事件：爆发决定性团战交换；你在此窗口内阵亡 2 次，买活 0 次）。</div>
+              <div class="fb-why"><b>两层因果：</b>经济断崖通常源于“掉人后未果断放外塔/肉山，陆续赶去少打多连环送并丢掉地图核心目标”。</div>
+              <div class="fb-adv"><b>反事实与解法：</b>【反事实决策复盘】当队友已被抓先减员时，4 号位最优解不是冲上去陪葬守必掉的塔，而是立刻去另一路用技能断掉兵线（让敌方赢团也推不了高地/二塔），把损失止血在一波击杀内！</div>
+              
+            </div>
+            
+            <div class="finding-box weakness-box">
+              <div class="fb-title">🔧 [4 &amp; 6. 团战表现、死亡五维审计与关键胜负手反事实推演] <strong>【全局胜负手拐点 38:00–41:00】3 分钟内团队经济断崖下跌 -8978 金</strong> <small>(团队协同与人数差)</small></div>
+              <div class="fb-ev"><b>实锤证据：</b>团队经济差从 -12342 骤变至 -21320（期间关键事件：38:49 摧毁敌方上路二塔；39:24 摧毁己方下路高地塔；39:45 摧毁己方下路近战兵营；39:51 摧毁己方下路远程兵营；40:13 摧毁己方上路高地塔；你在此窗口内阵亡 2 次，买活 1 次）。</div>
+              <div class="fb-why"><b>两层因果：</b>经济断崖通常源于“掉人后未果断放外塔/肉山，陆续赶去少打多连环送并丢掉地图核心目标”。</div>
+              <div class="fb-adv"><b>反事实与解法：</b>【反事实决策复盘】当队友已被抓先减员时，4 号位最优解不是冲上去陪葬守必掉的塔，而是立刻去另一路用技能断掉兵线（让敌方赢团也推不了高地/二塔），把损失止血在一波击杀内！</div>
+              
+            </div>
+            
+            <div class="finding-box weakness-box">
+              <div class="fb-title">🔧 [5 &amp; 3E. 视野生命周期与外塔掉光后的暗图安全做眼] <strong>【真眼盲排空耗】买插 17 颗真眼仅反到 1 颗假眼（命中率 5.9%）</strong> <small>(个人执行偏差)</small></div>
+              <div class="fb-ev"><b>实锤证据：</b>全场插下真眼 17 颗、反掉敌方假眼 1 颗，估算无效空排损耗约 650 金。</div>
+              <div class="fb-why"><b>两层因果：</b>4 号位无依据随手往各个高台铺真眼猜奖，既掏空了自己合微光/推推的存款，又在驻足打眼台时暴露自身位置。</div>
+              <div class="fb-adv"><b>反事实与解法：</b>只在三种确定信号下插排眼真眼：1) 看到敌方辅助背包假眼刚少1颗；2) 敌方突然在无兵线处隔雾精准先手你们；3) 准备打肉山/魔方前扫场。</div>
+              <div class="fb-drill">🎯 <b>下把必练微习惯：</b>单局 4 号位买真眼控制在 5~8 颗以内，把省下的 400 金投入首件救人装。</div>
+            </div>
+            
+            <div class="finding-box weakness-box">
+              <div class="fb-title">🔧 [4 &amp; 6. 团战表现、死亡五维审计与关键胜负手反事实推演] <strong>【装备死在包里】阵亡时身上已成型的保命/功能装未按出</strong> <small>(个人执行偏差)</small></div>
+              <div class="fb-ev"><b>实锤证据：</b>共有 2 次阵亡（如 38:56 被【幻影长矛手】击杀）发生时，背包内已拥有的主动保命装【幽魂权杖(绿杖)】在该波交火中为 0 释放。</div>
+              <div class="fb-why"><b>两层因果：</b>要么是被先手连控到死（说明站位太靠前进入了敌方无预警先手圈），要么是团战注意力全在放进攻技能而忘了双击快捷键自救。</div>
+              <div class="fb-adv"><b>反事实与解法：</b>把最关键的保命装（微光/推推/吹风/绿杖）永远放在最顺手的固定快捷键（如空格或侧键）并开启“双击对自身施放”。</div>
+              <div class="fb-drill">🎯 <b>下把必练微习惯：</b>做出保命装的第一时间把格子拖到固定保命键位，挨打瞬间先按保命装再回头放技能。</div>
+            </div>
+            </div>
+          </div>
+          
+            <details class="rv-details">
+              <summary>展开查看本局完整【逐波团战表 (10波) · 死亡五维审计表 (12次) · 假眼寿命明细表】</summary>
+              <div class="details-body">
+                <h4>逐波团战审计 (几打几 / 首死 / 战后65s转化)</h4>
+                <table><thead><tr><th>#</th><th>时间</th><th>局势</th><th>人数比</th><th>你的存活</th><th>输出/技能</th><th>交换结果</th><th>战后65s拿塔/盾</th></tr></thead><tbody><tr><td>#1</td><td>07:54-08:44</td><td>EVEN (+1868)</td><td><b>5v5</b></td><td class=''>阵亡</td><td>技能3次 / 伤害306</td><td class='bad'>2:1 (-756)</td><td>-</td></tr><tr><td>#2</td><td>11:25-12:04</td><td>AHEAD (+3308)</td><td><b>5v5</b></td><td class='bad'>⚠️己方首死</td><td>技能3次 / 伤害1301</td><td class='bad'>2:2 (-243)</td><td>-</td></tr><tr><td>#3</td><td>12:22-13:03</td><td>EVEN (+2937)</td><td><b>5v4</b></td><td class=''>阵亡</td><td>技能3次 / 伤害818</td><td class='bad'>3:1 (-1162)</td><td>-</td></tr><tr><td>#4</td><td>17:45-18:24</td><td>AHEAD (+3373)</td><td><b>5v5</b></td><td class=''>阵亡</td><td>技能3次 / 伤害711</td><td class='bad'>4:1 (-2182)</td><td>-</td></tr><tr><td>#5</td><td>21:23-22:05</td><td>EVEN (+174)</td><td><b>5v4</b></td><td class='bad'>⚠️己方首死</td><td>技能5次 / 伤害1194</td><td class='good'>1:3 (+1527)</td><td>推掉敌方中路一塔</td></tr><tr><td>#6</td><td>25:02-26:02</td><td>AHEAD (+5642)</td><td><b>5v5</b></td><td class=''>阵亡</td><td>技能5次 / 伤害1688</td><td class='bad'>5:2 (-4838)</td><td>-</td></tr><tr><td>#7</td><td>27:09-27:52</td><td>EVEN (+1115)</td><td><b>5v5</b></td><td class=''>阵亡</td><td>技能3次 / 伤害1010</td><td class='bad'>3:1 (-3086)</td><td>-</td></tr><tr><td>#8</td><td>33:12-33:58</td><td>DEFICIT (-6306)</td><td><b>5v5</b></td><td class=''>阵亡</td><td>技能5次 / 伤害1575</td><td class='bad'>3:1 (-2530)</td><td>-</td></tr><tr><td>#9</td><td>38:27-39:13</td><td>DEFICIT (-12342)</td><td><b>5v5</b></td><td class=''>阵亡</td><td>技能7次 / 伤害628</td><td class='bad'>4:0 (-3493)</td><td>推掉敌方上路二塔</td></tr><tr><td>#10</td><td>40:16-40:52</td><td>DEFICIT (-17128)</td><td><b>4v5</b></td><td class=''>阵亡</td><td>技能5次 / 伤害1514</td><td class='bad'>2:1 (-1602)</td><td>-</td></tr></tbody></table>
+                <h4>每次阵亡五维环境审计</h4>
+                <table><thead><tr><th>时间</th><th>击杀者</th><th>局势</th><th>场景</th><th>死前20s做眼?</th><th>未按出保命装</th><th>±12s换命</th></tr></thead><tbody><tr><td>08:29</td><td>全能骑士</td><td>EVEN</td><td>团战阵亡</td><td class=''>否</td><td class='bad'>-</td><td>❌白给</td></tr><tr><td>11:42</td><td>沙王</td><td>AHEAD</td><td>⚠️团战首死</td><td class=''>否</td><td class='bad'>-</td><td>✅有换命</td></tr><tr><td>12:39</td><td>沙王</td><td>EVEN</td><td>团战阵亡</td><td class=''>否</td><td class='bad'>-</td><td>✅有换命</td></tr><tr><td>18:05</td><td>沙王</td><td>AHEAD</td><td>团战阵亡</td><td class=''>否</td><td class='bad'>-</td><td>✅有换命</td></tr><tr><td>21:49</td><td>全能骑士</td><td>EVEN(暗图)</td><td>⚠️团战首死</td><td class=''>否</td><td class='bad'>-</td><td>✅有换命</td></tr><tr><td>23:25</td><td>全能骑士</td><td>AHEAD(暗图)</td><td>单抓/遭遇</td><td class='bad'>⚠️是</td><td class='bad'>-</td><td>❌白给</td></tr><tr><td>25:25</td><td>寒冬飞龙</td><td>AHEAD(暗图)</td><td>团战阵亡</td><td class=''>否</td><td class='bad'>-</td><td>✅有换命</td></tr><tr><td>27:30</td><td>沙王</td><td>EVEN(暗图)</td><td>团战阵亡</td><td class='bad'>⚠️是</td><td class='bad'>-</td><td>✅有换命</td></tr><tr><td>28:39</td><td>沙王</td><td>EVEN(暗图)</td><td>单抓/遭遇</td><td class='bad'>⚠️是</td><td class='bad'>-</td><td>❌白给</td></tr><tr><td>33:43</td><td>幻影长矛手</td><td>DEFICIT(暗图)</td><td>团战阵亡</td><td class=''>否</td><td class='bad'>-</td><td>❌白给</td></tr><tr><td>38:56</td><td>幻影长矛手</td><td>DEFICIT(暗图)</td><td>团战阵亡</td><td class=''>否</td><td class='bad'>幽魂权杖(绿杖)</td><td>❌白给</td></tr><tr><td>40:37</td><td>全能骑士</td><td>DEFICIT(暗图)</td><td>团战阵亡</td><td class=''>否</td><td class='bad'>精华蒸馏器(Essence Distiller)</td><td>✅有换命</td></tr></tbody></table>
+                <h4>假眼全生命周期审计 (满分 360s)</h4>
+                <table><thead><tr><th>时间</th><th>地图区域</th><th>点位类型</th><th>开雾掩护</th><th>存活时长</th><th>结局</th></tr></thead><tbody><tr><td>-00:47</td><td>上路莲花/双生门角</td><td>非标眼</td><td>✅借雾</td><td>360s</td><td class='good'>✅高存活</td></tr><tr><td>11:01</td><td>上路兵线与树林带</td><td>非标眼</td><td>-</td><td>360s</td><td class='good'>✅高存活</td></tr><tr><td>17:24</td><td>敌方主野区(夜魇)</td><td>非标眼</td><td>-</td><td>326s</td><td class='bad'>⚠️被寒冬飞龙秒反</td></tr><tr><td>23:14</td><td>己方主野区</td><td>非标眼</td><td>-</td><td>360s</td><td class='good'>✅高存活</td></tr><tr><td>26:50</td><td>己方三角区</td><td>非标眼</td><td>✅借雾</td><td>360s</td><td class='good'>✅高存活</td></tr><tr><td>27:17</td><td>下路兵线与树林带</td><td>非标眼</td><td>✅借雾</td><td>166s</td><td class='bad'>⚠️被寒冬飞龙秒反</td></tr><tr><td>31:01</td><td>下路大小野封拉区</td><td>非标眼</td><td>-</td><td>360s</td><td class='good'>✅高存活</td></tr><tr><td>32:00</td><td>己方三角区</td><td>非标眼</td><td>-</td><td>156s</td><td class='bad'>⚠️被拉比克秒反</td></tr><tr><td>32:59</td><td>己方三角区</td><td>非标眼</td><td>✅借雾</td><td>360s</td><td class='good'>✅高存活</td></tr><tr><td>35:05</td><td>上路兵线与树林带</td><td>非标眼</td><td>-</td><td>96s</td><td class='bad'>⚠️被寒冬飞龙秒反</td></tr><tr><td>37:58</td><td>下路兵线与树林带</td><td>非标眼</td><td>✅借雾</td><td>101s</td><td class='bad'>⚠️被拉比克秒反</td></tr></tbody></table>
+              </div>
+            </details>
+            
+        </div>
+        
+</div>
+</body></html>
