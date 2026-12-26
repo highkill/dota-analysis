@@ -88,6 +88,21 @@ class TestModule4Assemblers(unittest.TestCase):
             self.assertIn("minimap-svg", html_content)
             self.assertIn("../assets/dota_map_740.webp", html_content)
 
+    def test_generated_reports_have_zero_broken_local_assets(self) -> None:
+        import re
+        dash = Path("reports/latest_dashboard.html")
+        if not dash.exists():
+            return
+        files = [dash, *Path("reports/matches").glob("*.html")]
+        total_refs = 0
+        for fp in files:
+            txt = fp.read_text(encoding="utf-8")
+            for ref in re.findall(r'(?:src|href)="(\.\.?/assets/[^"]+)"', txt):
+                total_refs += 1
+                resolved = (fp.parent / ref).resolve()
+                self.assertTrue(resolved.exists() and resolved.stat().st_size > 0, f"Missing asset {ref} in {fp}")
+        self.assertGreater(total_refs, 50)
+
 
 if __name__ == "__main__":
     unittest.main()

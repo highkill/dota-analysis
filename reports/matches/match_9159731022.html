@@ -6,336 +6,474 @@
 <style>
   
   * { box-sizing:border-box; }
-  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif; background:radial-gradient(1200px 420px at 12% -5%, rgba(37,99,235,0.07), transparent), radial-gradient(900px 360px at 88% 0%, rgba(16,185,129,0.06), transparent), #f4f7fb; color:#0f172a; line-height:1.58; font-variant-numeric:tabular-nums; }
-  .wrap, .container { max-width:1300px; margin:0 auto; padding:24px 18px 64px; }
-  a { color:#2563eb; text-decoration:none; }
-  code { background:#f1f5f9; border:1px solid #e2e8f0; padding:1px 6px; border-radius:5px; font-size:12px; color:#334155; }
+  body {
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Inter","SF Pro Text","Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    background:#f6f8fb;
+    color:#0f172a;
+    line-height:1.58;
+    font-variant-numeric:tabular-nums;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap, .container { max-width:1280px; margin:0 auto; padding:24px 20px 72px; }
+  a { color:#4f46e5; text-decoration:none; }
+  code { background:#f1f5f9; padding:2px 6px; border-radius:5px; font-size:12px; color:#334155; font-family:ui-monospace,SFMono-Regular,Consolas,monospace; }
 
-  /* Generic Light Studio Cards */
-  .card { background:#ffffff; border:1px solid #e2e8f0; border-radius:16px; padding:20px 22px; margin-bottom:18px; box-shadow:0 1px 3px rgba(15,23,42,0.03), 0 8px 24px -6px rgba(15,23,42,0.05); }
-  .card h3 { margin:0 0 14px; font-size:16.5px; color:#0f172a; letter-spacing:-0.01em; }
+  /* Architectural White Cards */
+  .surface-card, .card {
+    background:#ffffff;
+    border:1px solid #e5e9f0;
+    border-radius:18px;
+    padding:22px 24px;
+    margin-bottom:18px;
+    box-shadow:0 1px 2px rgba(15,23,42,0.02), 0 10px 28px -12px rgba(15,23,42,0.05);
+  }
+  .card h3, .surface-card h3 { margin:0 0 14px; font-size:16px; font-weight:700; color:#0f172a; letter-spacing:-0.01em; }
 
-  /* Badges & Tags */
-  .tag { display:inline-block; background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; padding:2px 9px; border-radius:999px; font-size:11.5px; font-weight:600; }
-  .tier-tag { display:inline-block; background:#eef2ff; color:#4338ca; border:1px solid #c7d2fe; padding:2px 9px; border-radius:999px; font-size:11.5px; font-weight:600; }
-  .win-badge { display:inline-block; background:#ecfdf5; color:#047857; border:1px solid #a7f3d0; padding:2px 9px; border-radius:6px; font-size:12px; font-weight:700; }
-  .loss-badge { display:inline-block; background:#fff1f2; color:#be123c; border:1px solid #fecdd3; padding:2px 9px; border-radius:6px; font-size:12px; font-weight:700; }
+  /* Restrained Semantic Pills */
+  .res-pill { display:inline-flex; align-items:center; padding:2px 8px; border-radius:6px; font-size:11.5px; font-weight:700; letter-spacing:0.02em; }
+  .pill-win { background:#ecfdf5; color:#059669; }
+  .pill-loss { background:#fff1f2; color:#e11d48; }
+  .neutral-pill, .tag { display:inline-flex; align-items:center; background:#f1f5f9; color:#475569; padding:2px 9px; border-radius:6px; font-size:11.5px; font-weight:600; }
+  .tier-tag { display:inline-flex; align-items:center; background:#eef2ff; color:#4f46e5; padding:2px 8px; border-radius:6px; font-size:11px; font-weight:600; }
 
-  /* Collapsible Match Dossier Card (Dashboard Tab 1) */
-  .match-dossier-card { background:#ffffff; border:1px solid #dce3ee; border-radius:16px; margin-bottom:18px; overflow:hidden; box-shadow:0 2px 6px rgba(15,23,42,0.03), 0 10px 26px -8px rgba(15,23,42,0.06); transition:box-shadow 0.18s ease, border-color 0.18s ease; }
-  .match-dossier-card:hover { box-shadow:0 4px 12px rgba(15,23,42,0.06), 0 16px 32px -8px rgba(15,23,42,0.09); border-color:#cbd5e1; }
-  .match-dossier-card.is-win { border-left:6px solid #10b981; }
-  .match-dossier-card.is-loss { border-left:6px solid #f43f5e; }
+  /* Segmented Controls */
+  .seg-control { display:inline-flex; background:#f1f5f9; padding:3px; border-radius:10px; gap:2px; flex-wrap:wrap; }
+  .seg-btn { border:none; background:transparent; color:#64748b; padding:6px 13px; border-radius:8px; font-size:12.5px; font-weight:600; cursor:pointer; transition:all 0.15s; }
+  .seg-btn:hover { color:#0f172a; }
+  .seg-btn.active { background:#ffffff; color:#0f172a; box-shadow:0 1px 3px rgba(15,23,42,0.08); }
 
-  .rv-summary-clickable { padding:18px 22px; cursor:pointer; user-select:none; transition:background 0.15s ease; }
-  .match-dossier-card.is-win .rv-summary-clickable { background:linear-gradient(90deg, rgba(236,253,245,0.65) 0%, #ffffff 38%); }
-  .match-dossier-card.is-loss .rv-summary-clickable { background:linear-gradient(90deg, rgba(255,241,242,0.65) 0%, #ffffff 38%); }
-  .rv-summary-clickable:hover { background:#f8fafc !important; }
+  /* Match Dossier Card — Swiss 4-Column Horizontal Grid */
+  .match-dossier-card {
+    background:#ffffff;
+    border:1px solid #e5e9f0;
+    border-radius:16px;
+    margin-bottom:14px;
+    overflow:hidden;
+    box-shadow:0 1px 2px rgba(15,23,42,0.02), 0 8px 24px -12px rgba(15,23,42,0.05);
+    transition:border-color 0.16s ease, box-shadow 0.16s ease;
+    position:relative;
+  }
+  .match-dossier-card::before {
+    content:"";
+    position:absolute;
+    top:0; bottom:0; left:0;
+    width:4px;
+    background:#cbd5e1;
+  }
+  .match-dossier-card.is-win::before { background:#10b981; }
+  .match-dossier-card.is-loss::before { background:#f43f5e; }
+  .match-dossier-card:hover { border-color:#cbd5e1; box-shadow:0 4px 16px -4px rgba(15,23,42,0.07); }
 
-  .rv-top-row { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; }
-  .rv-identity { display:flex; align-items:center; gap:14px; min-width:0; }
-  .case-num { width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:15px; flex-shrink:0; }
-  .is-win .case-num { background:#d1fae5; color:#065f46; border:1px solid #a7f3d0; }
-  .is-loss .case-num { background:#ffe4e6; color:#9f1239; border:1px solid #fecdd3; }
+  .md-summary-grid {
+    display:grid;
+    grid-template-columns:275px 235px 1fr auto;
+    align-items:center;
+    gap:20px;
+    padding:16px 20px 16px 22px;
+    cursor:pointer;
+    user-select:none;
+    transition:background 0.14s ease;
+  }
+  .md-summary-grid:hover { background:#fafbfd; }
 
-  .rv-title-line { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:4px; }
-  .hero-title { font-size:17px; color:#0f172a; font-weight:800; }
-  .rv-meta-line { font-size:12.5px; color:#64748b; }
+  /* Col 1: Hero Portrait */
+  .md-col-hero { display:flex; align-items:center; gap:13px; min-width:0; }
+  .portrait-wrap { position:relative; width:78px; height:44px; flex-shrink:0; border-radius:10px; overflow:hidden; background:#1e293b; box-shadow:0 2px 8px rgba(15,23,42,0.12); }
+  .hero-portrait-img { width:100%; height:100%; object-fit:cover; display:block; }
+  .hero-portrait-fb { width:100%; height:100%; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:13px; }
+  .role-chip { position:absolute; right:4px; bottom:3px; background:rgba(15,23,42,0.82); color:#f8fafc; font-size:9.5px; font-weight:700; padding:1px 5px; border-radius:4px; line-height:1.3; }
 
-  .rv-right-controls { display:flex; align-items:center; flex-wrap:wrap; gap:14px; }
-  .kda-cluster { display:flex; flex-direction:column; align-items:flex-end; }
-  .kda-main { font-size:14.5px; color:#0f172a; }
-  .kda-main b { font-weight:800; color:#1e40af; }
-  .kda-sub { font-size:12px; color:#64748b; }
+  .hero-meta-stack { min-width:0; }
+  .hm-row1 { display:flex; align-items:center; gap:7px; margin-bottom:2px; }
+  .hm-name { font-size:15.5px; font-weight:700; color:#0f172a; white-space:nowrap; }
+  .hm-dur { font-size:12px; color:#64748b; font-weight:500; }
+  .hm-archetype { font-size:12.5px; font-weight:600; color:#334155; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .hm-sub { font-size:11.5px; color:#94a3b8; margin-top:1px; }
+  .hm-sub em { font-style:normal; color:#6366f1; font-weight:600; }
 
-  .action-cluster { display:flex; align-items:center; gap:8px; }
-  .btn-expand-toggle { background:#f1f5f9; border:1px solid #cbd5e1; color:#1e293b; padding:7px 13px; border-radius:9px; font-size:12.5px; font-weight:700; cursor:pointer; transition:all 0.15s; }
-  .match-dossier-card.expanded .btn-expand-toggle, .btn-expand-toggle:hover { background:#e0e7ff; border-color:#818cf8; color:#312e81; }
-  .btn-standalone { display:inline-flex; align-items:center; background:#2563eb; color:#ffffff !important; padding:7px 13px; border-radius:9px; font-size:12.5px; font-weight:700; box-shadow:0 1px 2px rgba(37,99,235,0.25); transition:background 0.15s; }
-  .btn-standalone:hover { background:#1d4ed8; }
+  /* Col 2: KDA & 5v5 Mini Avatars */
+  .md-col-kda { display:flex; flex-direction:column; gap:3px; }
+  .kda-numbers { font-size:16px; font-weight:800; color:#0f172a; display:flex; align-items:baseline; gap:3px; }
+  .kda-numbers i { font-style:normal; color:#cbd5e1; font-weight:400; font-size:14px; }
+  .kda-numbers small { margin-left:7px; font-size:12px; font-weight:600; color:#64748b; }
+  .kda-metrics { font-size:11.5px; color:#64748b; margin-bottom:3px; }
 
-  /* Always-Visible Executive Digest Strip */
-  .rv-digest-strip { margin-top:13px; padding-top:12px; border-top:1px dashed #e2e8f0; display:flex; flex-direction:column; gap:9px; }
-  .phase-chips-wrap { display:flex; flex-wrap:wrap; gap:6px; }
-  .score-chip { display:inline-flex; align-items:center; gap:4px; padding:3px 9px; border-radius:7px; font-size:12px; font-weight:500; border:1px solid transparent; }
-  .sc-good { background:#ecfdf5; color:#065f46; border-color:#a7f3d0; }
-  .sc-good b { color:#047857; }
-  .sc-mid { background:#eff6ff; color:#1e40af; border-color:#bfdbfe; }
-  .sc-mid b { color:#1d4ed8; }
-  .sc-warn { background:#fff1f2; color:#9f1239; border-color:#fecdd3; }
-  .sc-warn b { color:#be123c; }
-  .sc-neutral { background:#f8fafc; color:#64748b; border-color:#e2e8f0; }
+  .lineup-avatars { display:flex; align-items:center; gap:6px; }
+  .la-team { display:flex; align-items:center; gap:3px; }
+  .la-vs { font-size:9.5px; font-weight:800; color:#94a3b8; letter-spacing:0.04em; }
+  .mini-hicon { width:21px; height:21px; border-radius:5px; object-fit:cover; background:#f1f5f9; border:1px solid rgba(15,23,42,0.08); display:block; }
+  .mini-hicon.is-me { border:2px solid #4f46e5; box-shadow:0 0 0 1px rgba(79,70,229,0.2); }
+  .mini-hfallback { width:21px; height:21px; border-radius:5px; background:#e2e8f0; color:#475569; font-size:10px; font-weight:700; display:inline-flex; align-items:center; justify-content:center; }
 
-  .one-line-takeaways { display:grid; grid-template-columns:1fr 1fr; gap:10px; font-size:12.5px; }
-  .tk-item { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding:5px 10px; border-radius:8px; }
-  .tk-good { background:#f0fdf4; color:#166534; border:1px solid #dcfce7; }
-  .tk-bad { background:#fffbeb; color:#92400e; border:1px solid #fef3c7; }
+  /* Col 3: 7-Phase Mini Progress Bars + 2-Line Executive Takeaway */
+  .md-col-scores { display:flex; flex-direction:column; gap:8px; min-width:0; }
+  .pbar-grid { display:grid; grid-template-columns:repeat(7, minmax(46px, 1fr)); gap:10px; max-width:480px; }
+  .pbar-top { display:flex; justify-content:space-between; align-items:baseline; font-size:11.5px; margin-bottom:3px; }
+  .pbar-top span { color:#64748b; }
+  .pbar-top strong { color:#0f172a; font-weight:700; }
+  .pbar-track { height:3.5px; background:#f1f5f9; border-radius:99px; overflow:hidden; }
+  .pbar-fill { height:100%; border-radius:99px; background:#cbd5e1; }
+  .sb-hi .pbar-fill { background:#10b981; }
+  .sb-hi .pbar-top strong { color:#059669; }
+  .sb-mid .pbar-fill { background:#3b82f6; }
+  .sb-lo .pbar-fill { background:#f43f5e; }
+  .sb-lo .pbar-top strong { color:#e11d48; }
 
-  /* Expandable Body */
-  .rv-expand-body { display:none; padding:18px 22px 20px; border-top:1px solid #e2e8f0; background:#fafcff; }
+  .digest-lines { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .dl-row { display:flex; align-items:center; gap:7px; font-size:12.5px; color:#475569; min-width:0; }
+  .dl-row span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .dot { width:6.5px; height:6.5px; border-radius:50%; flex-shrink:0; display:inline-block; }
+  .dot-emerald { background:#10b981; }
+  .dot-amber { background:#f59e0b; }
+
+  /* Col 4: Actions */
+  .md-col-actions { display:flex; align-items:center; gap:8px; flex-shrink:0; }
+  .btn-expand-toggle { background:#f8fafc; border:1px solid #e2e8f0; color:#334155; padding:7px 12px; border-radius:9px; font-size:12.5px; font-weight:600; cursor:pointer; transition:all 0.14s; }
+  .btn-expand-toggle:hover, .match-dossier-card.expanded .btn-expand-toggle { background:#f1f5f9; border-color:#cbd5e1; color:#0f172a; }
+  .btn-jump { display:inline-flex; align-items:center; background:#4f46e5; color:#ffffff !important; padding:7px 13px; border-radius:9px; font-size:12.5px; font-weight:600; transition:background 0.15s; box-shadow:0 1px 2px rgba(79,70,229,0.22); }
+  .btn-jump:hover { background:#4338ca; }
+
+  /* Expanded Workspace */
+  .rv-expand-body { display:none; padding:20px 22px 22px; border-top:1px solid #eef2f6; background:#fafbfd; }
   .match-dossier-card.expanded .rv-expand-body { display:block; }
 
-  .rv-visuals { display:grid; grid-template-columns:280px 1fr; gap:18px; align-items:start; background:#ffffff; border:1px solid #e2e8f0; padding:15px; border-radius:14px; margin-bottom:16px; }
-  .map-card-title { font-size:12px; font-weight:700; color:#475569; text-align:center; margin-bottom:6px; }
-  .minimap-svg { width:100%; max-width:268px; display:block; margin:0 auto; }
+  .bento-visual-grid { display:grid; grid-template-columns:356px 1fr; gap:16px; align-items:stretch; margin-bottom:18px; }
+  .bento-panel { background:#ffffff; border:1px solid #e5e9f0; border-radius:14px; padding:14px 16px; }
+  .bento-right-stack { display:flex; flex-direction:column; gap:14px; justify-content:space-between; }
+
+  /* Minimap Widget & Layer Filter */
+  .minimap-widget { display:flex; flex-direction:column; gap:10px; }
+  .minimap-toolbar { display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; }
+  .minimap-caption { font-size:12.5px; font-weight:700; color:#0f172a; }
+  .layer-pills { display:flex; gap:3px; background:#f1f5f9; padding:2px; border-radius:8px; }
+  .lp-btn { border:none; background:transparent; color:#64748b; font-size:11px; font-weight:600; padding:3px 7px; border-radius:6px; cursor:pointer; }
+  .lp-btn.active { background:#ffffff; color:#0f172a; box-shadow:0 1px 2px rgba(15,23,42,0.08); }
+  .minimap-frame { width:100%; max-width:324px; margin:0 auto; border-radius:14px; overflow:hidden; box-shadow:0 4px 14px rgba(15,23,42,0.1); }
+  .minimap-svg { width:100%; height:auto; display:block; }
+  .minimap-legend-html { display:flex; justify-content:center; flex-wrap:wrap; gap:10px; font-size:11px; color:#64748b; }
+  .minimap-legend-html span { display:inline-flex; align-items:center; gap:4px; }
+  .lg-dot { width:8px; height:8px; border-radius:50%; display:inline-block; }
+  .lg-heat { background:#22d3ee; }
+  .lg-obs { background:#facc15; border:1px solid #0f172a; }
+  .lg-deward { background:#f43f5e; }
+  .lg-sen { background:#38bdf8; border-radius:2px; transform:rotate(45deg); width:7px; height:7px; }
+  .lg-death { background:#0f172a; border:1.5px solid #fb7185; }
+
+  /* Macro Curve & Item Progression */
   .line-svg { width:100%; height:auto; display:block; }
-  .chart-header { display:flex; justify-content:space-between; align-items:center; font-size:13px; margin-bottom:6px; color:#334155; }
-  .chart-header small { color:#64748b; font-size:12px; }
+  .chart-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; flex-wrap:wrap; gap:8px; }
+  .chart-title { font-size:13px; font-weight:700; color:#0f172a; }
+  .macro-state-pills { display:flex; gap:6px; font-size:11.5px; font-weight:600; }
+  .ms-pill { padding:2px 8px; border-radius:6px; }
+  .ms-ahead { background:#ecfdf5; color:#059669; }
+  .ms-even { background:#f1f5f9; color:#475569; }
+  .ms-def { background:#fff1f2; color:#e11d48; }
 
-  .match-ribbon-box { margin-top:10px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:10px 12px; font-size:12.5px; display:flex; flex-direction:column; gap:8px; }
-  .lineup-row { display:flex; flex-wrap:wrap; gap:14px; color:#334155; }
-  .side-pill { display:inline-block; padding:1px 7px; border-radius:5px; font-size:11px; font-weight:700; margin-right:5px; }
-  .ally-pill { background:#dcfce7; color:#166534; }
-  .enemy-pill { background:#ffe4e6; color:#9f1239; }
-  .timings-row { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
-  .ribbon-label { color:#64748b; font-weight:600; }
-  .ribbon-sep { color:#cbd5e1; margin:0 3px; }
-  .item-pill { background:#ffffff; border:1px solid #cbd5e1; color:#1e293b; padding:2px 8px; border-radius:6px; font-size:11.5px; }
-  .item-pill b { color:#2563eb; }
-  .micro-stat { background:#eef2ff; color:#3730a3; padding:2px 8px; border-radius:6px; font-size:11.5px; }
+  .tactical-strip-card { background:#ffffff; border:1px solid #e5e9f0; border-radius:14px; padding:13px 16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; }
+  .ts-label { font-size:11.5px; font-weight:600; color:#64748b; margin-bottom:8px; }
+  .it-timeline { display:flex; align-items:center; flex-wrap:wrap; gap:6px; }
+  .it-arrow { color:#cbd5e1; font-size:12px; font-weight:600; }
+  .it-step { display:flex; flex-direction:column; align-items:center; gap:2px; min-width:52px; }
+  .it-thumb { width:42px; height:31px; border-radius:7px; overflow:hidden; background:#1e293b; box-shadow:0 2px 5px rgba(15,23,42,0.12); display:flex; align-items:center; justify-content:center; }
+  .it-thumb img { width:100%; height:100%; object-fit:cover; display:block; }
+  .it-fb { color:#fff; font-size:10px; font-weight:700; }
+  .it-time { font-size:11px; font-weight:700; color:#0f172a; line-height:1.1; margin-top:2px; }
+  .it-name { font-size:10.5px; color:#64748b; max-width:64px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 
-  /* Findings Boxes */
-  .dual-findings-grid { display:grid; grid-template-columns:1fr 1.12fr; gap:16px; }
-  .col-heading { margin:0 0 10px; font-size:14px; padding-bottom:6px; border-bottom:2px solid #e2e8f0; }
-  .good-heading { color:#065f46; border-bottom-color:#6ee7b7; }
-  .warn-heading { color:#9a3412; border-bottom-color:#fdba74; }
+  .ts-counters-col { display:grid; grid-template-columns:repeat(5, minmax(64px, auto)); gap:8px; }
+  .ts-tile { background:#f8fafc; border:1px solid #eef2f6; border-radius:10px; padding:8px 10px; text-align:center; }
+  .ts-tile span { display:block; font-size:11px; color:#64748b; margin-bottom:2px; }
+  .ts-tile strong { font-size:13px; color:#0f172a; font-weight:700; }
 
-  .finding-box { padding:12px 14px; border-radius:11px; margin-bottom:10px; font-size:12.8px; background:#ffffff; border:1px solid #e2e8f0; box-shadow:0 1px 2px rgba(15,23,42,0.02); }
-  .strength-box { border-left:4px solid #10b981; }
-  .weakness-box { border-left:4px solid #f59e0b; }
-  .fb-title { margin-bottom:6px; color:#0f172a; line-height:1.45; }
-  .fb-phase { display:inline-block; background:#f1f5f9; color:#475569; font-size:11px; font-weight:700; padding:1px 6px; border-radius:4px; margin-right:4px; }
-  .fb-title small { color:#64748b; }
-  .fb-ev { color:#334155; margin-bottom:4px; }
-  .fb-why { color:#1d4ed8; margin-bottom:4px; }
-  .fb-keep { color:#047857; }
-  .fb-adv { color:#b45309; margin-bottom:5px; }
-  .fb-drill { color:#065f46; background:#ecfdf5; border:1px solid #a7f3d0; padding:5px 9px; border-radius:7px; margin-top:5px; }
+  /* Editorial Finding Cards (Calm Slate Copy, Zero Rainbow Paragraph Text) */
+  .dual-findings-grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  .col-section-head { display:flex; align-items:center; gap:8px; font-size:13.5px; font-weight:700; color:#0f172a; margin-bottom:10px; }
+  .col-section-head span { margin-left:auto; font-size:11.5px; font-weight:600; color:#94a3b8; }
 
-  .rv-card-footer { margin-top:14px; padding:12px 16px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:11px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
-  .footer-meta { font-size:12.5px; color:#1e3a8a; }
-  .btn-standalone-primary { background:#2563eb; color:#ffffff !important; padding:8px 16px; border-radius:9px; font-size:13px; font-weight:700; box-shadow:0 2px 6px rgba(37,99,235,0.25); }
-  .btn-standalone-primary:hover { background:#1d4ed8; }
+  .finding-card { background:#ffffff; border:1px solid #e5e9f0; border-radius:13px; padding:14px 16px; margin-bottom:10px; }
+  .fc-head { display:flex; align-items:baseline; gap:8px; margin-bottom:10px; line-height:1.45; }
+  .fc-head strong { font-size:13.5px; color:#0f172a; }
+  .fc-tag { flex-shrink:0; font-size:11px; font-weight:700; padding:1px 7px; border-radius:5px; }
+  .tag-emerald { background:#ecfdf5; color:#059669; }
+  .tag-amber { background:#fffbeb; color:#d97706; }
 
-  /* Tables */
+  .fc-rows { display:flex; flex-direction:column; gap:6px; font-size:12.6px; color:#334155; }
+  .fc-row { display:grid; grid-template-columns:36px 1fr; gap:8px; align-items:baseline; }
+  .fc-lbl { font-size:11px; font-weight:600; color:#94a3b8; text-transform:uppercase; }
+  .fc-drill { margin-top:10px; padding:8px 11px; background:#f8fafc; border-left:3px solid #4f46e5; border-radius:0 8px 8px 0; font-size:12.5px; color:#0f172a; font-weight:500; }
+  .fc-drill span { display:inline-block; font-size:11px; font-weight:700; color:#4f46e5; margin-right:7px; }
+
+  .dossier-footer-bar { margin-top:12px; padding:11px 16px; background:#ffffff; border:1px solid #e5e9f0; border-radius:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; font-size:12.5px; color:#64748b; }
+  .dossier-footer-bar b { color:#0f172a; }
+  .footer-jump-link { font-weight:700; color:#4f46e5; }
+  .footer-jump-link:hover { text-decoration:underline; }
+
+  /* Clean Modern Tables */
   .table-scroll { overflow-x:auto; }
-  table { width:100%; border-collapse:collapse; font-size:12.5px; margin-bottom:8px; }
-  th, td { padding:9px 10px; text-align:left; border-bottom:1px solid #e2e8f0; }
-  th { background:#f8fafc; color:#475569; font-weight:700; font-size:12px; }
-  tbody tr:hover { background:#f8fafc; }
-  .good { color:#059669; font-weight:700; }
-  .bad { color:#dc2626; font-weight:700; }
-  .state-pill { display:inline-block; padding:1px 6px; border-radius:4px; font-size:11px; font-weight:700; }
-  .state-ahead { background:#dcfce7; color:#166534; }
-  .state-even { background:#e0f2fe; color:#075985; }
-  .state-deficit { background:#ffe4e6; color:#9f1239; }
-  .muted-note { color:#64748b; font-size:12.5px; padding:8px; }
+  table { width:100%; border-collapse:collapse; font-size:12.5px; }
+  th, td { padding:10px 12px; text-align:left; border-bottom:1px solid #f1f5f9; }
+  th { color:#64748b; font-weight:600; font-size:11.5px; background:#fafbfd; white-space:nowrap; }
+  tbody tr:hover { background:#fafbfd; }
+  .good { color:#059669 !important; font-weight:700; }
+  .bad { color:#e11d48 !important; font-weight:700; }
+  .state-pill { display:inline-block; padding:1px 6px; border-radius:4px; font-size:10.5px; font-weight:700; }
+  .state-ahead { background:#ecfdf5; color:#059669; }
+  .state-even { background:#f1f5f9; color:#475569; }
+  .state-deficit { background:#fff1f2; color:#e11d48; }
+  .muted-note { color:#94a3b8; font-size:12.5px; padding:8px 0; }
 
-  @media (max-width:900px) {
-    .rv-visuals, .dual-findings-grid, .one-line-takeaways { grid-template-columns:1fr !important; }
-    .kda-cluster { align-items:flex-start; }
+  @media (max-width:1060px) {
+    .md-summary-grid { grid-template-columns:1fr 1fr; gap:14px; }
+    .md-col-scores { grid-column:1 / -1; }
+    .bento-visual-grid, .dual-findings-grid { grid-template-columns:1fr; }
+  }
+  @media (max-width:640px) {
+    .md-summary-grid { grid-template-columns:1fr; }
+    .digest-lines { grid-template-columns:1fr; }
+    .ts-counters-col { grid-template-columns:repeat(3, 1fr); }
   }
 
-  .standalone-topbar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px; }
-  .back-pill { display:inline-flex; align-items:center; gap:6px; background:#ffffff; border:1px solid #cbd5e1; color:#1e293b; padding:7px 14px; border-radius:999px; font-size:13px; font-weight:600; text-decoration:none; box-shadow:0 1px 2px rgba(15,23,42,0.04); }
-  .back-pill:hover { border-color:#2563eb; color:#2563eb; background:#eff6ff; }
-  .hero-banner-card { background:linear-gradient(135deg, #ecfdf5 0%, #ffffff 55%); border:1px solid #a7f3d0; border-left:6px solid #10b981; border-radius:16px; padding:20px 22px; margin-bottom:18px; box-shadow:0 4px 18px -4px rgba(15,23,42,0.05); }
-  .standalone-visuals { grid-template-columns:310px 1fr; }
-  .standalone-visuals .minimap-svg { max-width:305px; }
-  .stage-grid-3 { display:grid; grid-template-columns:repeat(3, 1fr); gap:14px; margin-top:16px; }
-  .stage-box { background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:14px 16px; }
-  .stage-box h4 { margin:0 0 10px; font-size:14px; color:#0f172a; border-bottom:1px solid #e2e8f0; padding-bottom:7px; }
-  .stage-list { margin:0; padding-left:16px; font-size:12.5px; color:#334155; display:flex; flex-direction:column; gap:6px; }
-  .stage-list span { color:#64748b; }
-  .section-head-flex { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px; }
-  .section-head-flex h3 { margin:0; }
-  .subtab-bar { display:flex; gap:6px; flex-wrap:wrap; }
-  .subtab-btn { background:#f1f5f9; border:1px solid #cbd5e1; color:#475569; padding:6px 12px; border-radius:8px; font-size:12.5px; font-weight:600; cursor:pointer; }
-  .subtab-btn.active, .subtab-btn:hover { background:#2563eb; border-color:#2563eb; color:#ffffff; }
-  .table-sec-title { margin:18px 0 8px; font-size:14px; color:#0f172a; }
-  @media (max-width:960px) { .stage-grid-3, .standalone-visuals { grid-template-columns:1fr !important; } }
+  .sp-nav { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:18px; }
+  .back-btn { display:inline-flex; align-items:center; gap:6px; background:#ffffff; border:1px solid #e2e8f0; color:#0f172a; padding:8px 16px; border-radius:10px; font-size:13px; font-weight:600; box-shadow:0 1px 2px rgba(15,23,42,0.03); transition:all 0.15s; }
+  .back-btn:hover { border-color:#4f46e5; color:#4f46e5; }
+  .sp-header-card { background:#ffffff; border:1px solid #e5e9f0; border-radius:18px; padding:22px 26px; margin-bottom:18px; box-shadow:0 1px 2px rgba(15,23,42,0.03), 0 12px 32px -12px rgba(15,23,42,0.06); }
+  .sp-header-top { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:18px; padding-bottom:16px; border-bottom:1px solid #f1f5f9; }
+  .sp-hero-box { display:flex; align-items:center; gap:16px; }
+  .sp-hero-img { width:96px; height:54px; object-fit:cover; border-radius:12px; box-shadow:0 4px 12px rgba(15,23,42,0.12); }
+  .sp-visual-grid { margin-bottom:18px; }
+  .stage-grid-3 { display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; margin-bottom:18px; }
+  .stage-card { background:#ffffff; border:1px solid #e5e9f0; border-radius:16px; padding:18px 20px; box-shadow:0 1px 2px rgba(15,23,42,0.02); }
+  .sc-num { font-size:11px; font-weight:700; letter-spacing:0.06em; color:#6366f1; margin-bottom:4px; }
+  .stage-card h4 { margin:0 0 12px; font-size:15px; color:#0f172a; }
+  .sc-kv { display:grid; grid-template-columns:64px 1fr; gap:8px; font-size:12.5px; color:#334155; padding:6px 0; border-top:1px solid #f8fafc; }
+  .sc-kv span { color:#64748b; font-weight:500; }
+  .section-head-flex { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px; }
+  .sec-sub { margin:3px 0 0; font-size:12.5px; color:#64748b; }
+  .table-sec-title { margin:20px 0 10px; font-size:14px; color:#0f172a; }
+  @media (max-width:980px) { .stage-grid-3 { grid-template-columns:1fr; } }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="standalone-topbar">
-    <a href="../latest_dashboard.html" class="back-pill">← 返回个人长期总仪表盘</a>
-    <span style="font-size:12.5px;color:#64748b;">数据等级：<strong>L3 原生.dem帧级解析 (含逐秒坐标/拉野勾兵/蹲核距离)</strong></span>
+  <div class="sp-nav">
+    <a href="../latest_dashboard.html" class="back-btn">← 返回个人长期总仪表盘</a>
+    <span style="font-size:12.5px;color:#64748b;">L3 原生.dem帧级解析 (含逐秒坐标/拉野勾兵/蹲核距离)</span>
   </div>
 
-  <div class="hero-banner-card">
-    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;align-items:center;">
-      <div>
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
-          <span class="win-badge">胜利</span>
-          <h1 style="margin:0;font-size:22px;color:#0f172a;">邪影芳灵 · 4号位</h1>
-          <span class="tag">对黑联赛高光压制范本</span>
-        </div>
-        <div style="font-size:13px;color:#475569;">
-          Match <code>#9159731022</code> · 2026-12-21 23:52 · 时长 <b>24.6 分钟</b> · 对黑/职业联赛 · 联赛：阿哇杯 · 版本 7.42
+  <header class="sp-header-card">
+    <div class="sp-header-top">
+      <div class="sp-hero-box">
+        <img src="../assets/heroes/dark_willow.png" alt="邪影芳灵" class="sp-hero-img"/>
+        <div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px;">
+            <h1 style="margin:0;font-size:22px;color:#0f172a;letter-spacing:-0.02em;">邪影芳灵 · 4号位</h1>
+            <span class="res-pill pill-win">胜利</span>
+            <span class="neutral-pill">对黑联赛高光压制范本</span>
+          </div>
+          <div style="font-size:13px;color:#64748b;">
+            Match #9159731022 · 2026-12-21 23:52 · 24.6 分钟 · 对黑/职业联赛 · 阿哇杯 · Patch 7.42
+          </div>
         </div>
       </div>
-      <div class="kda-cluster" style="text-align:right;">
-        <div style="font-size:18px;font-weight:800;color:#0f172a;">KDA 4 / 3 / 11 <span style="font-size:13px;font-weight:600;color:#2563eb;">(5.0)</span></div>
-        <div style="font-size:12.5px;color:#475569;">参战率 <b>45.5%</b> · GPM/XPM <b>263/524</b> · 伤害占比 <b>11.0%</b></div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+        <div class="kda-numbers" style="font-size:20px;">
+          <span>4</span><i>/</i><span>3</span><i>/</i><span>11</span>
+          <small>5.0 KDA · 参战 45.5%</small>
+        </div>
+        <div class="lineup-avatars"><div class="la-team"><img src="../assets/hero_icons/phantom_assassin.png" alt="幻影刺客" title="幻影刺客" class="mini-hicon" loading="lazy"/><img src="../assets/hero_icons/skeleton_king.png" alt="冥魂大帝" title="冥魂大帝" class="mini-hicon" loading="lazy"/><img src="../assets/hero_icons/dark_willow.png" alt="邪影芳灵" title="邪影芳灵" class="mini-hicon is-me" loading="lazy"/><img src="../assets/hero_icons/shadow_demon.png" alt="暗影恶魔" title="暗影恶魔" class="mini-hicon" loading="lazy"/><img src="../assets/hero_icons/sand_king.png" alt="沙王" title="沙王" class="mini-hicon" loading="lazy"/></div><span class="la-vs">VS</span><div class="la-team"><img src="../assets/hero_icons/puck.png" alt="帕克" title="帕克" class="mini-hicon" loading="lazy"/><img src="../assets/hero_icons/luna.png" alt="露娜" title="露娜" class="mini-hicon" loading="lazy"/><img src="../assets/hero_icons/witch_doctor.png" alt="巫医" title="巫医" class="mini-hicon" loading="lazy"/><img src="../assets/hero_icons/ancient_apparition.png" alt="远古冰魄" title="远古冰魄" class="mini-hicon" loading="lazy"/><img src="../assets/hero_icons/abaddon.png" alt="亚巴顿" title="亚巴顿" class="mini-hicon" loading="lazy"/></div></div>
       </div>
     </div>
-    <div style="margin-top:12px;padding-top:12px;border-top:1px dashed #cbd5e1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-      <span style="font-size:12px;color:#64748b;font-weight:600;">七维过程评分：</span>
-      <span class="score-chip sc-mid">对线 <b>72</b></span><span class="score-chip sc-mid">游走 <b>79</b></span><span class="score-chip sc-good">顺风 <b>90</b></span><span class="score-chip sc-mid">均势 <b>78</b></span><span class="score-chip sc-mid">逆风 <b>70</b></span><span class="score-chip sc-mid">视野 <b>72</b></span><span class="score-chip sc-mid">团战 <b>72</b></span>
+    <div style="padding-top:14px;">
+      <div class="pbar-grid"><div class="pbar-item sb-mid"><div class="pbar-top"><span>对线</span><strong>72</strong></div><div class="pbar-track"><div class="pbar-fill" style="width:72%"></div></div></div><div class="pbar-item sb-mid"><div class="pbar-top"><span>游走</span><strong>79</strong></div><div class="pbar-track"><div class="pbar-fill" style="width:79%"></div></div></div><div class="pbar-item sb-hi"><div class="pbar-top"><span>顺风</span><strong>90</strong></div><div class="pbar-track"><div class="pbar-fill" style="width:90%"></div></div></div><div class="pbar-item sb-mid"><div class="pbar-top"><span>均势</span><strong>78</strong></div><div class="pbar-track"><div class="pbar-fill" style="width:78%"></div></div></div><div class="pbar-item sb-mid"><div class="pbar-top"><span>逆风</span><strong>70</strong></div><div class="pbar-track"><div class="pbar-fill" style="width:70%"></div></div></div><div class="pbar-item sb-mid"><div class="pbar-top"><span>视野</span><strong>72</strong></div><div class="pbar-track"><div class="pbar-fill" style="width:72%"></div></div></div><div class="pbar-item sb-mid"><div class="pbar-top"><span>团战</span><strong>72</strong></div><div class="pbar-track"><div class="pbar-fill" style="width:72%"></div></div></div></div>
     </div>
-  </div>
+  </header>
 
   
-            <section class="card">
-              <div class="rv-visuals standalone-visuals">
-                <div class="rv-map-col">
-                  <div class="map-card-title">Dota 2 真实地形战术标注图</div>
-                  
-    <svg viewBox="0 0 256 290" class="minimap-svg" role="img" aria-label="Dota 2 战术地形迷你地图">
-      <defs>
-        <clipPath id="map-clip-9159731022">
-          <rect x="2" y="2" width="252" height="252" rx="10"/>
-        </clipPath>
-        <filter id="pin-shadow" x="-30%" y="-30%" width="160%" height="160%">
-          <feDropShadow dx="0" dy="1" stdDeviation="1.1" flood-color="#0f172a" flood-opacity="0.65"/>
-        </filter>
-      </defs>
-      <!-- Fallback terrain canvas & real Dota 2 7.40+ basemap -->
-      <rect x="2" y="2" width="252" height="252" rx="10" fill="#1e293b"/>
-      <g clip-path="url(#map-clip-9159731022)">
-        <image href="../assets/dota_map_740.webp" x="2" y="2" width="252" height="252" preserveAspectRatio="xMidYMid slice"/>
-        <rect x="2" y="2" width="252" height="252" fill="rgba(15, 23, 42, 0.08)"/>
-        <!-- Faction orientation tags -->
-        <rect x="8" y="232" width="38" height="16" rx="4" fill="rgba(15,23,42,0.74)"/>
-        <text x="27" y="243" font-size="9.5" fill="#4ade80" text-anchor="middle" font-weight="700">天辉</text>
-        <rect x="210" y="8" width="38" height="16" rx="4" fill="rgba(15,23,42,0.74)"/>
-        <text x="229" y="19" font-size="9.5" fill="#f87171" text-anchor="middle" font-weight="700">夜魇</text>
-        <rect x="8" y="8" width="76" height="16" rx="4" fill="rgba(15,23,42,0.72)"/>
-        <text x="46" y="19" font-size="9" fill="#f8fafc" text-anchor="middle" font-weight="600">己方:夜魇(右上)</text>
-        <circle cx="92.7" cy="183.4" r="6.8" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="0.9" stroke-dasharray="2,2"><title>常规高台眼位: 天辉主野区高台</title></circle><circle cx="141.1" cy="189.5" r="6.8" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="0.9" stroke-dasharray="2,2"><title>常规高台眼位: 天辉下路野区高台</title></circle><circle cx="78.6" cy="131.0" r="6.8" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="0.9" stroke-dasharray="2,2"><title>常规高台眼位: 天辉三角区高台</title></circle><circle cx="165.3" cy="70.6" r="6.8" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="0.9" stroke-dasharray="2,2"><title>常规高台眼位: 夜魇主野区高台</title></circle><circle cx="116.9" cy="64.5" r="6.8" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="0.9" stroke-dasharray="2,2"><title>常规高台眼位: 夜魇上路野区高台</title></circle><circle cx="179.4" cy="123.0" r="6.8" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="0.9" stroke-dasharray="2,2"><title>常规高台眼位: 夜魇三角区高台</title></circle><circle cx="88.7" cy="92.7" r="6.8" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="0.9" stroke-dasharray="2,2"><title>常规高台眼位: 上河道符点高台</title></circle><circle cx="169.3" cy="161.3" r="6.8" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="0.9" stroke-dasharray="2,2"><title>常规高台眼位: 下河道符点高台</title></circle>
-        <circle cx="209.6" cy="187.5" r="9.4" fill="rgba(56, 189, 248, 0.64)" stroke="rgba(255,255,255,0.18)" stroke-width="0.5"/><circle cx="213.7" cy="203.6" r="8.1" fill="rgba(56, 189, 248, 0.55)" stroke="rgba(255,255,255,0.18)" stroke-width="0.5"/><circle cx="219.7" cy="181.4" r="8.1" fill="rgba(56, 189, 248, 0.55)" stroke="rgba(255,255,255,0.18)" stroke-width="0.5"/><circle cx="169.3" cy="211.7" r="8.1" fill="rgba(56, 189, 248, 0.55)" stroke="rgba(255,255,255,0.18)" stroke-width="0.5"/><circle cx="215.7" cy="205.6" r="7.4" fill="rgba(56, 189, 248, 0.5)" stroke="rgba(255,255,255,0.18)" stroke-width="0.5"/><circle cx="211.7" cy="193.5" r="7.4" fill="rgba(56, 189, 248, 0.5)" stroke="rgba(255,255,255,0.18)" stroke-width="0.5"/><circle cx="4.0" cy="112.9" r="7.4" fill="rgba(56, 189, 248, 0.5)" stroke="rgba(255,255,255,0.18)" stroke-width="0.5"/><circle cx="211.7" cy="207.6" r="6.7" fill="rgba(56, 189, 248, 0.45)" stroke="rgba(255,255,255,0.18)" stroke-width="0.5"/><circle cx="217.7" cy="201.6" r="6.7" fill="rgba(56, 189, 248, 0.45)" stroke="rgba(255,255,255,0.18)" stroke-width="0.5"/><circle cx="211.7" cy="199.6" r="6.7" fill="rgba(56, 189, 248, 0.45)" stroke="rgba(255,255,255,0.18)" stroke-width="0.5"/><circle cx="211.7" cy="195.5" r="6.7" fill="rgba(56, 189, 248, 0.45)" stroke="rgba(255,255,255,0.18)" stroke-width="0.5"/><circle cx="219.7" cy="191.5" r="6.7" fill="rgba(56, 189, 248, 0.45)" stroke="rgba(255,255,255,0.18)" stroke-width="0.5"/><circle cx="213.7" cy="189.5" r="6.7" fill="rgba(56, 189, 248, 0.45)" stroke="rgba(255,255,255,0.18)" stroke-width="0.5"/><circle cx="213.7" cy="183.4" r="6.7" fill="rgba(56, 189, 248, 0.45)" stroke="rgba(255,255,255,0.18)" stroke-width="0.5"/><circle cx="137.1" cy="127.0" r="6.7" fill="rgba(56, 189, 248, 0.45)" stroke="rgba(255,255,255,0.18)" stroke-width="0.5"/><circle cx="213.7" cy="195.5" r="6.1" fill="rgba(56, 189, 248, 0.41)" stroke="rgba(255,255,255,0.18)" stroke-width="0.5"/><circle cx="209.6" cy="201.6" r="6.1" fill="rgba(56, 189, 248, 0.41)" stroke="rgba(255,255,255,0.18)" stroke-width="0.5"/><circle cx="209.6" cy="191.5" r="6.1" fill="rgba(56, 189, 248, 0.41)" stroke="rgba(255,255,255,0.18)" stroke-width="0.5"/><circle cx="211.7" cy="197.5" r="6.1" fill="rgba(56, 189, 248, 0.41)" stroke="rgba(255,255,255,0.18)" stroke-width="0.5"/><circle cx="209.6" cy="199.6" r="6.1" fill="rgba(56, 189, 248, 0.41)" stroke="rgba(255,255,255,0.18)" stroke-width="0.5"/><circle cx="213.7" cy="207.6" r="6.1" fill="rgba(56, 189, 248, 0.41)" stroke="rgba(255,255,255,0.18)" stroke-width="0.5"/><circle cx="213.7" cy="185.4" r="6.1" fill="rgba(56, 189, 248, 0.41)" stroke="rgba(255,255,255,0.18)" stroke-width="0.5"/><circle cx="141.1" cy="129.0" r="6.1" fill="rgba(56, 189, 248, 0.41)" stroke="rgba(255,255,255,0.18)" stroke-width="0.5"/><circle cx="163.3" cy="209.6" r="5.4" fill="rgba(56, 189, 248, 0.36)" stroke="rgba(255,255,255,0.18)" stroke-width="0.5"/><circle cx="221.7" cy="207.6" r="5.4" fill="rgba(56, 189, 248, 0.36)" stroke="rgba(255,255,255,0.18)" stroke-width="0.5"/><circle cx="217.7" cy="207.6" r="5.4" fill="rgba(56, 189, 248, 0.36)" stroke="rgba(255,255,255,0.18)" stroke-width="0.5"/><circle cx="213.7" cy="205.6" r="5.4" fill="rgba(56, 189, 248, 0.36)" stroke="rgba(255,255,255,0.18)" stroke-width="0.5"/><circle cx="211.7" cy="209.6" r="5.4" fill="rgba(56, 189, 248, 0.36)" stroke="rgba(255,255,255,0.18)" stroke-width="0.5"/><circle cx="211.7" cy="211.7" r="5.4" fill="rgba(56, 189, 248, 0.36)" stroke="rgba(255,255,255,0.18)" stroke-width="0.5"/><circle cx="215.7" cy="201.6" r="5.4" fill="rgba(56, 189, 248, 0.36)" stroke="rgba(255,255,255,0.18)" stroke-width="0.5"/><circle cx="213.7" cy="191.5" r="5.4" fill="rgba(56, 189, 248, 0.36)" stroke="rgba(255,255,255,0.18)" stroke-width="0.5"/><circle cx="207.6" cy="201.6" r="5.4" fill="rgba(56, 189, 248, 0.36)" stroke="rgba(255,255,255,0.18)" stroke-width="0.5"/><circle cx="213.7" cy="201.6" r="5.4" fill="rgba(56, 189, 248, 0.36)" stroke="rgba(255,255,255,0.18)" stroke-width="0.5"/><circle cx="217.7" cy="203.6" r="5.4" fill="rgba(56, 189, 248, 0.36)" stroke="rgba(255,255,255,0.18)" stroke-width="0.5"/><circle cx="219.7" cy="195.5" r="5.4" fill="rgba(56, 189, 248, 0.36)" stroke="rgba(255,255,255,0.18)" stroke-width="0.5"/><circle cx="215.7" cy="183.4" r="5.4" fill="rgba(56, 189, 248, 0.36)" stroke="rgba(255,255,255,0.18)" stroke-width="0.5"/><circle cx="229.8" cy="215.7" r="5.4" fill="rgba(56, 189, 248, 0.36)" stroke="rgba(255,255,255,0.18)" stroke-width="0.5"/><circle cx="213.7" cy="211.7" r="5.4" fill="rgba(56, 189, 248, 0.36)" stroke="rgba(255,255,255,0.18)" stroke-width="0.5"/><circle cx="213.7" cy="187.5" r="5.4" fill="rgba(56, 189, 248, 0.36)" stroke="rgba(255,255,255,0.18)" stroke-width="0.5"/><circle cx="211.7" cy="179.4" r="5.4" fill="rgba(56, 189, 248, 0.36)" stroke="rgba(255,255,255,0.18)" stroke-width="0.5"/><circle cx="211.7" cy="183.4" r="5.4" fill="rgba(56, 189, 248, 0.36)" stroke="rgba(255,255,255,0.18)" stroke-width="0.5"/><circle cx="215.7" cy="181.4" r="5.4" fill="rgba(56, 189, 248, 0.36)" stroke="rgba(255,255,255,0.18)" stroke-width="0.5"/><circle cx="44.3" cy="68.5" r="5.4" fill="rgba(56, 189, 248, 0.36)" stroke="rgba(255,255,255,0.18)" stroke-width="0.5"/><circle cx="4.0" cy="116.9" r="5.4" fill="rgba(56, 189, 248, 0.36)" stroke="rgba(255,255,255,0.18)" stroke-width="0.5"/><circle cx="252.0" cy="147.1" r="5.4" fill="rgba(56, 189, 248, 0.36)" stroke="rgba(255,255,255,0.18)" stroke-width="0.5"/>
-        <g><circle cx="144.5" cy="211.5" r="13.5" fill="rgba(250, 204, 21, 0.14)" stroke="rgba(250, 204, 21, 0.55)" stroke-width="0.8" stroke-dasharray="2.5,2"/><circle cx="144.5" cy="211.5" r="5.0" fill="#facc15" stroke="#0f172a" stroke-width="1.4" filter="url(#pin-shadow)"/><circle cx="144.5" cy="211.5" r="1.8" fill="#0f172a"/><title>假眼 08:32 (下路兵线与树林带) — 存活 360s (非标高存活)</title></g><rect x="115.8" y="240.2" width="6.2" height="6.2" rx="1" fill="#3b82f6" stroke="#ffffff" stroke-width="1.1" transform="rotate(45 118.9 243.3)" filter="url(#pin-shadow)"><title>真眼 09:28 (下路兵线与树林带)</title></rect><g filter="url(#pin-shadow)"><circle cx="170.7" cy="252.0" r="5.5" fill="#ef4444" stroke="#ffffff" stroke-width="1.5"/><text x="170.7" y="254.8" font-size="8" fill="#ffffff" text-anchor="middle" font-weight="800">×</text><title>假眼 09:44 (下路兵线与树林带) — 存活 9s 被远古冰魄秒反</title></g><rect x="125.1" y="124.3" width="6.2" height="6.2" rx="1" fill="#3b82f6" stroke="#ffffff" stroke-width="1.1" transform="rotate(45 128.2 127.4)" filter="url(#pin-shadow)"><title>真眼 11:37 (中路河道)</title></rect><rect x="135.6" y="183.6" width="6.2" height="6.2" rx="1" fill="#3b82f6" stroke="#ffffff" stroke-width="1.1" transform="rotate(45 138.7 186.7)" filter="url(#pin-shadow)"><title>真眼 12:41 (敌方主野区(天辉))</title></rect><g filter="url(#pin-shadow)"><circle cx="108.6" cy="195.5" r="5.5" fill="#ef4444" stroke="#ffffff" stroke-width="1.5"/><text x="108.6" y="198.3" font-size="8" fill="#ffffff" text-anchor="middle" font-weight="800">×</text><title>假眼 12:50 (下路兵线与树林带) — 存活 55s 被远古冰魄秒反</title></g><rect x="121.5" y="123.9" width="6.2" height="6.2" rx="1" fill="#3b82f6" stroke="#ffffff" stroke-width="1.1" transform="rotate(45 124.6 127.0)" filter="url(#pin-shadow)"><title>真眼 15:34 (中路河道)</title></rect><rect x="110.4" y="75.9" width="6.2" height="6.2" rx="1" fill="#3b82f6" stroke="#ffffff" stroke-width="1.1" transform="rotate(45 113.5 79.0)" filter="url(#pin-shadow)"><title>真眼 17:27 (己方主野区)</title></rect><g><circle cx="101.4" cy="81.8" r="13.5" fill="rgba(250, 204, 21, 0.14)" stroke="rgba(250, 204, 21, 0.55)" stroke-width="0.8" stroke-dasharray="2.5,2"/><circle cx="101.4" cy="81.8" r="5.0" fill="#facc15" stroke="#0f172a" stroke-width="1.4" filter="url(#pin-shadow)"/><circle cx="101.4" cy="81.8" r="1.8" fill="#0f172a"/><title>假眼 17:32 (己方主野区) — 存活 361s (非标高存活)</title></g><rect x="57.8" y="118.7" width="6.2" height="6.2" rx="1" fill="#3b82f6" stroke="#ffffff" stroke-width="1.1" transform="rotate(45 60.9 121.8)" filter="url(#pin-shadow)"><title>真眼 18:49 (上路兵线与树林带)</title></rect><g><circle cx="102.6" cy="232.8" r="13.5" fill="rgba(250, 204, 21, 0.14)" stroke="rgba(250, 204, 21, 0.55)" stroke-width="0.8" stroke-dasharray="2.5,2"/><circle cx="102.6" cy="232.8" r="5.0" fill="#facc15" stroke="#0f172a" stroke-width="1.4" filter="url(#pin-shadow)"/><circle cx="102.6" cy="232.8" r="1.8" fill="#0f172a"/><title>假眼 20:14 (下路兵线与树林带) — 存活 未知 (非标高存活)</title></g><rect x="89.6" y="102.3" width="6.2" height="6.2" rx="1" fill="#3b82f6" stroke="#ffffff" stroke-width="1.1" transform="rotate(45 92.7 105.4)" filter="url(#pin-shadow)"><title>真眼 22:20 (河道符点/肉山走廊)</title></rect><rect x="105.8" y="192.2" width="6.2" height="6.2" rx="1" fill="#3b82f6" stroke="#ffffff" stroke-width="1.1" transform="rotate(45 108.9 195.3)" filter="url(#pin-shadow)"><title>真眼 22:42 (下路兵线与树林带)</title></rect><rect x="142.6" y="184.8" width="6.2" height="6.2" rx="1" fill="#3b82f6" stroke="#ffffff" stroke-width="1.1" transform="rotate(45 145.7 187.9)" filter="url(#pin-shadow)"><title>真眼 23:14 (敌方主野区(天辉))</title></rect><rect x="57.0" y="139.6" width="6.2" height="6.2" rx="1" fill="#3b82f6" stroke="#ffffff" stroke-width="1.1" transform="rotate(45 60.1 142.7)" filter="url(#pin-shadow)"><title>真眼 24:04 (上路兵线与树林带)</title></rect>
-        <g filter="url(#pin-shadow)"><line x1="111.1" y1="105.3" x2="119.1" y2="113.3" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round"/><line x1="119.1" y1="105.3" x2="111.1" y2="113.3" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round"/><line x1="111.1" y1="105.3" x2="119.1" y2="113.3" stroke="#e11d48" stroke-width="2.1" stroke-linecap="round"/><line x1="119.1" y1="105.3" x2="111.1" y2="113.3" stroke="#e11d48" stroke-width="2.1" stroke-linecap="round"/><title>阵亡 14:08 被帕克击杀 (孤立无友军)</title></g><g filter="url(#pin-shadow)"><line x1="30.1" y1="74.3" x2="38.1" y2="82.3" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round"/><line x1="38.1" y1="74.3" x2="30.1" y2="82.3" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round"/><line x1="30.1" y1="74.3" x2="38.1" y2="82.3" stroke="#e11d48" stroke-width="2.1" stroke-linecap="round"/><line x1="38.1" y1="74.3" x2="30.1" y2="82.3" stroke="#e11d48" stroke-width="2.1" stroke-linecap="round"/><title>阵亡 17:53 被帕克击杀 (团战/交火区)</title></g><g filter="url(#pin-shadow)"><line x1="49.6" y1="54.4" x2="57.6" y2="62.4" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round"/><line x1="57.6" y1="54.4" x2="49.6" y2="62.4" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round"/><line x1="49.6" y1="54.4" x2="57.6" y2="62.4" stroke="#e11d48" stroke-width="2.1" stroke-linecap="round"/><line x1="57.6" y1="54.4" x2="49.6" y2="62.4" stroke="#e11d48" stroke-width="2.1" stroke-linecap="round"/><title>阵亡 20:54 被帕克击杀 (团战/交火区)</title></g>
-      </g>
-      <rect x="2" y="2" width="252" height="252" rx="10" fill="none" stroke="#cbd5e1" stroke-width="1.5"/>
-      <!-- Clean Daylight Legend -->
-      <g transform="translate(4, 270)" font-size="9.5" fill="#475569" font-weight="500">
-        <circle cx="6" cy="-3" r="4.2" fill="rgba(56,189,248,0.75)"/><text x="13" y="0">对线热区</text>
-        <circle cx="63" cy="-3" r="4" fill="#facc15" stroke="#0f172a" stroke-width="1"/><text x="70" y="0">存活假眼</text>
-        <circle cx="120" cy="-3" r="4" fill="#ef4444"/><text x="127" y="0">被反假眼</text>
-        <rect x="174" y="-6.2" width="5.5" height="5.5" fill="#3b82f6" transform="rotate(45 176.7 -3.4)"/><text x="183" y="0">真眼</text>
-        <text x="212" y="0.5" fill="#e11d48" font-weight="800">✕</text><text x="221" y="0">阵亡点</text>
-      </g>
-    </svg>
+            <div class="bento-visual-grid sp-visual-grid">
+              <div class="bento-panel map-bento">
+                
+    <div class="minimap-widget" data-map-id="9159731022">
+      <div class="minimap-toolbar">
+        <span class="minimap-caption">7.42 战术地形沙盘</span>
+        <div class="layer-pills">
+          <button type="button" class="lp-btn active" onclick="filterMapLayer('9159731022','all',this)">全部</button>
+          <button type="button" class="lp-btn" onclick="filterMapLayer('9159731022','heat',this)">热区</button>
+          <button type="button" class="lp-btn" onclick="filterMapLayer('9159731022','obs',this)">假眼(5)</button>
+          <button type="button" class="lp-btn" onclick="filterMapLayer('9159731022','sen',this)">真眼(10)</button>
+          <button type="button" class="lp-btn" onclick="filterMapLayer('9159731022','death',this)">阵亡(3)</button>
+        </div>
+      </div>
+      <div class="minimap-frame">
+        <svg viewBox="0 0 320 320" class="minimap-svg" role="img" aria-label="Dota 2 战术地形迷你地图">
+          <defs>
+            <clipPath id="mclip-9159731022">
+              <rect x="0" y="0" width="320" height="320" rx="14"/>
+            </clipPath>
+            <filter id="heat-blur-9159731022" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="5.2"/>
+            </filter>
+            <filter id="pin-drop-9159731022" x="-35%" y="-35%" width="170%" height="170%">
+              <feDropShadow dx="0" dy="1.2" stdDeviation="1.4" flood-color="#020617" flood-opacity="0.72"/>
+            </filter>
+          </defs>
+          <g clip-path="url(#mclip-9159731022)">
+            <rect x="0" y="0" width="320" height="320" fill="#1e293b"/>
+            <image href="../assets/dota_map_740.webp" x="0" y="0" width="320" height="320" preserveAspectRatio="xMidYMid slice"/>
+            <rect x="0" y="0" width="320" height="320" fill="rgba(15, 23, 42, 0.06)"/>
+
+            <!-- Thermal Heatmap Layer -->
+            <g class="mlayer mlayer-heat" filter="url(#heat-blur-9159731022)"><circle cx="262.0" cy="234.3" r="17.0" fill="rgba(250, 204, 21, 0.62)"/><circle cx="267.1" cy="254.5" r="14.7" fill="rgba(250, 204, 21, 0.52)"/><circle cx="274.6" cy="226.8" r="14.7" fill="rgba(250, 204, 21, 0.52)"/><circle cx="211.7" cy="264.6" r="14.7" fill="rgba(250, 204, 21, 0.52)"/><circle cx="269.6" cy="257.0" r="13.5" fill="rgba(250, 204, 21, 0.47)"/><circle cx="264.6" cy="241.9" r="13.5" fill="rgba(250, 204, 21, 0.47)"/><circle cx="5.0" cy="141.1" r="13.5" fill="rgba(250, 204, 21, 0.47)"/><circle cx="264.6" cy="259.5" r="12.3" fill="rgba(34, 211, 238, 0.42)"/><circle cx="272.1" cy="252.0" r="12.3" fill="rgba(34, 211, 238, 0.42)"/><circle cx="264.6" cy="249.4" r="12.3" fill="rgba(34, 211, 238, 0.42)"/><circle cx="264.6" cy="244.4" r="12.3" fill="rgba(34, 211, 238, 0.42)"/><circle cx="274.6" cy="239.4" r="12.3" fill="rgba(34, 211, 238, 0.42)"/><circle cx="267.1" cy="236.9" r="12.3" fill="rgba(34, 211, 238, 0.42)"/><circle cx="267.1" cy="229.3" r="12.3" fill="rgba(34, 211, 238, 0.42)"/><circle cx="171.3" cy="158.7" r="12.3" fill="rgba(34, 211, 238, 0.42)"/><circle cx="267.1" cy="244.4" r="11.2" fill="rgba(34, 211, 238, 0.38)"/><circle cx="262.0" cy="252.0" r="11.2" fill="rgba(34, 211, 238, 0.38)"/><circle cx="262.0" cy="239.4" r="11.2" fill="rgba(34, 211, 238, 0.38)"/><circle cx="264.6" cy="246.9" r="11.2" fill="rgba(34, 211, 238, 0.38)"/><circle cx="262.0" cy="249.4" r="11.2" fill="rgba(34, 211, 238, 0.38)"/><circle cx="267.1" cy="259.5" r="11.2" fill="rgba(34, 211, 238, 0.38)"/><circle cx="267.1" cy="231.8" r="11.2" fill="rgba(34, 211, 238, 0.38)"/><circle cx="176.4" cy="161.3" r="11.2" fill="rgba(34, 211, 238, 0.38)"/><circle cx="204.1" cy="262.0" r="10.0" fill="rgba(34, 211, 238, 0.33)"/><circle cx="277.2" cy="259.5" r="10.0" fill="rgba(34, 211, 238, 0.33)"/><circle cx="272.1" cy="259.5" r="10.0" fill="rgba(34, 211, 238, 0.33)"/><circle cx="267.1" cy="257.0" r="10.0" fill="rgba(34, 211, 238, 0.33)"/><circle cx="264.6" cy="262.0" r="10.0" fill="rgba(34, 211, 238, 0.33)"/><circle cx="264.6" cy="264.6" r="10.0" fill="rgba(34, 211, 238, 0.33)"/><circle cx="269.6" cy="252.0" r="10.0" fill="rgba(34, 211, 238, 0.33)"/><circle cx="267.1" cy="239.4" r="10.0" fill="rgba(34, 211, 238, 0.33)"/><circle cx="259.5" cy="252.0" r="10.0" fill="rgba(34, 211, 238, 0.33)"/><circle cx="267.1" cy="252.0" r="10.0" fill="rgba(34, 211, 238, 0.33)"/><circle cx="272.1" cy="254.5" r="10.0" fill="rgba(34, 211, 238, 0.33)"/><circle cx="274.6" cy="244.4" r="10.0" fill="rgba(34, 211, 238, 0.33)"/><circle cx="269.6" cy="229.3" r="10.0" fill="rgba(34, 211, 238, 0.33)"/><circle cx="287.2" cy="269.6" r="10.0" fill="rgba(34, 211, 238, 0.33)"/><circle cx="267.1" cy="264.6" r="10.0" fill="rgba(34, 211, 238, 0.33)"/><circle cx="267.1" cy="234.3" r="10.0" fill="rgba(34, 211, 238, 0.33)"/><circle cx="264.6" cy="224.3" r="10.0" fill="rgba(34, 211, 238, 0.33)"/><circle cx="264.6" cy="229.3" r="10.0" fill="rgba(34, 211, 238, 0.33)"/><circle cx="269.6" cy="226.8" r="10.0" fill="rgba(34, 211, 238, 0.33)"/><circle cx="55.4" cy="85.7" r="10.0" fill="rgba(34, 211, 238, 0.33)"/><circle cx="5.0" cy="146.1" r="10.0" fill="rgba(34, 211, 238, 0.33)"/><circle cx="315.0" cy="183.9" r="10.0" fill="rgba(34, 211, 238, 0.33)"/></g>
+            <!-- Cliff Reference Rings -->
+            <g class="mlayer mlayer-obs"><circle cx="115.9" cy="229.3" r="7.5" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="1" stroke-dasharray="2.5,2.5"><title>标准高台眼位: 天辉主野区高台</title></circle><circle cx="176.4" cy="236.9" r="7.5" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="1" stroke-dasharray="2.5,2.5"><title>标准高台眼位: 天辉下路野区高台</title></circle><circle cx="98.3" cy="163.8" r="7.5" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="1" stroke-dasharray="2.5,2.5"><title>标准高台眼位: 天辉三角区高台</title></circle><circle cx="206.6" cy="88.2" r="7.5" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="1" stroke-dasharray="2.5,2.5"><title>标准高台眼位: 夜魇主野区高台</title></circle><circle cx="146.1" cy="80.6" r="7.5" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="1" stroke-dasharray="2.5,2.5"><title>标准高台眼位: 夜魇上路野区高台</title></circle><circle cx="224.3" cy="153.7" r="7.5" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="1" stroke-dasharray="2.5,2.5"><title>标准高台眼位: 夜魇三角区高台</title></circle><circle cx="110.9" cy="115.9" r="7.5" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="1" stroke-dasharray="2.5,2.5"><title>标准高台眼位: 上河道符点高台</title></circle><circle cx="211.7" cy="201.6" r="7.5" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="1" stroke-dasharray="2.5,2.5"><title>标准高台眼位: 下河道符点高台</title></circle></g>
+            <!-- Sentry Layer -->
+            <g class="mlayer mlayer-sen"><rect x="144.9" y="300.3" width="7.6" height="7.6" rx="1.5" fill="#38bdf8" stroke="#0f172a" stroke-width="1.3" transform="rotate(45 148.7 304.1)" filter="url(#pin-drop-9159731022)"><title>真眼 09:28 · 下路兵线与树林带</title></rect><rect x="156.5" y="155.4" width="7.6" height="7.6" rx="1.5" fill="#38bdf8" stroke="#0f172a" stroke-width="1.3" transform="rotate(45 160.3 159.2)" filter="url(#pin-drop-9159731022)"><title>真眼 11:37 · 中路河道</title></rect><rect x="169.6" y="229.5" width="7.6" height="7.6" rx="1.5" fill="#38bdf8" stroke="#0f172a" stroke-width="1.3" transform="rotate(45 173.4 233.3)" filter="url(#pin-drop-9159731022)"><title>真眼 12:41 · 敌方主野区(天辉)</title></rect><rect x="151.9" y="154.9" width="7.6" height="7.6" rx="1.5" fill="#38bdf8" stroke="#0f172a" stroke-width="1.3" transform="rotate(45 155.7 158.7)" filter="url(#pin-drop-9159731022)"><title>真眼 15:34 · 中路河道</title></rect><rect x="138.1" y="95.0" width="7.6" height="7.6" rx="1.5" fill="#38bdf8" stroke="#0f172a" stroke-width="1.3" transform="rotate(45 141.9 98.8)" filter="url(#pin-drop-9159731022)"><title>真眼 17:27 · 己方主野区</title></rect><rect x="72.3" y="148.4" width="7.6" height="7.6" rx="1.5" fill="#38bdf8" stroke="#0f172a" stroke-width="1.3" transform="rotate(45 76.1 152.2)" filter="url(#pin-drop-9159731022)"><title>真眼 18:49 · 上路兵线与树林带</title></rect><rect x="112.1" y="128.0" width="7.6" height="7.6" rx="1.5" fill="#38bdf8" stroke="#0f172a" stroke-width="1.3" transform="rotate(45 115.9 131.8)" filter="url(#pin-drop-9159731022)"><title>真眼 22:20 · 河道符点/肉山走廊</title></rect><rect x="132.3" y="240.4" width="7.6" height="7.6" rx="1.5" fill="#38bdf8" stroke="#0f172a" stroke-width="1.3" transform="rotate(45 136.1 244.2)" filter="url(#pin-drop-9159731022)"><title>真眼 22:42 · 下路兵线与树林带</title></rect><rect x="178.4" y="231.0" width="7.6" height="7.6" rx="1.5" fill="#38bdf8" stroke="#0f172a" stroke-width="1.3" transform="rotate(45 182.2 234.8)" filter="url(#pin-drop-9159731022)"><title>真眼 23:14 · 敌方主野区(天辉)</title></rect><rect x="71.3" y="174.6" width="7.6" height="7.6" rx="1.5" fill="#38bdf8" stroke="#0f172a" stroke-width="1.3" transform="rotate(45 75.1 178.4)" filter="url(#pin-drop-9159731022)"><title>真眼 24:04 · 上路兵线与树林带</title></rect></g>
+            <!-- Observer Layer -->
+            <g class="mlayer mlayer-obs"><g><circle cx="180.7" cy="264.3" r="18" fill="rgba(250, 204, 21, 0.13)" stroke="rgba(250, 204, 21, 0.6)" stroke-width="1" stroke-dasharray="3,2.5"/><circle cx="180.7" cy="264.3" r="6.0" fill="#facc15" stroke="#ffffff" stroke-width="1.6" filter="url(#pin-drop-9159731022)"/><circle cx="180.7" cy="264.3" r="2.2" fill="#0f172a"/><title>假眼 08:32 · 下路兵线与树林带 | 存活 360s (非标高存活)</title></g><g filter="url(#pin-drop-9159731022)"><circle cx="213.4" cy="315.0" r="6.8" fill="#f43f5e" stroke="#ffffff" stroke-width="1.8"/><text x="213.4" y="318.2" font-size="9.5" fill="#ffffff" text-anchor="middle" font-weight="800">×</text><title>假眼 09:44 · 下路兵线与树林带 | 仅存活 9s 被远古冰魄反掉</title></g><g filter="url(#pin-drop-9159731022)"><circle cx="135.8" cy="244.4" r="6.8" fill="#f43f5e" stroke="#ffffff" stroke-width="1.8"/><text x="135.8" y="247.6" font-size="9.5" fill="#ffffff" text-anchor="middle" font-weight="800">×</text><title>假眼 12:50 · 下路兵线与树林带 | 仅存活 55s 被远古冰魄反掉</title></g><g><circle cx="126.7" cy="102.3" r="18" fill="rgba(250, 204, 21, 0.13)" stroke="rgba(250, 204, 21, 0.6)" stroke-width="1" stroke-dasharray="3,2.5"/><circle cx="126.7" cy="102.3" r="6.0" fill="#facc15" stroke="#ffffff" stroke-width="1.6" filter="url(#pin-drop-9159731022)"/><circle cx="126.7" cy="102.3" r="2.2" fill="#0f172a"/><title>假眼 17:32 · 己方主野区 | 存活 361s (非标高存活)</title></g><g><circle cx="128.3" cy="291.0" r="18" fill="rgba(250, 204, 21, 0.13)" stroke="rgba(250, 204, 21, 0.6)" stroke-width="1" stroke-dasharray="3,2.5"/><circle cx="128.3" cy="291.0" r="6.0" fill="#facc15" stroke="#ffffff" stroke-width="1.6" filter="url(#pin-drop-9159731022)"/><circle cx="128.3" cy="291.0" r="2.2" fill="#0f172a"/><title>假眼 20:14 · 下路兵线与树林带 | 存活 未知 (非标高存活)</title></g></g>
+            <!-- Death Layer -->
+            <g class="mlayer mlayer-death"><g filter="url(#pin-drop-9159731022)"><circle cx="143.8" cy="136.6" r="6.5" fill="rgba(15,23,42,0.78)" stroke="#fb7185" stroke-width="1.4"/><line x1="141.10000000000002" y1="133.9" x2="146.5" y2="139.29999999999998" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><line x1="146.5" y1="133.9" x2="141.10000000000002" y2="139.29999999999998" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><title>阵亡 14:08 · 被帕克击杀 (1800码孤立无友军)</title></g><g filter="url(#pin-drop-9159731022)"><circle cx="42.7" cy="97.9" r="6.5" fill="rgba(15,23,42,0.78)" stroke="#fb7185" stroke-width="1.4"/><line x1="40.0" y1="95.2" x2="45.400000000000006" y2="100.60000000000001" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><line x1="45.400000000000006" y1="95.2" x2="40.0" y2="100.60000000000001" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><title>阵亡 17:53 · 被帕克击杀 (团战交火区)</title></g><g filter="url(#pin-drop-9159731022)"><circle cx="67.0" cy="73.0" r="6.5" fill="rgba(15,23,42,0.78)" stroke="#fb7185" stroke-width="1.4"/><line x1="64.3" y1="70.3" x2="69.7" y2="75.7" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><line x1="69.7" y1="70.3" x2="64.3" y2="75.7" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><title>阵亡 20:54 · 被帕克击杀 (团战交火区)</title></g></g>
+
+            <!-- Subtle Glass Corner Badges -->
+            <rect x="10" y="10" width="102" height="22" rx="6" fill="rgba(15,23,42,0.76)"/>
+            <text x="61" y="24.5" font-size="11" fill="#f8fafc" text-anchor="middle" font-weight="600">己方 · 夜魇 (右上)</text>
+            <rect x="10" y="290" width="44" height="20" rx="5" fill="rgba(15,23,42,0.76)"/>
+            <text x="32" y="303.5" font-size="10.5" fill="#4ade80" text-anchor="middle" font-weight="700">天辉</text>
+            <rect x="266" y="10" width="44" height="20" rx="5" fill="rgba(15,23,42,0.76)"/>
+            <text x="288" y="23.5" font-size="10.5" fill="#fb7185" text-anchor="middle" font-weight="700">夜魇</text>
+          </g>
+        </svg>
+      </div>
+      <div class="minimap-legend-html">
+        <span><i class="lg-dot lg-heat"></i>0-10m对线热区</span>
+        <span><i class="lg-dot lg-obs"></i>高存活假眼</span>
+        <span><i class="lg-dot lg-deward"></i>被秒反假眼</span>
+        <span><i class="lg-dot lg-sen"></i>排眼真眼</span>
+        <span><i class="lg-dot lg-death"></i>阵亡坐标</span>
+      </div>
+    </div>
     
-                </div>
-                <div class="rv-curve-col">
+              </div>
+              <div class="bento-right-stack">
+                <div class="bento-panel">
                   
     <div class="macro-curve-wrap">
       <div class="chart-header">
-        <span><strong>己方经济差走势</strong>（顺/均/逆风时间轴）</span>
-        <small>顺风 <b>10m</b> · 均势 <b>14m</b> · 逆风 <b>0m</b></small>
+        <span class="chart-title">己方团队经济差走势</span>
+        <div class="macro-state-pills">
+          <span class="ms-pill ms-ahead">顺风 10m</span>
+          <span class="ms-pill ms-even">均势 14m</span>
+          <span class="ms-pill ms-def">逆风 0m</span>
+        </div>
       </div>
-      <svg viewBox="0 0 500.0 182.0" class="line-svg">
+      <svg viewBox="0 0 660.0 210.0" class="line-svg">
         <defs>
-          <linearGradient id="econ-grad-9159731022" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#2563eb" stop-opacity="0.22"/>
-            <stop offset="50%" stop-color="#2563eb" stop-opacity="0.04"/>
-            <stop offset="100%" stop-color="#e11d48" stop-opacity="0.16"/>
+          <clipPath id="above-zero-9159731022">
+            <rect x="52.0" y="18.0" width="590.0" height="82.0"/>
+          </clipPath>
+          <clipPath id="below-zero-9159731022">
+            <rect x="52.0" y="100.0" width="590.0" height="82.0"/>
+          </clipPath>
+          <linearGradient id="gain-grad-9159731022" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#10b981" stop-opacity="0.28"/>
+            <stop offset="100%" stop-color="#10b981" stop-opacity="0.02"/>
+          </linearGradient>
+          <linearGradient id="loss-grad-9159731022" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.02"/>
+            <stop offset="100%" stop-color="#f43f5e" stop-opacity="0.26"/>
           </linearGradient>
         </defs>
-        <!-- Subtle Ahead / Deficit background bands -->
-        <rect x="48.0" y="18.0" width="436.0" height="78.2" fill="rgba(16, 185, 129, 0.06)"/>
-        <rect x="48.0" y="149.0" width="436.0" height="7.0" fill="rgba(244, 63, 94, 0.06)"/>
-        <polygon points="48.0,122.6 48.0,123.7 67.0,119.3 85.9,119.2 104.9,118.2 123.8,114.3 142.8,115.1 161.7,107.8 180.7,104.4 199.7,99.0 218.6,100.4 237.6,99.7 256.5,102.3 275.5,89.9 294.4,95.4 313.4,98.8 332.3,94.6 351.3,100.0 370.3,91.8 389.2,76.4 408.2,78.3 427.1,67.2 446.1,58.5 465.0,39.2 484.0,18.0 484.0,122.6" fill="url(#econ-grad-9159731022)"/>
-        <line x1="48.0" y1="96.2" x2="484.0" y2="96.2" stroke="#10b981" stroke-width="1.1" stroke-dasharray="4,3"/>
-        <text x="42.0" y="99.7" font-size="10" fill="#059669" text-anchor="end" font-weight="600">+3k顺</text>
-        <line x1="48.0" y1="122.6" x2="484.0" y2="122.6" stroke="#94a3b8" stroke-width="1.2"/>
-        <text x="42.0" y="126.1" font-size="10" fill="#64748b" text-anchor="end">0</text>
-        <line x1="48.0" y1="149.0" x2="484.0" y2="149.0" stroke="#f43f5e" stroke-width="1.1" stroke-dasharray="4,3"/>
-        <text x="42.0" y="152.5" font-size="10" fill="#e11d48" text-anchor="end" font-weight="600">-3k逆</text>
-        <polyline fill="none" stroke="#2563eb" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" points="48.0,123.7 67.0,119.3 85.9,119.2 104.9,118.2 123.8,114.3 142.8,115.1 161.7,107.8 180.7,104.4 199.7,99.0 218.6,100.4 237.6,99.7 256.5,102.3 275.5,89.9 294.4,95.4 313.4,98.8 332.3,94.6 351.3,100.0 370.3,91.8 389.2,76.4 408.2,78.3 427.1,67.2 446.1,58.5 465.0,39.2 484.0,18.0"/>
-        <text x="48.0" y="175.0" font-size="10" fill="#64748b">1:00</text>
-        <text x="266.0" y="175.0" font-size="10" fill="#94a3b8" text-anchor="middle">13:00</text>
-        <text x="484.0" y="175.0" font-size="10" fill="#64748b" text-anchor="end">24:00</text>
+        <line x1="52.0" y1="18.0" x2="52.0" y2="182.0" stroke="#f1f5f9" stroke-width="1"/><text x="52.0" y="202.0" font-size="11" fill="#64748b" text-anchor="start">1:00</text><line x1="205.9" y1="18.0" x2="205.9" y2="182.0" stroke="#f1f5f9" stroke-width="1"/><text x="205.9" y="202.0" font-size="11" fill="#64748b" text-anchor="middle">7:00</text><line x1="359.8" y1="18.0" x2="359.8" y2="182.0" stroke="#f1f5f9" stroke-width="1"/><text x="359.8" y="202.0" font-size="11" fill="#64748b" text-anchor="middle">13:00</text><line x1="488.1" y1="18.0" x2="488.1" y2="182.0" stroke="#f1f5f9" stroke-width="1"/><text x="488.1" y="202.0" font-size="11" fill="#64748b" text-anchor="middle">18:00</text><line x1="642.0" y1="18.0" x2="642.0" y2="182.0" stroke="#f1f5f9" stroke-width="1"/><text x="642.0" y="202.0" font-size="11" fill="#64748b" text-anchor="end">24:00</text>
+        <!-- Threshold guide lines -->
+        <line x1="52.0" y1="81.5" x2="642.0" y2="81.5" stroke="#a7f3d0" stroke-width="1" stroke-dasharray="4,4"/>
+        <text x="44.0" y="85.0" font-size="10.5" fill="#059669" text-anchor="end" font-weight="600">+3k</text>
+        <line x1="52.0" y1="100.0" x2="642.0" y2="100.0" stroke="#cbd5e1" stroke-width="1.3"/>
+        <text x="44.0" y="103.5" font-size="10.5" fill="#64748b" text-anchor="end">0</text>
+        <line x1="52.0" y1="118.5" x2="642.0" y2="118.5" stroke="#fecdd3" stroke-width="1" stroke-dasharray="4,4"/>
+        <text x="44.0" y="122.0" font-size="10.5" fill="#e11d48" text-anchor="end" font-weight="600">-3k</text>
+
+        <!-- Dual-clipped green advantage & rose deficit fills + crisp strokes -->
+        <path d="M 52.0,100.8 C 56.3,100.2 69.1,98.2 77.7,97.7 C 86.2,97.2 94.8,97.8 103.3,97.7 C 111.9,97.5 120.4,97.5 129.0,96.9 C 137.5,96.3 146.1,94.6 154.6,94.2 C 163.2,93.9 171.7,95.5 180.3,94.7 C 188.8,94.0 197.4,90.9 205.9,89.6 C 214.5,88.4 223.0,88.3 231.6,87.2 C 240.1,86.2 248.7,83.9 257.2,83.5 C 265.8,83.0 274.3,84.4 282.9,84.4 C 291.4,84.5 300.0,83.8 308.5,84.0 C 317.1,84.2 325.6,86.9 334.2,85.8 C 342.7,84.6 351.3,77.9 359.8,77.1 C 368.4,76.3 376.9,79.9 385.5,81.0 C 394.0,82.0 402.6,83.4 411.1,83.3 C 419.7,83.2 428.2,80.3 436.8,80.4 C 445.3,80.6 453.9,84.5 462.4,84.2 C 471.0,83.9 479.5,81.2 488.1,78.4 C 496.6,75.7 505.2,69.3 513.7,67.7 C 522.3,66.1 530.8,70.1 539.4,69.0 C 547.9,67.9 556.5,63.5 565.0,61.2 C 573.6,58.9 582.1,58.4 590.7,55.1 C 599.2,51.8 607.8,46.3 616.3,41.6 C 624.9,36.9 637.7,29.3 642.0,26.8 L 642.0,100.0 L 52.0,100.0 Z" fill="url(#gain-grad-9159731022)" clip-path="url(#above-zero-9159731022)"/>
+        <path d="M 52.0,100.8 C 56.3,100.2 69.1,98.2 77.7,97.7 C 86.2,97.2 94.8,97.8 103.3,97.7 C 111.9,97.5 120.4,97.5 129.0,96.9 C 137.5,96.3 146.1,94.6 154.6,94.2 C 163.2,93.9 171.7,95.5 180.3,94.7 C 188.8,94.0 197.4,90.9 205.9,89.6 C 214.5,88.4 223.0,88.3 231.6,87.2 C 240.1,86.2 248.7,83.9 257.2,83.5 C 265.8,83.0 274.3,84.4 282.9,84.4 C 291.4,84.5 300.0,83.8 308.5,84.0 C 317.1,84.2 325.6,86.9 334.2,85.8 C 342.7,84.6 351.3,77.9 359.8,77.1 C 368.4,76.3 376.9,79.9 385.5,81.0 C 394.0,82.0 402.6,83.4 411.1,83.3 C 419.7,83.2 428.2,80.3 436.8,80.4 C 445.3,80.6 453.9,84.5 462.4,84.2 C 471.0,83.9 479.5,81.2 488.1,78.4 C 496.6,75.7 505.2,69.3 513.7,67.7 C 522.3,66.1 530.8,70.1 539.4,69.0 C 547.9,67.9 556.5,63.5 565.0,61.2 C 573.6,58.9 582.1,58.4 590.7,55.1 C 599.2,51.8 607.8,46.3 616.3,41.6 C 624.9,36.9 637.7,29.3 642.0,26.8 L 642.0,100.0 L 52.0,100.0 Z" fill="url(#loss-grad-9159731022)" clip-path="url(#below-zero-9159731022)"/>
+        <path d="M 52.0,100.8 C 56.3,100.2 69.1,98.2 77.7,97.7 C 86.2,97.2 94.8,97.8 103.3,97.7 C 111.9,97.5 120.4,97.5 129.0,96.9 C 137.5,96.3 146.1,94.6 154.6,94.2 C 163.2,93.9 171.7,95.5 180.3,94.7 C 188.8,94.0 197.4,90.9 205.9,89.6 C 214.5,88.4 223.0,88.3 231.6,87.2 C 240.1,86.2 248.7,83.9 257.2,83.5 C 265.8,83.0 274.3,84.4 282.9,84.4 C 291.4,84.5 300.0,83.8 308.5,84.0 C 317.1,84.2 325.6,86.9 334.2,85.8 C 342.7,84.6 351.3,77.9 359.8,77.1 C 368.4,76.3 376.9,79.9 385.5,81.0 C 394.0,82.0 402.6,83.4 411.1,83.3 C 419.7,83.2 428.2,80.3 436.8,80.4 C 445.3,80.6 453.9,84.5 462.4,84.2 C 471.0,83.9 479.5,81.2 488.1,78.4 C 496.6,75.7 505.2,69.3 513.7,67.7 C 522.3,66.1 530.8,70.1 539.4,69.0 C 547.9,67.9 556.5,63.5 565.0,61.2 C 573.6,58.9 582.1,58.4 590.7,55.1 C 599.2,51.8 607.8,46.3 616.3,41.6 C 624.9,36.9 637.7,29.3 642.0,26.8" fill="none" stroke="#10b981" stroke-width="2.4" clip-path="url(#above-zero-9159731022)"/>
+        <path d="M 52.0,100.8 C 56.3,100.2 69.1,98.2 77.7,97.7 C 86.2,97.2 94.8,97.8 103.3,97.7 C 111.9,97.5 120.4,97.5 129.0,96.9 C 137.5,96.3 146.1,94.6 154.6,94.2 C 163.2,93.9 171.7,95.5 180.3,94.7 C 188.8,94.0 197.4,90.9 205.9,89.6 C 214.5,88.4 223.0,88.3 231.6,87.2 C 240.1,86.2 248.7,83.9 257.2,83.5 C 265.8,83.0 274.3,84.4 282.9,84.4 C 291.4,84.5 300.0,83.8 308.5,84.0 C 317.1,84.2 325.6,86.9 334.2,85.8 C 342.7,84.6 351.3,77.9 359.8,77.1 C 368.4,76.3 376.9,79.9 385.5,81.0 C 394.0,82.0 402.6,83.4 411.1,83.3 C 419.7,83.2 428.2,80.3 436.8,80.4 C 445.3,80.6 453.9,84.5 462.4,84.2 C 471.0,83.9 479.5,81.2 488.1,78.4 C 496.6,75.7 505.2,69.3 513.7,67.7 C 522.3,66.1 530.8,70.1 539.4,69.0 C 547.9,67.9 556.5,63.5 565.0,61.2 C 573.6,58.9 582.1,58.4 590.7,55.1 C 599.2,51.8 607.8,46.3 616.3,41.6 C 624.9,36.9 637.7,29.3 642.0,26.8" fill="none" stroke="#f43f5e" stroke-width="2.4" clip-path="url(#below-zero-9159731022)"/>
+        <!-- Invisible polyline for backwards-compatible unit test hook -->
+        <polyline points="52.0,100.8 77.7,97.7 103.3,97.7 129.0,96.9 154.6,94.2 180.3,94.7 205.9,89.6 231.6,87.2 257.2,83.5 282.9,84.4 308.5,84.0 334.2,85.8 359.8,77.1 385.5,81.0 411.1,83.3 436.8,80.4 462.4,84.2 488.1,78.4 513.7,67.7 539.4,69.0 565.0,61.2 590.7,55.1 616.3,41.6 642.0,26.8" fill="none" stroke="none"/>
       </svg>
     </div>
     
-                  
-        <div class="match-ribbon-box">
-          <div class="lineup-row">
-            <div><span class="side-pill ally-pill">己方阵容</span> 幻影刺客 · 冥魂大帝 · 邪影芳灵 · 暗影恶魔 · 沙王</div>
-            <div><span class="side-pill enemy-pill">敌方阵容</span> 帕克 · 露娜 · 巫医 · 远古冰魄 · 亚巴顿</div>
+                </div>
+                
+        <div class="tactical-strip-card">
+          <div class="ts-items-col">
+            <div class="ts-label">关键装备成型轨迹</div>
+            <div class="it-timeline"><div class="it-step" title="静谧之靴(绿鞋) (09:34)"><div class="it-thumb"><img src="../assets/items/tranquil_boots.png" alt="静谧之靴(绿鞋)" loading="lazy"/></div><span class="it-time">09:34</span><span class="it-name">静谧之靴</span></div><span class="it-arrow">→</span><div class="it-step" title="精华蒸馏器(Essence Distiller) (15:49)"><div class="it-thumb"><img src="../assets/items/essence_distiller.png" alt="精华蒸馏器(Essence Distiller)" loading="lazy"/></div><span class="it-time">15:49</span><span class="it-name">精华蒸馏器</span></div></div>
           </div>
-          <div class="timings-row">
-            <span class="ribbon-label">关键装时间轴：</span><span class="item-pill">静谧之靴(绿鞋) <b>09:34</b></span><span class="item-pill">精华蒸馏器(Essence Distiller) <b>15:49</b></span>
-            <span class="ribbon-sep">|</span>
-            <span class="micro-stat">7m智慧符 <b>✅ 已拿下</b></span>
-            <span class="micro-stat">占领灯台 <b>8次</b></span>
-            <span class="micro-stat">夺取莲花 <b>0颗</b></span>
-            <span class="micro-stat">拉野/勾兵 <b>0/4次</b></span>
-            <span class="micro-stat">个人开雾 <b>1次</b></span>
+          <div class="ts-counters-col">
+            <div class="ts-tile"><span>7m智慧符</span><strong class="good">已控</strong></div>
+            <div class="ts-tile"><span>占领灯台</span><strong>8 次</strong></div>
+            <div class="ts-tile"><span>夺取莲花</span><strong>0 颗</strong></div>
+            <div class="ts-tile"><span>拉野/勾兵</span><strong>0 / 4</strong></div>
+            <div class="ts-tile"><span>个人开雾</span><strong>1 次</strong></div>
           </div>
         </div>
         
-                </div>
               </div>
-              <div class="stage-grid-3">
-                
-                <div class="stage-box">
-                  <h4>01 · 对线期全细节 (00:00–10:00)</h4>
-                  <ul class="stage-list">
-                    <li><span>2v2 组合：</span><strong>邪影芳灵 + 冥魂大帝</strong> vs <strong>露娜/巫医</strong></li>
-                    <li><span>出门与鞋子：</span>铁树枝干、铁树枝干、圆环、树之祭祀(吃树)、回复戒指、诡计之雾、血腥榴弹（前8m补给 <b>3</b> 件 · 草鞋 <b>05:02</b> · 升级鞋 <b>静谧之靴(绿鞋) (09:34)</b>）</li>
-                    <li><span>控线与资源：</span>前3m30s封/反野真眼 <b>无</b> · 拉野 <b>0次</b> · 勾兵/断兵 <b>4次</b> · 控莲花 <b>0颗</b></li>
-                    <li><span>走位热区：</span>下路大小野封拉区 <b>45.8%</b> · 下路兵线与树林带 <b>23.0%</b> · 下路莲花/双生门角 <b>10.5%</b> · 上路大小野封拉区 <b>5.3%</b></li>
-                    <li><span>换血与经济差：</span>输出（露娜 <b>1126</b>、巫医 <b>1992</b>）| 承伤（露娜 <b>677</b>、巫医 <b>1862</b>）| 6m/10m核心经济差 <b>950 / 1454</b> | 10m等级 <b>Lv.6</b>（正反补 5/5，死 0 次）</li>
-                  </ul>
+            </div>
+
+            <div class="stage-grid-3">
+              
+                <div class="stage-card">
+                  <div class="sc-num">STAGE 01 · 00:00–10:00</div>
+                  <h4>对线期全细节</h4>
+                  <div class="sc-kv"><span>2v2 对位</span><div><b>邪影芳灵 + 冥魂大帝</b> vs <b>露娜/巫医</b></div></div>
+                  <div class="sc-kv"><span>出门与鞋</span><div>铁树枝干、铁树枝干、圆环、树之祭祀(吃树)、回复戒指、诡计之雾、血腥榴弹 · 草鞋 <b>05:02</b> · <b>静谧之靴(绿鞋) (09:34)</b></div></div>
+                  <div class="sc-kv"><span>控线动作</span><div>封/反野真眼 <b>无</b> · 拉野 <b>0</b> · 勾兵 <b>4</b> · 莲花 <b>0颗</b></div></div>
+                  <div class="sc-kv"><span>热区驻留</span><div>下路大小野封拉区 <b>45.8%</b> · 下路兵线与树林带 <b>23.0%</b> · 下路莲花/双生门角 <b>10.5%</b></div></div>
+                  <div class="sc-kv"><span>换血结果</span><div>打伤(露娜 <b>1126</b>、巫医 <b>1992</b>) / 承伤(露娜 <b>677</b>、巫医 <b>1862</b>) · 10m核心差 <b>1454</b> · <b>Lv.6</b> (死0次)</div></div>
                 </div>
                 
-                
-                <div class="stage-box">
-                  <h4>02 · 游走期与资源节点 (04:00–14:00)</h4>
-                  <ul class="stage-list">
-                    <li><span>河道神符 (≤12m)：</span>无河道符拾取</li>
-                    <li><span>智慧神符 (7m/14m)：</span>个人拾取 <b>07:39、07:54</b> · 团队7m <b>✅拿下</b> · 团队14m <b>✅拿下</b></li>
-                    <li><span>跨路与视野机关：</span>双生门传送 <b>0次</b> · 占领侦查灯台 <b>8次</b> · 全场TP <b>5次</b></li>
-                    <li><span>顺路囤野：</span>共囤野 <b>1组</b>（触发分钟：[13]）</li>
-                  </ul>
+              
+                <div class="stage-card">
+                  <div class="sc-num">STAGE 02 · 04:00–14:00</div>
+                  <h4>游走与资源节点</h4>
+                  <div class="sc-kv"><span>河道控符</span><div>无河道符拾取</div></div>
+                  <div class="sc-kv"><span>智慧神符</span><div>个人 <b>07:39、07:54</b> · 团队7m <b>拿下</b> · 14m <b>拿下</b></div></div>
+                  <div class="sc-kv"><span>跨路机动</span><div>双生门 <b>0次</b> · 占领灯台 <b>8次</b> · 全场TP <b>5次</b></div></div>
+                  <div class="sc-kv"><span>顺路囤野</span><div>共囤野 <b>1 组</b>（分钟：[13]）</div></div>
                 </div>
                 
-                
-            <div class="stage-box">
-              <h4>03 · 中期 10–25 分钟时间分配与节奏</h4>
-              <ul class="stage-list">
-                <li><span>活跃交火时长：</span><b>3 分钟</b>（参战率 45.5% · 伤害占比 11.0%）</li>
-                <li><span>安全收线抠钱：</span><b>0 分钟</b>（全场 GPM/XPM <b>263/524</b>）</li>
-                <li><span>无效闲逛空窗：</span><b class="good">0 分钟</b> · 个人主动开雾 <b>1 次</b></li>
-                <li><span>关键装备节奏：</span><b>静谧之靴(绿鞋)</b>(09:34) → <b>精华蒸馏器(Essence Distiller)</b>(15:49)</li>
-              </ul>
+              
+            <div class="stage-card">
+              <div class="sc-num">STAGE 03 · 10:00–25:00</div>
+              <h4>中期时间分配与成型节奏</h4>
+              <div class="sc-kv"><span>交火参战</span><div>活跃交战 <b>3 分钟</b> · 参战率 <b>45.5%</b> · 伤害占比 <b>11.0%</b></div></div>
+              <div class="sc-kv"><span>收线补发育</span><div>安全抠钱 <b>0 分钟</b> · 全场 GPM/XPM <b>263 / 524</b></div></div>
+              <div class="sc-kv"><span>空窗与开雾</span><div>闲逛空窗 <b class="good">0 分钟</b> · 个人主动买雾施放 <b>1 次</b></div></div>
+              <div class="sc-kv"><span>总财产/控制</span><div>净资产 <b>5876</b> · 控制时长 <b>43.2 秒</b></div></div>
             </div>
             
-              </div>
-            </section>
+            </div>
 
-            <section class="card">
+            <section class="surface-card">
               <div class="section-head-flex">
-                <h3>二、 六阶段逐帧审计明细表</h3>
-                <div class="subtab-bar">
-                  <button type="button" class="subtab-btn active" onclick="switchAuditTab('all', this)">全部展开</button>
-                  <button type="button" class="subtab-btn" onclick="switchAuditTab('tf', this)">逐波大团战 (8波)</button>
-                  <button type="button" class="subtab-btn" onclick="switchAuditTab('deaths', this)">阵亡五维审计 (3次)</button>
-                  <button type="button" class="subtab-btn" onclick="switchAuditTab('wards', this)">假眼生命周期 (5颗)</button>
+                <div>
+                  <h3 style="margin:0;">逐帧过程审计明细表</h3>
+                  <p class="sec-sub">按团战波次、每次阵亡五维环境与假眼全生命周期拆解</p>
+                </div>
+                <div class="seg-control">
+                  <button type="button" class="seg-btn active" onclick="switchAuditTab('all', this)">全部视图</button>
+                  <button type="button" class="seg-btn" onclick="switchAuditTab('tf', this)">大团战 (8)</button>
+                  <button type="button" class="seg-btn" onclick="switchAuditTab('deaths', this)">阵亡审计 (3)</button>
+                  <button type="button" class="seg-btn" onclick="switchAuditTab('wards', this)">假眼寿命 (5)</button>
                 </div>
               </div>
 
               <div id="audit-tf" class="audit-pane">
-                <h4 class="table-sec-title">04 · 逐波大团战完整过程审计（几打几 / 首死 / 技能物品 / 战后65s推塔拿盾）</h4>
+                <h4 class="table-sec-title">04 · 逐波大团战审计（参战人数比 · 首死 · 技能物品 · 战后65s地图转化）</h4>
                 <div class="table-scroll">
                   <table>
-                    <thead><tr><th>波次</th><th>时间窗</th><th>开团局势</th><th>参战人数</th><th>你的存活</th><th>技能/物品/输出</th><th>阵亡交换(经济)</th><th>战后65s地图转化</th></tr></thead>
-                    <tbody><tr><td><b>#1</b></td><td>03:53–04:39</td><td><span class='state-pill state-even'>EVEN</span> (+381)</td><td><b>5v4</b></td><td class='good'>✅ 存活</td><td>技能 0 次 · 物品: 无 · 伤害 0</td><td class='good'>1:2 (-98)</td><td>—</td></tr><tr><td><b>#2</b></td><td>05:10–05:45</td><td><span class='state-pill state-even'>EVEN</span> (+939)</td><td><b>3v5</b></td><td class='good'>✅ 存活</td><td>技能 0 次 · 物品: 无 · 伤害 0</td><td class='bad'>2:1 (-422)</td><td>—</td></tr><tr><td><b>#3</b></td><td>06:57–07:48</td><td><span class='state-pill state-even'>EVEN</span> (+855)</td><td><b>5v5</b></td><td class='good'>✅ 存活</td><td>技能 4 次 · 物品: 回城卷轴(TP)×1、魔杖×1 · 伤害 418</td><td class='good'>1:2 (+1081)</td><td>推掉敌方下路一塔</td></tr><tr><td><b>#4</b></td><td>11:59–12:39</td><td><span class='state-pill state-even'>EVEN</span> (+2604)</td><td><b>5v5</b></td><td class='good'>✅ 存活</td><td>技能 0 次 · 物品: 无 · 伤害 0</td><td class='good'>1:2 (+802)</td><td>—</td></tr><tr><td><b>#5</b></td><td>15:00–15:35</td><td><span class='state-pill state-even'>EVEN</span> (+2707)</td><td><b>5v5</b></td><td class='good'>✅ 存活</td><td>技能 4 次 · 物品: 影之灵龛(骨灰)×1、魔杖×1、真假眼合装×2 · 伤害 607</td><td class='good'>1:2 (+640)</td><td>推掉敌方中路一塔</td></tr><tr><td><b>#6</b></td><td>17:38–18:16</td><td><span class='state-pill state-even'>EVEN</span> (+2569)</td><td><b>5v5</b></td><td class='bad'>⚠️ 己方首死</td><td>技能 1 次 · 物品: 杂技玩具×1、精华蒸馏器(Essence Distiller)×1 · 伤害 316</td><td class='good'>1:3 (+1590)</td><td>推掉敌方上路一塔</td></tr><tr><td><b>#7</b></td><td>20:24–21:09</td><td><span class='state-pill state-ahead'>AHEAD</span> (+5036)</td><td><b>5v5</b></td><td class=''>阵亡</td><td>技能 4 次 · 物品: 回城卷轴(TP)×1、精华蒸馏器(Essence Distiller)×1、魔杖×1 · 伤害 34</td><td class='good'>2:4 (+1895)</td><td>推掉敌方下路二塔</td></tr><tr><td><b>#8</b></td><td>23:31–24:09</td><td><span class='state-pill state-ahead'>AHEAD</span> (+9487)</td><td><b>5v5</b></td><td class='good'>✅ 存活</td><td>技能 3 次 · 物品: 岗哨守卫(真眼)×1、魔杖×1 · 伤害 299</td><td class='good'>0:4 (+2998)</td><td>推掉敌方下路高地塔、推掉敌方基地遗迹</td></tr></tbody>
+                    <thead><tr><th>波次</th><th>时间窗</th><th>开团局势</th><th>人数比</th><th>你的存活</th><th>技能 / 物品 / 输出</th><th>交换结果</th><th>战后65s拿塔控盾</th></tr></thead>
+                    <tbody><tr><td><b>#1</b></td><td>03:53–04:39</td><td><span class='state-pill state-even'>EVEN</span> <small>+381</small></td><td><b>5v4</b></td><td class='good'>存活</td><td>技能 0 次 · 无主动装 · 伤害 0</td><td class='good'>1:2 (-98)</td><td>—</td></tr><tr><td><b>#2</b></td><td>05:10–05:45</td><td><span class='state-pill state-even'>EVEN</span> <small>+939</small></td><td><b>3v5</b></td><td class='good'>存活</td><td>技能 0 次 · 无主动装 · 伤害 0</td><td class='bad'>2:1 (-422)</td><td>—</td></tr><tr><td><b>#3</b></td><td>06:57–07:48</td><td><span class='state-pill state-even'>EVEN</span> <small>+855</small></td><td><b>5v5</b></td><td class='good'>存活</td><td>技能 4 次 · 回城卷轴(TP)×1、魔杖×1 · 伤害 418</td><td class='good'>1:2 (+1081)</td><td>推掉敌方下路一塔</td></tr><tr><td><b>#4</b></td><td>11:59–12:39</td><td><span class='state-pill state-even'>EVEN</span> <small>+2604</small></td><td><b>5v5</b></td><td class='good'>存活</td><td>技能 0 次 · 无主动装 · 伤害 0</td><td class='good'>1:2 (+802)</td><td>—</td></tr><tr><td><b>#5</b></td><td>15:00–15:35</td><td><span class='state-pill state-even'>EVEN</span> <small>+2707</small></td><td><b>5v5</b></td><td class='good'>存活</td><td>技能 4 次 · 影之灵龛(骨灰)×1、魔杖×1、真假眼合装×2 · 伤害 607</td><td class='good'>1:2 (+640)</td><td>推掉敌方中路一塔</td></tr><tr><td><b>#6</b></td><td>17:38–18:16</td><td><span class='state-pill state-even'>EVEN</span> <small>+2569</small></td><td><b>5v5</b></td><td class='bad'>己方首死</td><td>技能 1 次 · 杂技玩具×1、精华蒸馏器(Essence Distiller)×1 · 伤害 316</td><td class='good'>1:3 (+1590)</td><td>推掉敌方上路一塔</td></tr><tr><td><b>#7</b></td><td>20:24–21:09</td><td><span class='state-pill state-ahead'>AHEAD</span> <small>+5036</small></td><td><b>5v5</b></td><td class=''>阵亡</td><td>技能 4 次 · 回城卷轴(TP)×1、精华蒸馏器(Essence Distiller)×1、魔杖×1 · 伤害 34</td><td class='good'>2:4 (+1895)</td><td>推掉敌方下路二塔</td></tr><tr><td><b>#8</b></td><td>23:31–24:09</td><td><span class='state-pill state-ahead'>AHEAD</span> <small>+9487</small></td><td><b>5v5</b></td><td class='good'>存活</td><td>技能 3 次 · 岗哨守卫(真眼)×1、魔杖×1 · 伤害 299</td><td class='good'>0:4 (+2998)</td><td>推掉敌方下路高地塔、推掉敌方基地遗迹</td></tr></tbody>
                   </table>
                 </div>
               </div>
@@ -344,120 +482,185 @@
                 <h4 class="table-sec-title">05 · 每次阵亡五维环境审计（暗图做眼 · 未按保命装 · 1800码孤立度 · ±12s换命）</h4>
                 <div class="table-scroll">
                   <table>
-                    <thead><tr><th>时间</th><th>击杀者</th><th>当时局势</th><th>场景归类</th><th>死前20s做眼?</th><th>未按出保命装</th><th>.dem友军距离</th><th>±12s换命结果</th></tr></thead>
-                    <tbody><tr><td><b>14:08</b></td><td>帕克</td><td>AHEAD</td><td>团战外单抓/遭遇</td><td class=''>否</td><td class=''>—</td><td class='bad'>⚠️ 1800码孤立</td><td class='bad'>❌ 白给</td></tr><tr><td><b>17:53</b></td><td>帕克</td><td>EVEN</td><td>⚠️ 团战己方首死</td><td class='bad'>⚠️ 是 (≤20s刚做眼)</td><td class=''>—</td><td class=''>有友军掩护</td><td class='good'>✅ 有交换</td></tr><tr><td><b>20:54</b></td><td>帕克</td><td>AHEAD</td><td>大团战阵亡</td><td class=''>否</td><td class=''>—</td><td class=''>有友军掩护</td><td class='good'>✅ 有交换</td></tr></tbody>
+                    <thead><tr><th>时间</th><th>击杀者</th><th>局势</th><th>场景归类</th><th>死前20s做眼</th><th>未按出保命装</th><th>.dem友军距离</th><th>±12s换命</th></tr></thead>
+                    <tbody><tr><td><b>14:08</b></td><td>帕克</td><td><span class='state-pill state-ahead'>AHEAD</span></td><td>团战外单抓</td><td class=''>否</td><td class=''>—</td><td class='bad'>1800码孤立</td><td class='bad'>白给</td></tr><tr><td><b>17:53</b></td><td>帕克</td><td><span class='state-pill state-even'>EVEN</span></td><td>团战己方首死</td><td class='bad'>是 (≤20s刚插眼)</td><td class=''>—</td><td class=''>有友军</td><td class='good'>有交换</td></tr><tr><td><b>20:54</b></td><td>帕克</td><td><span class='state-pill state-ahead'>AHEAD</span></td><td>大团战阵亡</td><td class=''>否</td><td class=''>—</td><td class=''>有友军</td><td class='good'>有交换</td></tr></tbody>
                   </table>
                 </div>
               </div>
 
               <div id="audit-wards" class="audit-pane">
-                <h4 class="table-sec-title">06 · 假眼全生命周期审计（共插假眼 5 颗 · 真眼 10 颗 · 反眼 3 颗）</h4>
+                <h4 class="table-sec-title">06 · 假眼全生命周期追踪（假眼 5 颗 · 真眼 10 颗 · 反眼 3 颗）</h4>
                 <div class="table-scroll">
                   <table>
-                    <thead><tr><th>插眼时间</th><th>地图区域</th><th>点位类型</th><th>局势背景</th><th>开雾掩护</th><th>存活时长</th><th>结局状态</th></tr></thead>
-                    <tbody><tr><td><b>08:32</b></td><td>下路兵线与树林带</td><td>非标草丛/路灯眼</td><td>EVEN</td><td>—</td><td><b>360 s</b> / 360s</td><td class='good'>✅ 自然到期/高存活</td></tr><tr><td><b>09:44</b></td><td>下路兵线与树林带</td><td>非标草丛/路灯眼</td><td>EVEN</td><td>—</td><td><b>9 s</b> / 360s</td><td class='bad'>⚠️ 被【远古冰魄】早反</td></tr><tr><td><b>12:50</b></td><td>下路兵线与树林带</td><td>非标草丛/路灯眼</td><td>EVEN</td><td>—</td><td><b>55 s</b> / 360s</td><td class='bad'>⚠️ 被【远古冰魄】早反</td></tr><tr><td><b>17:32</b></td><td>己方主野区</td><td>非标草丛/路灯眼</td><td>EVEN</td><td>✅ 借雾落眼</td><td><b>361 s</b> / 360s</td><td class='good'>✅ 自然到期/高存活</td></tr><tr><td><b>20:14</b></td><td>下路兵线与树林带</td><td>非标草丛/路灯眼</td><td>AHEAD</td><td>—</td><td><b>- s</b> / 360s</td><td class='good'>✅ 自然到期/高存活</td></tr></tbody>
+                    <thead><tr><th>插眼时间</th><th>地图区域</th><th>点位类型</th><th>局势</th><th>开雾掩护</th><th>存活时长</th><th>结局</th></tr></thead>
+                    <tbody><tr><td><b>08:32</b></td><td>下路兵线与树林带</td><td>非标草丛/路灯</td><td><span class='state-pill state-even'>EVEN</span></td><td>—</td><td><b>360s</b> / 360s</td><td class='good'>高存活/自然到期</td></tr><tr><td><b>09:44</b></td><td>下路兵线与树林带</td><td>非标草丛/路灯</td><td><span class='state-pill state-even'>EVEN</span></td><td>—</td><td><b>9s</b> / 360s</td><td class='bad'>被 远古冰魄 早反</td></tr><tr><td><b>12:50</b></td><td>下路兵线与树林带</td><td>非标草丛/路灯</td><td><span class='state-pill state-even'>EVEN</span></td><td>—</td><td><b>55s</b> / 360s</td><td class='bad'>被 远古冰魄 早反</td></tr><tr><td><b>17:32</b></td><td>己方主野区</td><td>非标草丛/路灯</td><td><span class='state-pill state-even'>EVEN</span></td><td>借雾落眼</td><td><b>361s</b> / 360s</td><td class='good'>高存活/自然到期</td></tr><tr><td><b>20:14</b></td><td>下路兵线与树林带</td><td>非标草丛/路灯</td><td><span class='state-pill state-ahead'>AHEAD</span></td><td>—</td><td><b>-s</b> / 360s</td><td class='good'>高存活/自然到期</td></tr></tbody>
                   </table>
                 </div>
               </div>
             </section>
             
 
-  <section class="card">
-    <h3 style="margin-top:0;">一、 本局全量优缺点双向诊断（共 8 项高光 + 4 项改进）</h3>
+  <section class="surface-card">
+    <div class="section-head-flex">
+      <div>
+        <h3 style="margin:0;">全量战术优缺点与反事实推演</h3>
+        <p class="sec-sub">共识别 8 项高光保持项与 4 项因果改进项</p>
+      </div>
+    </div>
     <div class="dual-findings-grid">
       <div>
-        <h4 class="col-heading good-heading">✅ 做得好的地方（继续保持 · 共 8 项）</h4>
+        <div class="col-section-head"><i class="dot dot-emerald"></i>做得好的地方（继续保持 · 8）</div>
         
-                    <div class="finding-box strength-box">
-                      <div class="fb-title"><span class="fb-phase">1. 对线期细节与弃线游走决策 (00:00–10:00)</span> <strong>对线期压制与站位拉扯稳健，成功帮 3 号位打出优势线</strong> <small>(主动创造)</small></div>
-                      <div class="fb-ev"><b>实锤证据：</b>分路（邪影芳灵+冥魂大帝 vs 露娜/巫医）前10分钟阵亡 0 次、参与击杀 2 次，10分钟等级 6 级（补刀 5/5），帮己方核心【冥魂大帝】在10分钟建立 +1454 经济差（走位热区：下路大小野封拉区(45.8%)、下路兵线与树林带(23.0%)、下路莲花/双生门角(10.5%)）。</div>
-                      <div class="fb-why"><b>战术价值：</b>利用树林侧翼站位消耗敌方血量且自身不死，不仅压低了敌方1号位补刀效率，还保住了自己准时拿绿鞋/秘法的节奏。</div>
-                      <div class="fb-keep"><b>巩固建议：</b>对线打出优势后，可在 7~9 分钟配合 3 号位压掉敌方优势路一塔，尽早解放自己去钻敌方野区做深眼。</div>
+                    <div class="finding-card is-strength">
+                      <div class="fc-head">
+                        <span class="fc-tag tag-emerald">对线博弈</span>
+                        <strong>对线期压制与站位拉扯稳健，成功帮 3 号位打出优势线</strong>
+                      </div>
+                      <div class="fc-rows">
+                        <div class="fc-row"><span class="fc-lbl">实证</span><div>分路（邪影芳灵+冥魂大帝 vs 露娜/巫医）前10分钟阵亡 0 次、参与击杀 2 次，10分钟等级 6 级（补刀 5/5），帮己方核心【冥魂大帝】在10分钟建立 +1454 经济差（走位热区：下路大小野封拉区(45.8%)、下路兵线与树林带(23.0%)、下路莲花/双生门角(10.5%)）。</div></div>
+                        <div class="fc-row"><span class="fc-lbl">价值</span><div>利用树林侧翼站位消耗敌方血量且自身不死，不仅压低了敌方1号位补刀效率，还保住了自己准时拿绿鞋/秘法的节奏。</div></div>
+                        <div class="fc-row"><span class="fc-lbl">保持</span><div>对线打出优势后，可在 7~9 分钟配合 3 号位压掉敌方优势路一塔，尽早解放自己去钻敌方野区做深眼。</div></div>
+                      </div>
                     </div>
                     
-                    <div class="finding-box strength-box">
-                      <div class="fb-title"><span class="fb-phase">3B. 顺风局压制：侵略视野、占图窒息与赢团转化</span> <strong>顺风期视野前压与半场窒息控图执行到位</strong> <small>(主动创造)</small></div>
-                      <div class="fb-ev"><b>实锤证据：</b>本局共处于顺风期（经济领先≥3k）10 分钟，期间插下假眼 1 颗，其中 1 颗（100%）直接压进敌方野区/三角区腹地，且你在敌方半场驻留压制占比达 59.0%。</div>
-                      <div class="fb-why"><b>战术价值：</b>顺风把假眼插进敌方主野区与三角区能彻底剥夺敌方1号位打野发育空间，迫使对手要么缩高地坐以待毙、要么露头被抓，迅速将3k优势滚成10k胜势。</div>
-                      <div class="fb-keep"><b>巩固建议：</b>继续保持“拔掉外塔立刻把眼线推进到敌方二塔后与野区入口”的进攻压制节奏。</div>
+                    <div class="finding-card is-strength">
+                      <div class="fc-head">
+                        <span class="fc-tag tag-emerald">顺风压制</span>
+                        <strong>顺风期视野前压与半场窒息控图执行到位</strong>
+                      </div>
+                      <div class="fc-rows">
+                        <div class="fc-row"><span class="fc-lbl">实证</span><div>本局共处于顺风期（经济领先≥3k）10 分钟，期间插下假眼 1 颗，其中 1 颗（100%）直接压进敌方野区/三角区腹地，且你在敌方半场驻留压制占比达 59.0%。</div></div>
+                        <div class="fc-row"><span class="fc-lbl">价值</span><div>顺风把假眼插进敌方主野区与三角区能彻底剥夺敌方1号位打野发育空间，迫使对手要么缩高地坐以待毙、要么露头被抓，迅速将3k优势滚成10k胜势。</div></div>
+                        <div class="fc-row"><span class="fc-lbl">保持</span><div>继续保持“拔掉外塔立刻把眼线推进到敌方二塔后与野区入口”的进攻压制节奏。</div></div>
+                      </div>
                     </div>
                     
-                    <div class="finding-box strength-box">
-                      <div class="fb-title"><span class="fb-phase">2. 游走期节点：控符、智慧神符、双生门与囤野 (04:00–14:00)</span> <strong>7 分钟首颗智慧神符（经验节点）精准拿下</strong> <small>(主动创造)</small></div>
-                      <div class="fb-ev"><b>实锤证据：</b>第一波 7:00 智慧神符成功收入囊中（由你在 07:39 亲自控下）；14 分钟智慧神符状态：已拿下。</div>
-                      <div class="fb-why"><b>战术价值：</b>7 分钟经验符决定 4 号位能否在 7:30 第一时间跳到 6 级学出大招（如小花仙恐吓、墨客缚魂），直接决定 8 分钟河道符团战的胜负。</div>
-                      <div class="fb-keep"><b>巩固建议：</b>继续保持 06:45 提前清线往经验神龛落位的节奏，顺风甚至可配合3号位直接入侵抢敌方7分钟经验符。</div>
+                    <div class="finding-card is-strength">
+                      <div class="fc-head">
+                        <span class="fc-tag tag-emerald">游走节点</span>
+                        <strong>7 分钟首颗智慧神符（经验节点）精准拿下</strong>
+                      </div>
+                      <div class="fc-rows">
+                        <div class="fc-row"><span class="fc-lbl">实证</span><div>第一波 7:00 智慧神符成功收入囊中（由你在 07:39 亲自控下）；14 分钟智慧神符状态：已拿下。</div></div>
+                        <div class="fc-row"><span class="fc-lbl">价值</span><div>7 分钟经验符决定 4 号位能否在 7:30 第一时间跳到 6 级学出大招（如小花仙恐吓、墨客缚魂），直接决定 8 分钟河道符团战的胜负。</div></div>
+                        <div class="fc-row"><span class="fc-lbl">保持</span><div>继续保持 06:45 提前清线往经验神龛落位的节奏，顺风甚至可配合3号位直接入侵抢敌方7分钟经验符。</div></div>
+                      </div>
                     </div>
                     
-                    <div class="finding-box strength-box">
-                      <div class="fb-title"><span class="fb-phase">5 &amp; 3E. 视野生命周期与外塔掉光后的暗图安全做眼</span> <strong>反眼嗅觉敏锐：用 10 颗真眼精准拔除 3 颗敌方假眼（命中率 30%）</strong> <small>(主动创造)</small></div>
-                      <div class="fb-ev"><b>实锤证据：</b>成功反掉敌方假眼 3 颗，真眼投资回报率极高。</div>
-                      <div class="fb-why"><b>战术价值：</b>高命中率反眼不仅净赚反眼高额赏金补肥自己，更直接拔掉了敌方赖以抓人的信息源。</div>
-                      <div class="fb-keep"><b>巩固建议：</b>继续保持通过敌方走位异常推断眼位的精准反眼习惯！</div>
+                    <div class="finding-card is-strength">
+                      <div class="fc-head">
+                        <span class="fc-tag tag-emerald">暗图视野</span>
+                        <strong>反眼嗅觉敏锐：用 10 颗真眼精准拔除 3 颗敌方假眼（命中率 30%）</strong>
+                      </div>
+                      <div class="fc-rows">
+                        <div class="fc-row"><span class="fc-lbl">实证</span><div>成功反掉敌方假眼 3 颗，真眼投资回报率极高。</div></div>
+                        <div class="fc-row"><span class="fc-lbl">价值</span><div>高命中率反眼不仅净赚反眼高额赏金补肥自己，更直接拔掉了敌方赖以抓人的信息源。</div></div>
+                        <div class="fc-row"><span class="fc-lbl">保持</span><div>继续保持通过敌方走位异常推断眼位的精准反眼习惯！</div></div>
+                      </div>
                     </div>
                     
-                    <div class="finding-box strength-box">
-                      <div class="fb-title"><span class="fb-phase">4 &amp; 6. 团战表现、死亡五维审计与关键胜负手反事实推演</span> <strong>【全局黄金起势点 21:00–24:00】3 分钟打出 +5595 金节奏高潮</strong> <small>(主动创造)</small></div>
-                      <div class="fb-ev"><b>实锤证据：</b>团队经济差从 +6304 拉升至 +11899（关键事件：爆发决定性团战交换；期间你阵亡仅 0 次）。</div>
-                      <div class="fb-why"><b>战术价值：</b>通过高质量团战存活拉扯并顺势拿下建筑/肉山，一举奠定胜局或完成逆风翻盘。</div>
-                      <div class="fb-keep"><b>巩固建议：</b>复盘记住这波起势前的开雾路线与站位距离，正是你最标准的赢球模板。</div>
+                    <div class="finding-card is-strength">
+                      <div class="fc-head">
+                        <span class="fc-tag tag-emerald">团战生存</span>
+                        <strong>【全局黄金起势点 21:00–24:00】3 分钟打出 +5595 金节奏高潮</strong>
+                      </div>
+                      <div class="fc-rows">
+                        <div class="fc-row"><span class="fc-lbl">实证</span><div>团队经济差从 +6304 拉升至 +11899（关键事件：爆发决定性团战交换；期间你阵亡仅 0 次）。</div></div>
+                        <div class="fc-row"><span class="fc-lbl">价值</span><div>通过高质量团战存活拉扯并顺势拿下建筑/肉山，一举奠定胜局或完成逆风翻盘。</div></div>
+                        <div class="fc-row"><span class="fc-lbl">保持</span><div>复盘记住这波起势前的开雾路线与站位距离，正是你最标准的赢球模板。</div></div>
+                      </div>
                     </div>
                     
-                    <div class="finding-box strength-box">
-                      <div class="fb-title"><span class="fb-phase">3C. 均势局机会把握：强势期开雾响应与人数差破局</span> <strong>均势期成功利用兵线牵制制造“多打少”局部胜势</strong> <small>(团队协同与人数差)</small></div>
-                      <div class="fb-ev"><b>实锤证据：</b>均势期在 03:53 抓住人数差打出 5打4 并获胜（净赚 -98 金）。</div>
-                      <div class="fb-why"><b>战术价值：</b>实证统计表明均势局参战人数多1~2人的一方团战胜率高达 74%，推线逼一人回防再开团是最稳健的破僵手段。</div>
-                      <div class="fb-keep"><b>巩固建议：</b>继续用远程技能先把边路线推过河道，看到敌方有人TP收线立刻在另一侧开团。</div>
+                    <div class="finding-card is-strength">
+                      <div class="fc-head">
+                        <span class="fc-tag tag-emerald">均势破局</span>
+                        <strong>均势期成功利用兵线牵制制造“多打少”局部胜势</strong>
+                      </div>
+                      <div class="fc-rows">
+                        <div class="fc-row"><span class="fc-lbl">实证</span><div>均势期在 03:53 抓住人数差打出 5打4 并获胜（净赚 -98 金）。</div></div>
+                        <div class="fc-row"><span class="fc-lbl">价值</span><div>实证统计表明均势局参战人数多1~2人的一方团战胜率高达 74%，推线逼一人回防再开团是最稳健的破僵手段。</div></div>
+                        <div class="fc-row"><span class="fc-lbl">保持</span><div>继续用远程技能先把边路线推过河道，看到敌方有人TP收线立刻在另一侧开团。</div></div>
+                      </div>
                     </div>
                     
-                    <div class="finding-box strength-box">
-                      <div class="fb-title"><span class="fb-phase">3B. 顺风局压制：侵略视野、占图窒息与赢团转化</span> <strong>顺风赢团后 60 秒推塔/控盾/魔方转化果断</strong> <small>(团队协同与人数差)</small></div>
-                      <div class="fb-ev"><b>实锤证据：</b>顺风期打赢 2 波团战，其中 2 波（100%）在 65 秒内立刻转化为防御塔/肉山/魔方资源。</div>
-                      <div class="fb-why"><b>战术价值：</b>击杀只是手段，拔掉外塔与拿盾才是不可逆的地图控制权转化。</div>
-                      <div class="fb-keep"><b>巩固建议：</b>20 分钟后顺风赢团若兵线不好上高，第一时间发信号打掉魔方白拿 1400 金魔晶。</div>
+                    <div class="finding-card is-strength">
+                      <div class="fc-head">
+                        <span class="fc-tag tag-emerald">顺风压制</span>
+                        <strong>顺风赢团后 60 秒推塔/控盾/魔方转化果断</strong>
+                      </div>
+                      <div class="fc-rows">
+                        <div class="fc-row"><span class="fc-lbl">实证</span><div>顺风期打赢 2 波团战，其中 2 波（100%）在 65 秒内立刻转化为防御塔/肉山/魔方资源。</div></div>
+                        <div class="fc-row"><span class="fc-lbl">价值</span><div>击杀只是手段，拔掉外塔与拿盾才是不可逆的地图控制权转化。</div></div>
+                        <div class="fc-row"><span class="fc-lbl">保持</span><div>20 分钟后顺风赢团若兵线不好上高，第一时间发信号打掉魔方白拿 1400 金魔晶。</div></div>
+                      </div>
                     </div>
                     
-                    <div class="finding-box strength-box">
-                      <div class="fb-title"><span class="fb-phase">2. 游走期节点：控符、智慧神符、双生门与囤野 (04:00–14:00)</span> <strong>地图侦查灯台（Watcher）控制力极强（点亮 8 次）</strong> <small>(主动创造)</small></div>
-                      <div class="fb-ev"><b>实锤证据：</b>全场主动占领/点亮侦查灯台 8 次，免费提供大范围野区入口预警视野。</div>
-                      <div class="fb-why"><b>战术价值：</b>灯台是不占假眼配额的零成本持续视野，高频翻灯能极大压缩敌方开雾绕后路径。</div>
-                      <div class="fb-keep"><b>巩固建议：</b>继续保持路过三角区与主野区随手翻灯的好习惯！</div>
+                    <div class="finding-card is-strength">
+                      <div class="fc-head">
+                        <span class="fc-tag tag-emerald">游走节点</span>
+                        <strong>地图侦查灯台（Watcher）控制力极强（点亮 8 次）</strong>
+                      </div>
+                      <div class="fc-rows">
+                        <div class="fc-row"><span class="fc-lbl">实证</span><div>全场主动占领/点亮侦查灯台 8 次，免费提供大范围野区入口预警视野。</div></div>
+                        <div class="fc-row"><span class="fc-lbl">价值</span><div>灯台是不占假眼配额的零成本持续视野，高频翻灯能极大压缩敌方开雾绕后路径。</div></div>
+                        <div class="fc-row"><span class="fc-lbl">保持</span><div>继续保持路过三角区与主野区随手翻灯的好习惯！</div></div>
+                      </div>
                     </div>
                     
       </div>
       <div>
-        <h4 class="col-heading warn-heading">🔧 需要重点改进的不足（因果链 + 下把微习惯 · 共 4 项）</h4>
+        <div class="col-section-head"><i class="dot dot-amber"></i>需要重点改进的不足（因果链 + 微习惯 · 4）</div>
         
-                    <div class="finding-box weakness-box">
-                      <div class="fb-title"><span class="fb-phase">5 &amp; 3E. 视野生命周期与外塔掉光后的暗图安全做眼</span> <strong>假眼过早被秒反（2 颗假眼存活不足 90 秒）</strong> <small>(个人执行偏差)</small></div>
-                      <div class="fb-ev"><b>实锤证据：</b>假眼平均存活 196 秒；其中 2 颗刚插即被反（0 颗为标准高台眼）：09:44于下路兵线与树林带(仅活9s被远古冰魄反掉)、12:50于下路兵线与树林带(仅活55s被远古冰魄反掉)。</div>
-                      <div class="fb-why"><b>两层因果：</b>在敌方视野下插眼或习惯性只插圆形固定眼台 → 敌方辅助一颗真眼必查高台，不仅瞬间黑图还白送高额反眼赏金。</div>
-                      <div class="fb-adv"><b>反事实与正确解法：</b>把假眼从高台圆盘往外挪 400~600 码插在楼梯口或侧边树林砍树位，虽少 15% 视野面积，但能躲过 80% 的高台真眼活满 6 分钟！</div>
-                      <div class="fb-drill">🎯 <b>下把必练微习惯：</b>中后期插假眼刻意避开画有眼睛图案的圆形高台，改插高台下楼梯口或树林交界处。</div>
+                    <div class="finding-card is-weakness">
+                      <div class="fc-head">
+                        <span class="fc-tag tag-amber">暗图视野</span>
+                        <strong>假眼过早被秒反（2 颗假眼存活不足 90 秒）</strong>
+                      </div>
+                      <div class="fc-rows">
+                        <div class="fc-row"><span class="fc-lbl">实证</span><div>假眼平均存活 196 秒；其中 2 颗刚插即被反（0 颗为标准高台眼）：09:44于下路兵线与树林带(仅活9s被远古冰魄反掉)、12:50于下路兵线与树林带(仅活55s被远古冰魄反掉)。</div></div>
+                        <div class="fc-row"><span class="fc-lbl">归因</span><div>在敌方视野下插眼或习惯性只插圆形固定眼台 → 敌方辅助一颗真眼必查高台，不仅瞬间黑图还白送高额反眼赏金。</div></div>
+                        <div class="fc-row"><span class="fc-lbl">解法</span><div>把假眼从高台圆盘往外挪 400~600 码插在楼梯口或侧边树林砍树位，虽少 15% 视野面积，但能躲过 80% 的高台真眼活满 6 分钟！</div></div>
+                      </div>
+                      <div class="fc-drill"><span>下把微习惯</span>中后期插假眼刻意避开画有眼睛图案的圆形高台，改插高台下楼梯口或树林交界处。</div>
                     </div>
                     
-                    <div class="finding-box weakness-box">
-                      <div class="fb-title"><span class="fb-phase">2. 游走期节点：控符、智慧神符、双生门与囤野 (04:00–14:00)</span> <strong>前 12 分钟河道神符与双生门跨路游走零记录</strong> <small>(个人执行偏差)</small></div>
-                      <div class="fb-ev"><b>实锤证据：</b>前 12 分钟未拾取任何河道水符/功能符，且双生门使用次数为 0。</div>
-                      <div class="fb-why"><b>两层因果：</b>4 号位前 10 分钟完全不碰中路符点与双生门，会让敌方中单肆无忌惮控满魔瓶、敌方优势路毫无背后压力。</div>
-                      <div class="fb-adv"><b>反事实与正确解法：</b>哪怕边路走不开，至少在 05:50 帮中单抢/打掉上河道第一个功能符（6分钟神符往往直接送出中路单杀）。</div>
-                      <div class="fb-drill">🎯 <b>下把必练微习惯：</b>05:45 必往河道符点靠一步帮中单控 6:00 第一波功能符。</div>
+                    <div class="finding-card is-weakness">
+                      <div class="fc-head">
+                        <span class="fc-tag tag-amber">游走节点</span>
+                        <strong>前 12 分钟河道神符与双生门跨路游走零记录</strong>
+                      </div>
+                      <div class="fc-rows">
+                        <div class="fc-row"><span class="fc-lbl">实证</span><div>前 12 分钟未拾取任何河道水符/功能符，且双生门使用次数为 0。</div></div>
+                        <div class="fc-row"><span class="fc-lbl">归因</span><div>4 号位前 10 分钟完全不碰中路符点与双生门，会让敌方中单肆无忌惮控满魔瓶、敌方优势路毫无背后压力。</div></div>
+                        <div class="fc-row"><span class="fc-lbl">解法</span><div>哪怕边路走不开，至少在 05:50 帮中单抢/打掉上河道第一个功能符（6分钟神符往往直接送出中路单杀）。</div></div>
+                      </div>
+                      <div class="fc-drill"><span>下把微习惯</span>05:45 必往河道符点靠一步帮中单控 6:00 第一波功能符。</div>
                     </div>
                     
-                    <div class="finding-box weakness-box">
-                      <div class="fb-title"><span class="fb-phase">1. 对线期细节与弃线游走决策 (00:00–10:00)</span> <strong>前 3 分钟缺少野点封野/反封野真眼博弈</strong> <small>(个人执行偏差)</small></div>
-                      <div class="fb-ev"><b>实锤证据：</b>前 3:30 未检测到在边路大小野区落真眼（前8分钟补给购买 3 件）。</div>
-                      <div class="fb-why"><b>两层因果：</b>未封敌方小野会让敌方5号位在 1:15 / 2:15 自由拉野消兵 → 兵线长期停在敌方一塔前，你和3号位不得不越河道吃经验，极易被绕后击杀。</div>
-                      <div class="fb-adv"><b>反事实与正确解法：</b>若 00:40 在敌方小野刷新框边缘树林藏一颗封野真眼（或肉身卡 01:00 第一波野），前 3 分钟兵线态势会主动很多。</div>
-                      <div class="fb-drill">🎯 <b>下把必练微习惯：</b>出门固定买 1 颗真眼 + 血腥榴弹，00:45 准时封死敌方优势路小野或抢开己方大野。</div>
+                    <div class="finding-card is-weakness">
+                      <div class="fc-head">
+                        <span class="fc-tag tag-amber">对线博弈</span>
+                        <strong>前 3 分钟缺少野点封野/反封野真眼博弈</strong>
+                      </div>
+                      <div class="fc-rows">
+                        <div class="fc-row"><span class="fc-lbl">实证</span><div>前 3:30 未检测到在边路大小野区落真眼（前8分钟补给购买 3 件）。</div></div>
+                        <div class="fc-row"><span class="fc-lbl">归因</span><div>未封敌方小野会让敌方5号位在 1:15 / 2:15 自由拉野消兵 → 兵线长期停在敌方一塔前，你和3号位不得不越河道吃经验，极易被绕后击杀。</div></div>
+                        <div class="fc-row"><span class="fc-lbl">解法</span><div>若 00:40 在敌方小野刷新框边缘树林藏一颗封野真眼（或肉身卡 01:00 第一波野），前 3 分钟兵线态势会主动很多。</div></div>
+                      </div>
+                      <div class="fc-drill"><span>下把微习惯</span>出门固定买 1 颗真眼 + 血腥榴弹，00:45 准时封死敌方优势路小野或抢开己方大野。</div>
                     </div>
                     
-                    <div class="finding-box weakness-box">
-                      <div class="fb-title"><span class="fb-phase">1. 对线期细节与弃线游走决策 (00:00–10:00)</span> <strong>对线期疗伤莲花（3/6/9分钟）零获取</strong> <small>(个人执行偏差)</small></div>
-                      <div class="fb-ev"><b>实锤证据：</b>整场 `famango`（疗伤莲花）使用次数为 0（对线期拉野/野区交互 0 次）。</div>
-                      <div class="fb-why"><b>两层因果：</b>放弃 3:00 / 6:00 莲花相当于白送敌方 1+5 额外 250~500 点血蓝续航 → 换血必然进入慢性亏空。</div>
-                      <div class="fb-adv"><b>反事实与正确解法：</b>每逢 2:45 与 5:45 提前用 AOE 技能帮 3 号位推线进敌方塔，趁敌方大哥塔下补刀时顺手摘走莲花。</div>
-                      <div class="fb-drill">🎯 <b>下把必练微习惯：</b>看到游戏时钟 02:45 立刻往莲花池靠拢推线抢第一颗莲花。</div>
+                    <div class="finding-card is-weakness">
+                      <div class="fc-head">
+                        <span class="fc-tag tag-amber">对线博弈</span>
+                        <strong>对线期疗伤莲花（3/6/9分钟）零获取</strong>
+                      </div>
+                      <div class="fc-rows">
+                        <div class="fc-row"><span class="fc-lbl">实证</span><div>整场 `famango`（疗伤莲花）使用次数为 0（对线期拉野/野区交互 0 次）。</div></div>
+                        <div class="fc-row"><span class="fc-lbl">归因</span><div>放弃 3:00 / 6:00 莲花相当于白送敌方 1+5 额外 250~500 点血蓝续航 → 换血必然进入慢性亏空。</div></div>
+                        <div class="fc-row"><span class="fc-lbl">解法</span><div>每逢 2:45 与 5:45 提前用 AOE 技能帮 3 号位推线进敌方塔，趁敌方大哥塔下补刀时顺手摘走莲花。</div></div>
+                      </div>
+                      <div class="fc-drill"><span>下把微习惯</span>看到游戏时钟 02:45 立刻往莲花池靠拢推线抢第一颗莲花。</div>
                     </div>
                     
       </div>
@@ -465,8 +668,23 @@
   </section>
 </div>
 <script>
+
+function filterMapLayer(matchId, layer, btn) {
+  const widget = document.querySelector('.minimap-widget[data-map-id="' + matchId + '"]');
+  if (!widget) return;
+  widget.querySelectorAll('.lp-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  widget.querySelectorAll('.mlayer').forEach(g => {
+    if (layer === 'all') {
+      g.style.display = '';
+    } else {
+      g.style.display = g.classList.contains('mlayer-' + layer) ? '' : 'none';
+    }
+  });
+}
+
 function switchAuditTab(mode, btn) {
-  document.querySelectorAll('.subtab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
   const panes = { tf: document.getElementById('audit-tf'), deaths: document.getElementById('audit-deaths'), wards: document.getElementById('audit-wards') };
   Object.keys(panes).forEach(k => {
