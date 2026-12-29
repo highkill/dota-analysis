@@ -16,7 +16,11 @@ from pathlib import Path
 from typing import Dict, List, Optional
 
 from src.assemblers.asset_manager import AssetManager, MASTER_ASSETS_DIR
-from src.assemblers.svg_minimap import render_gold_macro_curve_svg, render_tactical_minimap_svg
+from src.assemblers.svg_minimap import (
+    render_chapter_minimap_svg,
+    render_gold_macro_curve_svg,
+    render_tactical_minimap_svg,
+)
 from src.assemblers.verifier import ReviewFactVerifier
 from src.constants_zh import get_item_cn
 from src.features.entities import MacroState, MatchFeatureBundle, MicroSequenceWindow
@@ -183,14 +187,25 @@ class DeepMatchReviewAssembler:
 
         # CHAPTER 2: FULL CHRONOLOGICAL TIMELINE
         if report.chapter_evaluations:
+            ch_by_idx = {ch.chapter_index: ch for ch in fb.timeline_chapters}
             lines.extend(["## 第二章：全时段「应做 vs 实做」时间轴复盘", ""])
             for cev in report.chapter_evaluations:
                 icon = "🟢" if cev.rating_tier == "EFFECTIVE" else ("🔴" if cev.rating_tier == "DEVIATED" else "🟡")
+                ch_obj = ch_by_idx.get(cev.chapter_index)
                 lines.extend([
                     f"### 阶段 {cev.chapter_index} · {cev.label} (`{cev.time_range_str}` | 经济差 `{cev.gold_delta_str}` | {icon} {cev.rating_label})",
                     f"- **🎯 本段应该干什么**: {cev.should_do}",
                     f"- **📍 你实际在干什么**: {cev.actually_did_summary}",
                 ])
+                if ch_obj and (ch_obj.heatmap_cells or ch_obj.map_events):
+                    ka_c = sum(1 for e in ch_obj.map_events if e.get("kind") in ("kill", "assist"))
+                    d_c = sum(1 for e in ch_obj.map_events if e.get("kind") == "death")
+                    obs_c = sum(1 for e in ch_obj.map_events if e.get("kind") == "obs")
+                    sen_c = sum(1 for e in ch_obj.map_events if e.get("kind") == "sen")
+                    act_c = sum(1 for e in ch_obj.map_events if e.get("kind") == "action")
+                    lines.append(
+                        f"  - *本段地图沙盘标注*: 活动热区网格 {len(ch_obj.heatmap_cells)} 处 | 击杀/助攻点位 {ka_c} 处 | 阵亡点位 {d_c} 处 | 视野落点 假眼{obs_c}/真眼{sen_c} | 雾/符/莲节点 {act_c} 处"
+                    )
                 if cev.key_actions:
                     lines.append("  - *关键行动轨迹*: " + " → ".join(cev.key_actions[:7]))
                 if cev.objectives_summary:
@@ -684,6 +699,7 @@ class DeepMatchReviewAssembler:
     ) -> str:
         if not report.chapter_evaluations:
             return ""
+        ch_by_idx = {ch.chapter_index: ch for ch in fb.timeline_chapters}
         nodes = []
         for cev in report.chapter_evaluations:
             pill_cls = _tier_pill_cls(cev.rating_tier)
@@ -700,6 +716,17 @@ class DeepMatchReviewAssembler:
                 else ""
             )
 
+            ch_obj = ch_by_idx.get(cev.chapter_index)
+            chapter_map_html = ""
+            if ch_obj is not None and fb.data_tier != "L1_BASIC":
+                chapter_map_html = (
+                    f'<div class="tl-map-col">'
+                    f'{render_chapter_minimap_svg(fb, ch_obj, map_image_href="../assets/dota_map_740.webp")}'
+                    f'</div>'
+                )
+
+            body_cls = "tl-body-with-map" if chapter_map_html else "tl-body-nomap"
+
             nodes.append(
                 f"""
                 <div class="tl-node">
@@ -714,20 +741,25 @@ class DeepMatchReviewAssembler:
                       <span class="{pill_cls}">{_esc(cev.rating_label)}</span>
                     </div>
 
-                    <div class="tl-3col">
-                      <div class="tl-box tl-should">
-                        <div class="tl-box-lbl">本时段应该干什么（标准剧本）</div>
-                        <p>{_esc(cev.should_do)}</p>
-                      </div>
-                      <div class="tl-box tl-actual">
-                        <div class="tl-box-lbl">你实际在干什么（.dem 轨迹还原）</div>
-                        <p class="tl-act-sum">{_esc(cev.actually_did_summary)}</p>
-                        <div class="tl-action-list">{actions_pills}</div>
-                        {objs_html}
-                      </div>
-                      <div class="tl-box tl-critique">
-                        <div class="tl-box-lbl">是否合理有用（教练评判）</div>
-                        <p>{_esc(cev.coach_critique)}</p>
+                    <div class="{body_cls}">
+                      {chapter_map_html}
+                      <div class="tl-narrative-col">
+                        <div class="tl-top-pair">
+                          <div class="tl-box tl-should">
+                            <div class="tl-box-lbl">🎯 本时段应该干什么（标准剧本）</div>
+                            <p>{_esc(cev.should_do)}</p>
+                          </div>
+                          <div class="tl-box tl-critique">
+                            <div class="tl-box-lbl">⚖️ 是否合理有用（教练评判）</div>
+                            <p>{_esc(cev.coach_critique)}</p>
+                          </div>
+                        </div>
+                        <div class="tl-box tl-actual">
+                          <div class="tl-box-lbl">📍 你实际在干什么（.dem 轨迹与地图事件还原）</div>
+                          <p class="tl-act-sum">{_esc(cev.actually_did_summary)}</p>
+                          <div class="tl-action-grid">{actions_pills}</div>
+                          {objs_html}
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -737,9 +769,9 @@ class DeepMatchReviewAssembler:
 
         return f"""
         <section id="ch2-timeline" class="surface-card chapter-section">
-          <div class="ch-eyebrow">CHAPTER 02 · CHRONOLOGICAL TIMELINE</div>
-          <h2 class="ch-heading">全时段「应做 vs 实做」时间轴复盘</h2>
-          <p class="ch-lead">按比赛实际进程切分为 {len(report.chapter_evaluations)} 个战术时段，逐段对照本局阵容标准剧本与你的 `.dem` 真实行动轨迹：</p>
+          <div class="ch-eyebrow">CHAPTER 02 · CHRONOLOGICAL TIMELINE &amp; PHASE MAPS</div>
+          <h2 class="ch-heading">全时段「应做 vs 实做」时间轴与分阶段地图复盘</h2>
+          <p class="ch-lead">按比赛实际进程切分为 {len(report.chapter_evaluations)} 个战术时段，每段配备专属战术沙盘（直观呈现该时段你的活动热区、击杀/助攻、阵亡、假真眼视野及开雾控符坐标），对照标准剧本逐段审计：</p>
           <div class="timeline-stepper">
             {''.join(nodes)}
           </div>
@@ -1148,6 +1180,24 @@ function filterMapLayer(matchId, layer, btn) {
     }
   });
 }
+document.addEventListener('DOMContentLoaded', function() {
+  document.querySelectorAll('.ch-minimap-widget').forEach(function(widget) {
+    const tipBox = widget.querySelector('.ch-map-live-tip');
+    if (!tipBox) return;
+    const defaultTxt = tipBox.textContent;
+    widget.querySelectorAll('[data-tip]').forEach(function(pin) {
+      pin.style.cursor = 'pointer';
+      pin.addEventListener('mouseenter', function() {
+        tipBox.textContent = '📍 ' + pin.getAttribute('data-tip');
+        tipBox.classList.add('is-active');
+      });
+      pin.addEventListener('mouseleave', function() {
+        tipBox.textContent = defaultTxt;
+        tipBox.classList.remove('is-active');
+      });
+    });
+  });
+});
 """
 
 
@@ -1241,16 +1291,35 @@ STANDALONE_V3_NARRATIVE_CSS = """
   .tl-clock { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:12.5px; font-weight:700; background:#0f172a; color:#f8fafc; padding:2px 9px; border-radius:6px; }
   .tl-head-left h4 { margin:0; font-size:15px; color:#0f172a; }
 
-  .tl-3col { display:grid; grid-template-columns:1fr 1.25fr 1fr; gap:14px; }
+  .tl-body-with-map { display:grid; grid-template-columns:296px 1fr; gap:16px; align-items:start; }
+  .tl-body-nomap { display:block; }
+  .tl-map-col { background:#f8fafc; border:1px solid #e5e9f0; border-radius:12px; padding:10px 11px; }
+  .ch-minimap-widget { gap:7px; }
+  .ch-map-toolbar { gap:4px; }
+  .ch-map-toolbar .minimap-caption { font-size:11.5px; }
+  .ch-map-toolbar .lp-btn { padding:2px 5.5px; font-size:10.5px; }
+  .ch-minimap-frame { max-width:274px; border-radius:11px; }
+  .ch-map-live-tip {
+    font-size:11.2px; color:#64748b; background:#ffffff; border:1px solid #e2e8f0;
+    border-radius:7px; padding:4px 8px; text-align:center;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; transition:all 0.14s;
+  }
+  .ch-map-live-tip.is-active { color:#0f172a; border-color:#a5b4fc; background:#eef2ff; font-weight:600; }
+  .ch-map-legend { gap:7px; font-size:10.5px; }
+  .lg-kill { background:#10b981; border:1px solid #ffffff; box-shadow:0 0 0 1px #10b981; }
+  .lg-node { background:#8b5cf6; border-radius:2px; }
+
+  .tl-narrative-col { display:flex; flex-direction:column; gap:12px; min-width:0; }
+  .tl-top-pair { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
   .tl-box { background:#f8fafc; border:1px solid #eef2f6; border-radius:11px; padding:12px 14px; font-size:12.7px; color:#334155; }
   .tl-box p { margin:0; line-height:1.56; }
   .tl-box-lbl { font-size:11px; font-weight:800; color:#64748b; margin-bottom:6px; text-transform:uppercase; }
   .tl-should .tl-box-lbl { color:#4f46e5; }
   .tl-critique .tl-box-lbl { color:#0f172a; }
-  .tl-act-sum { margin-bottom:8px !important; font-weight:500; color:#0f172a; }
-  .tl-action-list { display:flex; flex-direction:column; gap:4px; }
-  .tl-action-item { font-size:12px; color:#475569; background:#ffffff; border:1px solid #e2e8f0; border-radius:6px; padding:4px 8px; }
-  .tl-objs { margin-top:7px; font-size:11.5px; color:#6366f1; font-weight:600; }
+  .tl-act-sum { margin-bottom:9px !important; font-weight:500; color:#0f172a; }
+  .tl-action-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:6px; }
+  .tl-action-item { font-size:12px; color:#475569; background:#ffffff; border:1px solid #e2e8f0; border-radius:7px; padding:5px 9px; }
+  .tl-objs { margin-top:8px; font-size:11.5px; color:#6366f1; font-weight:600; }
 
   /* Chapter 3: Second-by-Second Micro Microscope */
   .micro-stack { display:flex; flex-direction:column; gap:18px; }
@@ -1309,7 +1378,7 @@ STANDALONE_V3_NARRATIVE_CSS = """
   .table-sec-title { margin:16px 0 10px; font-size:14px; color:#0f172a; }
 
   @media (max-width:980px) {
-    .draft-grid-2, .tl-3col, .mc-split, .closing-top-banner { grid-template-columns:1fr; }
+    .draft-grid-2, .tl-body-with-map, .tl-top-pair, .mc-split, .closing-top-banner { grid-template-columns:1fr; }
     .grade-crest { width:100%; height:auto; padding:12px; flex-direction:row; gap:14px; }
   }
 """

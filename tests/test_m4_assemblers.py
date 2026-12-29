@@ -13,6 +13,7 @@ from pathlib import Path
 from src.assemblers import (
     DeepMatchReviewAssembler,
     ReviewFactVerifier,
+    render_chapter_minimap_svg,
     render_gold_macro_curve_svg,
     render_tactical_minimap_svg,
 )
@@ -65,6 +66,15 @@ class TestModule4Assemblers(unittest.TestCase):
         self.assertIn("dota_map_740.webp", svg_map)
         self.assertIn("假眼", svg_map)
 
+        # Verify per-chapter tactical minimap rendering
+        self.assertGreaterEqual(len(fb.timeline_chapters), 5)
+        ch_svg = render_chapter_minimap_svg(fb, fb.timeline_chapters[0])
+        self.assertIn("ch-minimap-widget", ch_svg)
+        self.assertIn(f"{fb.match_id}-ch1", ch_svg)
+        self.assertIn("mlayer-heat", ch_svg)
+        self.assertIn("mlayer-ka", ch_svg)
+        self.assertIn("mlayer-vision", ch_svg)
+
         svg_curve = render_gold_macro_curve_svg(fb)
         self.assertIn("<polyline", svg_curve)
 
@@ -93,6 +103,8 @@ class TestModule4Assemblers(unittest.TestCase):
             self.assertIn("../assets/dota_map_740.webp", html_content)
             self.assertIn("ch1-draft", html_content)
             self.assertIn("ch2-timeline", html_content)
+            self.assertIn("ch-minimap-widget", html_content)
+            self.assertIn("tl-body-with-map", html_content)
             self.assertIn("ch3-micro", html_content)
             self.assertIn("ch4-summary", html_content)
 

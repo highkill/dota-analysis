@@ -2,13 +2,18 @@
 
 from src.assemblers.dashboard_assembler import V2ReportAssembler
 from src.assemblers.match_review_assembler import DeepMatchReviewAssembler
-from src.assemblers.svg_minimap import render_gold_macro_curve_svg, render_tactical_minimap_svg
+from src.assemblers.svg_minimap import (
+    render_chapter_minimap_svg,
+    render_gold_macro_curve_svg,
+    render_tactical_minimap_svg,
+)
 from src.assemblers.verifier import ReviewFactVerifier
 
 __all__ = [
     "DeepMatchReviewAssembler",
     "ReviewFactVerifier",
     "V2ReportAssembler",
+    "render_chapter_minimap_svg",
     "render_gold_macro_curve_svg",
     "render_tactical_minimap_svg",
 ]

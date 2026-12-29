@@ -1776,7 +1776,7 @@
     <div class="surface-card">
       <h3>历史周期快照归档</h3>
       <div class="table-scroll">
-        <table><thead><tr><th>快照标识</th><th>记录时间</th><th>样本数</th><th>总胜率</th><th>4号位胜率</th><th>场均死</th><th>参战率</th><th>首件核心装</th></tr></thead><tbody><tr><td><code>2026-12-25_baseline_60g</code></td><td>2026-12-25 13:17</td><td>60</td><td><b>56.7%</b></td><td class='good'>61.3%</td><td>9.23</td><td>68.0%</td><td>17.9m</td></tr><tr><td><code>2026-12-26_v2_deep_60g</code></td><td>2026-12-26 13:15</td><td>60</td><td><b>56.7%</b></td><td class='good'>61.3%</td><td>9.23</td><td>68.0%</td><td>17.6m</td></tr><tr><td><code>2026-12-29_v3_narrative_60g</code></td><td>2026-12-29 13:23</td><td>60</td><td><b>56.7%</b></td><td class='good'>61.3%</td><td>9.23</td><td>68.0%</td><td>17.6m</td></tr><tr><td><code>2026-12-30_recent_update</code></td><td>2026-12-30 01:57</td><td>60</td><td><b>56.7%</b></td><td class='good'>60.6%</td><td>9.18</td><td>67.1%</td><td>17.4m</td></tr></tbody></table>
+        <table><thead><tr><th>快照标识</th><th>记录时间</th><th>样本数</th><th>总胜率</th><th>4号位胜率</th><th>场均死</th><th>参战率</th><th>首件核心装</th></tr></thead><tbody><tr><td><code>2026-12-25_baseline_60g</code></td><td>2026-12-25 13:17</td><td>60</td><td><b>56.7%</b></td><td class='good'>61.3%</td><td>9.23</td><td>68.0%</td><td>17.9m</td></tr><tr><td><code>2026-12-26_v2_deep_60g</code></td><td>2026-12-26 13:15</td><td>60</td><td><b>56.7%</b></td><td class='good'>61.3%</td><td>9.23</td><td>68.0%</td><td>17.6m</td></tr><tr><td><code>2026-12-29_v3_narrative_60g</code></td><td>2026-12-29 13:23</td><td>60</td><td><b>56.7%</b></td><td class='good'>61.3%</td><td>9.23</td><td>68.0%</td><td>17.6m</td></tr><tr><td><code>2026-12-30_recent_update</code></td><td>2026-12-30 02:19</td><td>60</td><td><b>56.7%</b></td><td class='good'>60.6%</td><td>9.18</td><td>67.1%</td><td>17.4m</td></tr></tbody></table>
       </div>
     </div>
   </div>
@@ -1796,6 +1796,24 @@ function filterMapLayer(matchId, layer, btn) {
     }
   });
 }
+document.addEventListener('DOMContentLoaded', function() {
+  document.querySelectorAll('.ch-minimap-widget').forEach(function(widget) {
+    const tipBox = widget.querySelector('.ch-map-live-tip');
+    if (!tipBox) return;
+    const defaultTxt = tipBox.textContent;
+    widget.querySelectorAll('[data-tip]').forEach(function(pin) {
+      pin.style.cursor = 'pointer';
+      pin.addEventListener('mouseenter', function() {
+        tipBox.textContent = '📍 ' + pin.getAttribute('data-tip');
+        tipBox.classList.add('is-active');
+      });
+      pin.addEventListener('mouseleave', function() {
+        tipBox.textContent = defaultTxt;
+        tipBox.classList.remove('is-active');
+      });
+    });
+  });
+});
 
 function switchTab(tabId, btn) {
   document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));

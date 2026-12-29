@@ -180,9 +180,20 @@ class TestModule2Features(unittest.TestCase):
         states = {s.minute: s.macro_state for s in fb.minute_slices}
         self.assertEqual(states[3], MacroState.AHEAD)
         self.assertEqual(states[6], MacroState.DEFICIT)
+
+        # Per-chapter spatial heatmap & map_events verification
+        self.assertGreaterEqual(len(fb.timeline_chapters), 4)
+        ch2 = fb.timeline_chapters[1]  # 03:00 - 07:30 (180..450s)
+        self.assertGreaterEqual(len(ch2.heatmap_cells), 1)
+        ch2_kinds = {ev["kind"] for ev in ch2.map_events}
+        self.assertIn("obs", ch2_kinds)
+        self.assertIn("death", ch2_kinds)
+        self.assertIn("action", ch2_kinds)  # 422s wisdom rune!
+
         restored = MatchFeatureBundle.from_dict(fb.to_dict())
         self.assertEqual(len(restored.teamfights), 1)
         self.assertEqual(len(restored.deaths_list), 2)
+        self.assertEqual(len(restored.timeline_chapters[1].map_events), len(ch2.map_events))
 
     def test_real_match_9159817415_feature_extraction(self) -> None:
         real_path = Path("data/raw/matches/9159817415.json")

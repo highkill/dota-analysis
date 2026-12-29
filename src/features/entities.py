@@ -237,6 +237,8 @@ class TimelineChapter:
     tps_used: int = 0
     key_actions_chronological: List[str] = field(default_factory=list)
     objectives_summary: List[str] = field(default_factory=list)
+    heatmap_cells: List[Dict[str, Any]] = field(default_factory=list)
+    map_events: List[Dict[str, Any]] = field(default_factory=list)
 
 
 @dataclass

@@ -297,9 +297,52 @@ class NarrativeFeatureExtractor:
             ev for ev in bundle.dem_combat_events
             if ev.get("slot") == me.slot or ev.get("attacker") == me.hero_npc
         ]
+        ally_slots = {p.slot for p in teammates}
+        enemy_slots = {p.slot for p in bundle.players if p.slot not in ally_slots}
+        slot_to_cn = {p.slot: get_hero_cn(p.hero_id) for p in bundle.players}
+        npc_to_cn = {p.hero_npc: get_hero_cn(p.hero_id) for p in bundle.players if p.hero_npc}
+
+        # Pre-index player alive tick coordinates (handles both 1s dense .dem & sparse test ticks)
+        my_alive_ticks: List[Tuple[int, float, float]] = []
+        enemy_ticks_by_slot: Dict[int, Dict[int, Tuple[float, float]]] = {}
+        if bundle.tick_positions:
+            for k_str, snaps in bundle.tick_positions.items():
+                try:
+                    t_val = int(k_str)
+                except ValueError:
+                    continue
+                if not snaps:
+                    continue
+                for sn in snaps:
+                    sl = sn.get("slot")
+                    if sl == me.slot and sn.get("alive", True) and sn.get("x") is not None and sn.get("y") is not None:
+                        my_alive_ticks.append((t_val, float(sn["x"]), float(sn["y"])))
+                    elif sl in enemy_slots and sn.get("x") is not None and sn.get("y") is not None:
+                        enemy_ticks_by_slot.setdefault(int(sl), {})[t_val] = (float(sn["x"]), float(sn["y"]))
+            my_alive_ticks.sort(key=lambda item: item[0])
+
+        def _me_pos_near(target_sec: int, max_delta: int = 8) -> Optional[Tuple[float, float]]:
+            best_xy: Optional[Tuple[float, float]] = None
+            best_dt = max_delta + 1
+            for t_val, gx, gy in my_alive_ticks:
+                dt = abs(t_val - target_sec)
+                if dt < best_dt:
+                    best_dt = dt
+                    best_xy = (gx, gy)
+                if t_val > target_sec + max_delta:
+                    break
+            return best_xy
+
+        # Pre-index timestamps where player damaged or cast on an enemy slot (for assist attribution)
+        my_offense_on_slot: Dict[int, List[int]] = {}
+        for ev in bundle.dem_combat_events:
+            if ev.get("slot") == me.slot and ev.get("target_slot") in enemy_slots:
+                if ev.get("kind") in ("damage", "ability", "item"):
+                    my_offense_on_slot.setdefault(int(ev["target_slot"]), []).append(int(ev.get("time_sec", -999)))
 
         chapters: List[TimelineChapter] = []
         for idx, (pkey, label, s_sec, e_sec) in enumerate(chapter_specs, start=1):
+            w_start = -80 if idx == 1 else s_sec
             s_min = max(0, s_sec // 60)
             e_min = min(len(fb.minute_slices), max(s_min + 1, (e_sec + 59) // 60))
             sub_slices = [sl for sl in fb.minute_slices if s_min < sl.minute <= e_min]
@@ -309,32 +352,43 @@ class NarrativeFeatureExtractor:
             avg_adv = (adv_s + adv_e) // 2
             m_state = MacroState.AHEAD if avg_adv >= 3000 else (MacroState.DEFICIT if avg_adv <= -3000 else MacroState.EVEN)
 
-            # Zone dwell from L3 `.dem` tick_positions (sampled every 3s for speed)
+            # Zone dwell & 3x3 thermal heatmap cells from L3 `.dem` tick_positions
             zone_counts: Counter[str] = Counter()
+            heat_bins: Counter[Tuple[float, float]] = Counter()
             eh_vals = [sl.enemy_half_pct for sl in sub_slices if sl.enemy_half_pct is not None]
             bs_vals = [sl.babysit_core_pct for sl in sub_slices if sl.babysit_core_pct is not None]
 
-            if bundle.tick_positions:
-                for t in range(max(0, s_sec), e_sec, 3):
-                    snaps = bundle.tick_positions.get(str(t))
-                    if not snaps:
-                        continue
-                    me_snap = next((x for x in snaps if x.get("slot") == me.slot), None)
-                    if me_snap and me_snap.get("alive", True):
-                        _, z_cn, _, _ = classify_map_zone(float(me_snap["x"]), float(me_snap["y"]), me.is_radiant)
-                        zone_counts[z_cn] += 1
+            if my_alive_ticks:
+                for t_val, gx, gy in my_alive_ticks:
+                    if w_start <= t_val < e_sec:
+                        bx = round(gx / 3.0) * 3.0
+                        by = round(gy / 3.0) * 3.0
+                        heat_bins[(bx, by)] += 1
+                        if t_val >= max(0, s_sec):
+                            _, z_cn, _, _ = classify_map_zone(gx, gy, me.is_radiant)
+                            zone_counts[z_cn] += 1
             elif s_sec < 600 and fb.laning and fb.laning.zone_dwell_pct:
                 for zk, zv in list(fb.laning.zone_dwell_pct.items())[:3]:
                     zone_counts[zk] = int(zv * 10)
+
+            if heat_bins:
+                chapter_heatmap = [
+                    {"x": round(bx, 1), "y": round(by, 1), "weight": cnt}
+                    for (bx, by), cnt in heat_bins.most_common(48)
+                ]
+            elif idx in (1, 2) and fb.laning and fb.laning.heatmap_cells:
+                chapter_heatmap = list(fb.laning.heatmap_cells[:36])
+            else:
+                chapter_heatmap = []
 
             tot_z = max(1, sum(zone_counts.values()))
             top_zones = [f"{zn} ({round(cnt / tot_z * 100)}%)" for zn, cnt in zone_counts.most_common(3)]
 
             # K / D / A & Teamfights in window
-            kills_in = sum(1 for k in me.kills_log if s_sec <= int(k.get("time", -999)) < e_sec)
-            deaths_in_objs = [d for d in fb.deaths_list if s_sec <= d.time_sec < e_sec]
+            kills_in = sum(1 for k in me.kills_log if w_start <= int(k.get("time", -999)) < e_sec)
+            deaths_in_objs = [d for d in fb.deaths_list if w_start <= d.time_sec < e_sec]
             deaths_in = len(deaths_in_objs)
-            tfs_in = [tf for tf in fb.teamfights if s_sec <= tf.start_sec < e_sec]
+            tfs_in = [tf for tf in fb.teamfights if w_start <= tf.start_sec < e_sec]
             tfs_att = [tf for tf in tfs_in if tf.player_participated]
             assists_est = sum(max(0, tf.enemy_deaths - 1) for tf in tfs_att) if tfs_att else 0
 
@@ -464,6 +518,200 @@ class NarrativeFeatureExtractor:
                     elif "MINIBOSS" in otype:
                         objs.append(f"{_fmt_mmss(ot)} 击杀魔方")
 
+            # Build per-chapter spatial map pins (`obs`, `sen`, `kill`, `assist`, `death`, `action`)
+            chapter_map_events: List[Dict[str, Any]] = []
+
+            for w in obs_in:
+                life_s = f"{w.lifespan_sec}s" if w.lifespan_sec is not None else "高存活"
+                status_s = (
+                    f"仅活{life_s}被{w.destroyed_by_cn or '敌方'}反掉"
+                    if w.was_dewarded_early
+                    else f"存活{life_s}{'·借雾落眼' if w.placed_near_smoke else ''}"
+                )
+                chapter_map_events.append({
+                    "kind": "obs",
+                    "time_sec": w.placed_sec,
+                    "x": round(float(w.x), 1),
+                    "y": round(float(w.y), 1),
+                    "dewarded": bool(w.was_dewarded_early),
+                    "smoke_ward": bool(w.placed_near_smoke),
+                    "label": f"假眼 {_fmt_mmss(w.placed_sec)} · {w.zone_cn} | {status_s}",
+                })
+
+            for w in sen_in:
+                chapter_map_events.append({
+                    "kind": "sen",
+                    "time_sec": w.placed_sec,
+                    "x": round(float(w.x), 1),
+                    "y": round(float(w.y), 1),
+                    "label": f"真眼 {_fmt_mmss(w.placed_sec)} · {w.zone_cn}",
+                })
+
+            for d in deaths_in_objs:
+                dx, dy = d.x, d.y
+                if (dx is None or dy is None) and my_alive_ticks:
+                    near_d = _me_pos_near(d.time_sec, max_delta=10)
+                    if near_d:
+                        dx, dy = near_d
+                if dx is not None and dy is not None:
+                    d_tags = []
+                    if d.first_allied_death_in_fight:
+                        d_tags.append("团战己方首死")
+                    if d.warding_within_20s_before:
+                        d_tags.append("做眼≤20s被抓")
+                    if d.isolated_no_ally_1800:
+                        d_tags.append("1800码孤立")
+                    tag_str = f" ({' · '.join(d_tags)})" if d_tags else ""
+                    chapter_map_events.append({
+                        "kind": "death",
+                        "time_sec": d.time_sec,
+                        "x": round(float(dx), 1),
+                        "y": round(float(dy), 1),
+                        "warn": bool(d.first_allied_death_in_fight or d.warding_within_20s_before),
+                        "label": f"阵亡 {_fmt_mmss(d.time_sec)} · 被【{d.killer_cn}】击杀{tag_str}",
+                    })
+
+            # Kills & Assisted kills with map coordinates
+            recorded_kill_keys: Set[Tuple[int, int]] = set()
+            for ev in bundle.dem_combat_events:
+                if ev.get("kind") != "kill":
+                    continue
+                et = int(ev.get("time_sec", -999))
+                tslot = ev.get("target_slot")
+                if not (w_start <= et < e_sec) or tslot not in enemy_slots:
+                    continue
+                tslot_i = int(tslot)
+                if (et // 3, tslot_i) in recorded_kill_keys:
+                    continue
+                kx, ky = ev.get("x"), ev.get("y")
+                if kx is None or ky is None:
+                    en_pos_map = enemy_ticks_by_slot.get(tslot_i, {})
+                    for dt_off in (0, -1, 1, -2, 2):
+                        if (et + dt_off) in en_pos_map:
+                            kx, ky = en_pos_map[et + dt_off]
+                            break
+                if kx is None or ky is None:
+                    continue
+                victim_cn = slot_to_cn.get(tslot_i, "敌方英雄")
+                is_lh = (ev.get("attacker_slot") == me.slot) or any(
+                    abs(int(kl.get("time", -999)) - et) <= 2 and kl.get("key") == ev.get("target")
+                    for kl in me.kills_log
+                )
+                did_damage = any(et - 18 <= ot <= et + 1 for ot in my_offense_on_slot.get(tslot_i, []))
+                me_xy = _me_pos_near(et, max_delta=5)
+                near_kill = bool(me_xy and grid_distance(me_xy[0], me_xy[1], float(kx), float(ky)) <= 19.0)
+                in_my_tf = any(tf.start_sec - 4 <= et <= tf.end_sec + 4 for tf in tfs_att)
+                if is_lh or did_damage or near_kill or in_my_tf:
+                    recorded_kill_keys.add((et // 3, tslot_i))
+                    chapter_map_events.append({
+                        "kind": "kill" if is_lh else "assist",
+                        "time_sec": et,
+                        "x": round(float(kx), 1),
+                        "y": round(float(ky), 1),
+                        "hero_cn": victim_cn,
+                        "label": f"{'击杀' if is_lh else '参战助攻'} {_fmt_mmss(et)} · 击败【{victim_cn}】",
+                    })
+
+            # Fallback for me.kills_log if dem_combat_events had no kill events
+            if not recorded_kill_keys and me.kills_log:
+                for kl in me.kills_log:
+                    kt = int(kl.get("time", -999))
+                    if w_start <= kt < e_sec:
+                        me_xy = _me_pos_near(kt, max_delta=12)
+                        if me_xy:
+                            v_cn = npc_to_cn.get(str(kl.get("key", "")), "敌方英雄")
+                            chapter_map_events.append({
+                                "kind": "kill",
+                                "time_sec": kt,
+                                "x": round(me_xy[0], 1),
+                                "y": round(me_xy[1], 1),
+                                "hero_cn": v_cn,
+                                "label": f"击杀 {_fmt_mmss(kt)} · 击败【{v_cn}】",
+                            })
+
+            # Key Pos 4 Tactical Nodes (Smoke, Wisdom Rune, River Rune, Lotus, Twin Gate)
+            lotus_added = 0
+            gate_added = 0
+            for ev in my_combat_evs:
+                et = int(ev.get("time_sec", -999))
+                if not (w_start <= et < e_sec):
+                    continue
+                ex, ey = ev.get("x"), ev.get("y")
+                if ex is None or ey is None:
+                    near_p = _me_pos_near(et, max_delta=6)
+                    if near_p:
+                        ex, ey = near_p
+                if ex is None or ey is None:
+                    continue
+                if ev.get("kind") == "item":
+                    iname = str(ev.get("item", ""))
+                    if "smoke_of_deceit" in iname:
+                        chapter_map_events.append({
+                            "kind": "action",
+                            "subkind": "smoke",
+                            "short": "雾",
+                            "time_sec": et,
+                            "x": round(float(ex), 1),
+                            "y": round(float(ey), 1),
+                            "label": f"开雾 {_fmt_mmss(et)} · 开启【诡计之雾】组织推进",
+                        })
+                    elif "famango" in iname and lotus_added < 2:
+                        lotus_added += 1
+                        chapter_map_events.append({
+                            "kind": "action",
+                            "subkind": "lotus",
+                            "short": "莲",
+                            "time_sec": et,
+                            "x": round(float(ex), 1),
+                            "y": round(float(ey), 1),
+                            "label": f"莲花 {_fmt_mmss(et)} · 使用【疗伤莲花】续航",
+                        })
+                elif ev.get("kind") == "ability":
+                    ab_name = str(ev.get("ability", ""))
+                    if "twin_gate_portal_warp" in ab_name and gate_added < 2:
+                        gate_added += 1
+                        chapter_map_events.append({
+                            "kind": "action",
+                            "subkind": "gate",
+                            "short": "门",
+                            "time_sec": et,
+                            "x": round(float(ex), 1),
+                            "y": round(float(ey), 1),
+                            "label": f"游走 {_fmt_mmss(et)} · 【双生门】跨路机动",
+                        })
+
+            if fb.rotation:
+                for wt in fb.rotation.wisdom_runes_claimed_sec:
+                    if w_start <= wt < e_sec:
+                        w_xy = _me_pos_near(wt, max_delta=10)
+                        if not w_xy:
+                            w_xy = (78.0, 146.0) if me.is_radiant else (176.0, 108.0)
+                        chapter_map_events.append({
+                            "kind": "action",
+                            "subkind": "wisdom",
+                            "short": "智",
+                            "time_sec": wt,
+                            "x": round(w_xy[0], 1),
+                            "y": round(w_xy[1], 1),
+                            "label": f"关键节点 {_fmt_mmss(wt)} · 夺取【智慧神符】",
+                        })
+                for rn in fb.rotation.river_runes_12m:
+                    rt = int(rn["time_sec"])
+                    if w_start <= rt < e_sec:
+                        r_xy = _me_pos_near(rt, max_delta=8)
+                        if r_xy:
+                            chapter_map_events.append({
+                                "kind": "action",
+                                "subkind": "rune",
+                                "short": "符",
+                                "time_sec": rt,
+                                "x": round(r_xy[0], 1),
+                                "y": round(r_xy[1], 1),
+                                "label": f"控符 {_fmt_mmss(rt)} · 夺取河道【{rn['rune_cn']}】",
+                            })
+
+            chapter_map_events.sort(key=lambda item: int(item.get("time_sec", 0)))
+
             chapters.append(
                 TimelineChapter(
                     chapter_index=idx,
@@ -494,6 +742,8 @@ class NarrativeFeatureExtractor:
                     tps_used=len(tps_ev),
                     key_actions_chronological=dedup_trail[:10],
                     objectives_summary=objs[:5],
+                    heatmap_cells=chapter_heatmap,
+                    map_events=chapter_map_events,
                 )
             )
         return chapters

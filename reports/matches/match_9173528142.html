@@ -308,16 +308,35 @@
   .tl-clock { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:12.5px; font-weight:700; background:#0f172a; color:#f8fafc; padding:2px 9px; border-radius:6px; }
   .tl-head-left h4 { margin:0; font-size:15px; color:#0f172a; }
 
-  .tl-3col { display:grid; grid-template-columns:1fr 1.25fr 1fr; gap:14px; }
+  .tl-body-with-map { display:grid; grid-template-columns:296px 1fr; gap:16px; align-items:start; }
+  .tl-body-nomap { display:block; }
+  .tl-map-col { background:#f8fafc; border:1px solid #e5e9f0; border-radius:12px; padding:10px 11px; }
+  .ch-minimap-widget { gap:7px; }
+  .ch-map-toolbar { gap:4px; }
+  .ch-map-toolbar .minimap-caption { font-size:11.5px; }
+  .ch-map-toolbar .lp-btn { padding:2px 5.5px; font-size:10.5px; }
+  .ch-minimap-frame { max-width:274px; border-radius:11px; }
+  .ch-map-live-tip {
+    font-size:11.2px; color:#64748b; background:#ffffff; border:1px solid #e2e8f0;
+    border-radius:7px; padding:4px 8px; text-align:center;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; transition:all 0.14s;
+  }
+  .ch-map-live-tip.is-active { color:#0f172a; border-color:#a5b4fc; background:#eef2ff; font-weight:600; }
+  .ch-map-legend { gap:7px; font-size:10.5px; }
+  .lg-kill { background:#10b981; border:1px solid #ffffff; box-shadow:0 0 0 1px #10b981; }
+  .lg-node { background:#8b5cf6; border-radius:2px; }
+
+  .tl-narrative-col { display:flex; flex-direction:column; gap:12px; min-width:0; }
+  .tl-top-pair { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
   .tl-box { background:#f8fafc; border:1px solid #eef2f6; border-radius:11px; padding:12px 14px; font-size:12.7px; color:#334155; }
   .tl-box p { margin:0; line-height:1.56; }
   .tl-box-lbl { font-size:11px; font-weight:800; color:#64748b; margin-bottom:6px; text-transform:uppercase; }
   .tl-should .tl-box-lbl { color:#4f46e5; }
   .tl-critique .tl-box-lbl { color:#0f172a; }
-  .tl-act-sum { margin-bottom:8px !important; font-weight:500; color:#0f172a; }
-  .tl-action-list { display:flex; flex-direction:column; gap:4px; }
-  .tl-action-item { font-size:12px; color:#475569; background:#ffffff; border:1px solid #e2e8f0; border-radius:6px; padding:4px 8px; }
-  .tl-objs { margin-top:7px; font-size:11.5px; color:#6366f1; font-weight:600; }
+  .tl-act-sum { margin-bottom:9px !important; font-weight:500; color:#0f172a; }
+  .tl-action-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:6px; }
+  .tl-action-item { font-size:12px; color:#475569; background:#ffffff; border:1px solid #e2e8f0; border-radius:7px; padding:5px 9px; }
+  .tl-objs { margin-top:8px; font-size:11.5px; color:#6366f1; font-weight:600; }
 
   /* Chapter 3: Second-by-Second Micro Microscope */
   .micro-stack { display:flex; flex-direction:column; gap:18px; }
@@ -376,7 +395,7 @@
   .table-sec-title { margin:16px 0 10px; font-size:14px; color:#0f172a; }
 
   @media (max-width:980px) {
-    .draft-grid-2, .tl-3col, .mc-split, .closing-top-banner { grid-template-columns:1fr; }
+    .draft-grid-2, .tl-body-with-map, .tl-top-pair, .mc-split, .closing-top-banner { grid-template-columns:1fr; }
     .grade-crest { width:100%; height:auto; padding:12px; flex-direction:row; gap:14px; }
   }
 
@@ -642,13 +661,13 @@
             
   
         <section id="ch2-timeline" class="surface-card chapter-section">
-          <div class="ch-eyebrow">CHAPTER 02 · CHRONOLOGICAL TIMELINE</div>
-          <h2 class="ch-heading">全时段「应做 vs 实做」时间轴复盘</h2>
-          <p class="ch-lead">按比赛实际进程切分为 6 个战术时段，逐段对照本局阵容标准剧本与你的 `.dem` 真实行动轨迹：</p>
+          <div class="ch-eyebrow">CHAPTER 02 · CHRONOLOGICAL TIMELINE &amp; PHASE MAPS</div>
+          <h2 class="ch-heading">全时段「应做 vs 实做」时间轴与分阶段地图复盘</h2>
+          <p class="ch-lead">按比赛实际进程切分为 6 个战术时段，每段配备专属战术沙盘（直观呈现该时段你的活动热区、击杀/助攻、阵亡、假真眼视野及开雾控符坐标），对照标准剧本逐段审计：</p>
           <div class="timeline-stepper">
             
                 <div class="tl-node">
-                  <div class="tl-rail"><span class="tl-dot tl-dot-good"></span></div>
+                  <div class="tl-rail"><span class="tl-dot tl-dot-mid"></span></div>
                   <div class="tl-card">
                     <div class="tl-card-head">
                       <div class="tl-head-left">
@@ -656,23 +675,91 @@
                         <h4>阶段 01 · 开局抢线与封拉野期</h4>
                         <span class="state-pill state-even">EVEN (-364 → -1478)</span>
                       </div>
-                      <span class="verdict-pill vp-good">合理高效</span>
+                      <span class="verdict-pill vp-mid">中规中矩</span>
                     </div>
 
-                    <div class="tl-3col">
-                      <div class="tl-box tl-should">
-                        <div class="tl-box-lbl">本时段应该干什么（标准剧本）</div>
-                        <p>按【均势封拉野与莲花博弈线】执行：00:45 前封死敌方优势路小野（或抢开己方大野），站侧翼树林用技能+普攻压敌方1号位补刀血线，02:50 提前推线抢下 3:00 第一颗疗伤莲花且自身绝不送一血。</p>
-                      </div>
-                      <div class="tl-box tl-actual">
-                        <div class="tl-box-lbl">你实际在干什么（.dem 轨迹还原）</div>
-                        <p class="tl-act-sum">主要活动区域：下路大小野封拉区 (57%)、下路莲花/双生门角 (27%)；期间战绩 1杀/0死（团战参战 0/0 波）；布下假眼 0 颗、真眼 2 颗、开雾 0 次。</p>
-                        <div class="tl-action-list"><div class="tl-action-item">00:58 于【下路大小野封拉区】落真眼封/反野</div><div class="tl-action-item">01:10 绕敌方一塔后断兵/勾兵带线</div><div class="tl-action-item">01:32 绕敌方一塔后断兵/勾兵带线</div><div class="tl-action-item">02:26 绕敌方一塔后断兵/勾兵带线</div><div class="tl-action-item">02:30 绕敌方一塔后断兵/勾兵带线</div></div>
-                        
-                      </div>
-                      <div class="tl-box tl-critique">
-                        <div class="tl-box-lbl">是否合理有用（教练评判）</div>
-                        <p>前 3 分钟零阵亡且积极围绕野区封拉与树林侧翼换血，帮 3 号位稳稳立住了线权。</p>
+                    <div class="tl-body-with-map">
+                      <div class="tl-map-col">
+    <div class="minimap-widget ch-minimap-widget" data-map-id="9173528142-ch1">
+      <div class="minimap-toolbar ch-map-toolbar">
+        <span class="minimap-caption">本段地图 · 00:00–03:00</span>
+        <div class="layer-pills">
+          <button type="button" class="lp-btn active" onclick="filterMapLayer('9173528142-ch1','all',this)">全部</button>
+          <button type="button" class="lp-btn" onclick="filterMapLayer('9173528142-ch1','heat',this)">热区</button>
+          <button type="button" class="lp-btn" onclick="filterMapLayer('9173528142-ch1','ka',this)">击杀(1)</button>
+          <button type="button" class="lp-btn" onclick="filterMapLayer('9173528142-ch1','vision',this)">眼(2)</button>
+          <button type="button" class="lp-btn" onclick="filterMapLayer('9173528142-ch1','death',this)">死(0)</button>
+        </div>
+      </div>
+      <div class="minimap-frame ch-minimap-frame">
+        <svg viewBox="0 0 320 320" class="minimap-svg" role="img" aria-label="阶段 01 战术地形沙盘">
+          <defs>
+            <clipPath id="mclip-9173528142-ch1">
+              <rect x="0" y="0" width="320" height="320" rx="12"/>
+            </clipPath>
+            <filter id="heat-blur-9173528142-ch1" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="5.5"/>
+            </filter>
+            <filter id="pin-drop-9173528142-ch1" x="-35%" y="-35%" width="170%" height="170%">
+              <feDropShadow dx="0" dy="1.2" stdDeviation="1.4" flood-color="#020617" flood-opacity="0.76"/>
+            </filter>
+          </defs>
+          <g clip-path="url(#mclip-9173528142-ch1)">
+            <rect x="0" y="0" width="320" height="320" fill="#1e293b"/>
+            <image href="../assets/dota_map_740.webp" x="0" y="0" width="320" height="320" preserveAspectRatio="xMidYMid slice"/>
+            <rect x="0" y="0" width="320" height="320" fill="rgba(15, 23, 42, 0.08)"/>
+
+            <!-- Phase Thermal Activity Heatmap -->
+            <g class="mlayer mlayer-heat" filter="url(#heat-blur-9173528142-ch1)"><circle cx="269.6" cy="254.5" r="19.0" fill="rgba(249, 115, 22, 0.7)"/><circle cx="262.0" cy="254.5" r="18.3" fill="rgba(249, 115, 22, 0.67)"/><circle cx="269.6" cy="239.4" r="17.6" fill="rgba(249, 115, 22, 0.64)"/><circle cx="269.6" cy="262.0" r="16.2" fill="rgba(249, 115, 22, 0.59)"/><circle cx="269.6" cy="246.9" r="15.5" fill="rgba(250, 204, 21, 0.56)"/><circle cx="277.2" cy="254.5" r="13.4" fill="rgba(250, 204, 21, 0.47)"/><circle cx="262.0" cy="246.9" r="12.6" fill="rgba(250, 204, 21, 0.45)"/><circle cx="262.0" cy="262.0" r="12.6" fill="rgba(250, 204, 21, 0.45)"/><circle cx="254.5" cy="254.5" r="11.9" fill="rgba(34, 211, 238, 0.42)"/><circle cx="277.2" cy="262.0" r="11.2" fill="rgba(34, 211, 238, 0.39)"/><circle cx="269.6" cy="231.8" r="10.5" fill="rgba(34, 211, 238, 0.36)"/><circle cx="262.0" cy="239.4" r="10.5" fill="rgba(34, 211, 238, 0.36)"/><circle cx="254.5" cy="262.0" r="10.5" fill="rgba(34, 211, 238, 0.36)"/><circle cx="246.9" cy="246.9" r="9.8" fill="rgba(34, 211, 238, 0.33)"/><circle cx="269.6" cy="269.6" r="9.8" fill="rgba(34, 211, 238, 0.33)"/><circle cx="269.6" cy="224.3" r="9.1" fill="rgba(34, 211, 238, 0.3)"/><circle cx="284.7" cy="262.0" r="9.1" fill="rgba(34, 211, 238, 0.3)"/><circle cx="262.0" cy="231.8" r="9.1" fill="rgba(34, 211, 238, 0.3)"/><circle cx="246.9" cy="95.7" r="8.4" fill="rgba(34, 211, 238, 0.28)"/><circle cx="239.4" cy="103.3" r="8.4" fill="rgba(34, 211, 238, 0.28)"/><circle cx="231.8" cy="110.9" r="8.4" fill="rgba(34, 211, 238, 0.28)"/><circle cx="231.8" cy="126.0" r="8.4" fill="rgba(34, 211, 238, 0.28)"/><circle cx="231.8" cy="148.7" r="8.4" fill="rgba(34, 211, 238, 0.28)"/><circle cx="239.4" cy="171.3" r="8.4" fill="rgba(34, 211, 238, 0.28)"/><circle cx="262.0" cy="209.1" r="8.4" fill="rgba(34, 211, 238, 0.28)"/><circle cx="246.9" cy="254.5" r="8.4" fill="rgba(34, 211, 238, 0.28)"/><circle cx="269.6" cy="277.2" r="8.4" fill="rgba(34, 211, 238, 0.28)"/><circle cx="277.2" cy="269.6" r="8.4" fill="rgba(34, 211, 238, 0.28)"/><circle cx="231.8" cy="118.4" r="7.7" fill="rgba(34, 211, 238, 0.25)"/><circle cx="231.8" cy="133.5" r="7.7" fill="rgba(34, 211, 238, 0.25)"/><circle cx="231.8" cy="141.1" r="7.7" fill="rgba(34, 211, 238, 0.25)"/><circle cx="239.4" cy="156.2" r="7.7" fill="rgba(34, 211, 238, 0.25)"/><circle cx="239.4" cy="163.8" r="7.7" fill="rgba(34, 211, 238, 0.25)"/><circle cx="239.4" cy="178.9" r="7.7" fill="rgba(34, 211, 238, 0.25)"/><circle cx="246.9" cy="178.9" r="7.7" fill="rgba(34, 211, 238, 0.25)"/><circle cx="246.9" cy="186.5" r="7.7" fill="rgba(34, 211, 238, 0.25)"/><circle cx="246.9" cy="194.0" r="7.7" fill="rgba(34, 211, 238, 0.25)"/><circle cx="254.5" cy="194.0" r="7.7" fill="rgba(34, 211, 238, 0.25)"/><circle cx="254.5" cy="201.6" r="7.7" fill="rgba(34, 211, 238, 0.25)"/><circle cx="262.0" cy="216.7" r="7.7" fill="rgba(34, 211, 238, 0.25)"/><circle cx="269.6" cy="216.7" r="7.7" fill="rgba(34, 211, 238, 0.25)"/><circle cx="246.9" cy="262.0" r="7.7" fill="rgba(34, 211, 238, 0.25)"/><circle cx="277.2" cy="246.9" r="7.7" fill="rgba(34, 211, 238, 0.25)"/><circle cx="284.7" cy="254.5" r="7.7" fill="rgba(34, 211, 238, 0.25)"/><circle cx="262.0" cy="269.6" r="7.7" fill="rgba(34, 211, 238, 0.25)"/></g>
+            <g class="mlayer mlayer-heat"><circle cx="269.6" cy="254.5" r="11" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="1.2" stroke-dasharray="2.5,2" data-tip="本段头号活动重心 · 下路大小野封拉区 (58%)"><title>本段头号活动重心 · 下路大小野封拉区 (58%)</title></circle></g>
+            <!-- Vision Work (Sentries + Observers) -->
+            <g class="mlayer mlayer-vision"><g class="ch-pin" data-tip="真眼 00:58 · 下路大小野封拉区" filter="url(#pin-drop-9173528142-ch1)"><rect x="244.3" y="249.3" width="7.8" height="7.8" rx="1.5" fill="#38bdf8" stroke="#0f172a" stroke-width="1.3" transform="rotate(45 248.2 253.2)"/><title>真眼 00:58 · 下路大小野封拉区</title></g><g class="ch-pin" data-tip="真眼 02:02 · 下路大小野封拉区" filter="url(#pin-drop-9173528142-ch1)"><rect x="258.7" y="230.2" width="7.8" height="7.8" rx="1.5" fill="#38bdf8" stroke="#0f172a" stroke-width="1.3" transform="rotate(45 262.6 234.1)"/><title>真眼 02:02 · 下路大小野封拉区</title></g></g>
+            <!-- Tactical Nodes (Smoke / Wisdom / Rune / Lotus / Gate) -->
+            <g class="mlayer mlayer-node"></g>
+            <!-- Kills & Assisted Kills -->
+            <g class="mlayer mlayer-ka"><g class="ch-pin" data-tip="击杀 02:23 · 击败【圣堂刺客】" filter="url(#pin-drop-9173528142-ch1)"><circle cx="271.6" cy="275.9" r="10.5" fill="rgba(16, 185, 129, 0.25)"/><circle cx="271.6" cy="275.9" r="6.8" fill="#10b981" stroke="#ffffff" stroke-width="1.7"/><text x="271.6" y="279.0" font-size="8.6" fill="#ffffff" text-anchor="middle" font-weight="900">K</text><title>击杀 02:23 · 击败【圣堂刺客】</title></g></g>
+            <!-- Deaths -->
+            <g class="mlayer mlayer-death"></g>
+            
+
+            <!-- Corner Orientation Badges -->
+            <rect x="8" y="8" width="96" height="20" rx="5" fill="rgba(15,23,42,0.76)"/>
+            <text x="56" y="21.5" font-size="10.2" fill="#f8fafc" text-anchor="middle" font-weight="600">己方·夜魇(右上)</text>
+            <rect x="8" y="292" width="40" height="19" rx="5" fill="rgba(15,23,42,0.74)"/>
+            <text x="28" y="304.8" font-size="10" fill="#4ade80" text-anchor="middle" font-weight="700">天辉</text>
+            <rect x="272" y="8" width="40" height="19" rx="5" fill="rgba(15,23,42,0.74)"/>
+            <text x="292" y="20.8" font-size="10" fill="#fb7185" text-anchor="middle" font-weight="700">夜魇</text>
+          </g>
+        </svg>
+      </div>
+      <div class="ch-map-live-tip">悬停地图标记查看秒级事件详情</div>
+      <div class="minimap-legend-html ch-map-legend">
+        <span><i class="lg-dot lg-heat"></i>活动热区</span>
+        <span><i class="lg-dot lg-kill"></i>击杀/助攻</span>
+        <span><i class="lg-dot lg-obs"></i>假眼</span>
+        <span><i class="lg-dot lg-sen"></i>真眼</span>
+        <span><i class="lg-dot lg-node"></i>雾/符/莲</span>
+        <span><i class="lg-dot lg-death"></i>阵亡</span>
+      </div>
+    </div>
+    </div>
+                      <div class="tl-narrative-col">
+                        <div class="tl-top-pair">
+                          <div class="tl-box tl-should">
+                            <div class="tl-box-lbl">🎯 本时段应该干什么（标准剧本）</div>
+                            <p>按【均势封拉野与莲花博弈线】执行：00:45 前封死敌方优势路小野（或抢开己方大野），站侧翼树林用技能+普攻压敌方1号位补刀血线，02:50 提前推线抢下 3:00 第一颗疗伤莲花且自身绝不送一血。</p>
+                          </div>
+                          <div class="tl-box tl-critique">
+                            <div class="tl-box-lbl">⚖️ 是否合理有用（教练评判）</div>
+                            <p>前 3 分钟阵亡 1 次，已执行野区封反真眼。</p>
+                          </div>
+                        </div>
+                        <div class="tl-box tl-actual">
+                          <div class="tl-box-lbl">📍 你实际在干什么（.dem 轨迹与地图事件还原）</div>
+                          <p class="tl-act-sum">主要活动区域：下路大小野封拉区 (58%)、下路莲花/双生门角 (26%)；期间战绩 1杀/1死（团战参战 1/1 波）；布下假眼 0 颗、真眼 2 颗、开雾 0 次。</p>
+                          <div class="tl-action-grid"><div class="tl-action-item">-01:00 爆发 4v5 团战（参战存活，交换 0:0，经济 -377）</div><div class="tl-action-item">00:58 于【下路大小野封拉区】落真眼封/反野</div><div class="tl-action-item">01:10 绕敌方一塔后断兵/勾兵带线</div><div class="tl-action-item">01:32 绕敌方一塔后断兵/勾兵带线</div><div class="tl-action-item">02:26 绕敌方一塔后断兵/勾兵带线</div><div class="tl-action-item">02:30 绕敌方一塔后断兵/勾兵带线</div></div>
+                          
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -690,20 +777,88 @@
                       <span class="verdict-pill vp-bad">节点失守</span>
                     </div>
 
-                    <div class="tl-3col">
-                      <div class="tl-box tl-should">
-                        <div class="tl-box-lbl">本时段应该干什么（标准剧本）</div>
-                        <p>04:00 / 06:00 提前靠向河道帮中单控水符/第一波功能符（若边路劣势借双生门或首夜视野游走破局），06:45 必须准时落位经验神龛抢下 07:00 首颗智慧神符确保第一时间升 6 级。</p>
-                      </div>
-                      <div class="tl-box tl-actual">
-                        <div class="tl-box-lbl">你实际在干什么（.dem 轨迹还原）</div>
-                        <p class="tl-act-sum">主要活动区域：下路大小野封拉区 (47%)、下路莲花/双生门角 (22%)；期间战绩 0杀/2死（团战参战 1/1 波）。</p>
-                        <div class="tl-action-list"><div class="tl-action-item">03:16 绕敌方一塔后断兵/勾兵带线</div><div class="tl-action-item">03:52 卡秒拉野/顺路囤野</div><div class="tl-action-item">04:05 爆发 5v5 团战（阵亡，交换 3:0，经济 -877）</div><div class="tl-action-item">04:23 绕敌方一塔后断兵/勾兵带线</div><div class="tl-action-item">04:56 交出 TP 传送（起点：夜魇高地/基地）</div><div class="tl-action-item">05:38 绕敌方一塔后断兵/勾兵带线</div><div class="tl-action-item">06:42 绕敌方一塔后断兵/勾兵带线</div><div class="tl-action-item">06:58 团战外被【神谕者】单抓阵亡</div></div>
-                        
-                      </div>
-                      <div class="tl-box tl-critique">
-                        <div class="tl-box-lbl">是否合理有用（教练评判）</div>
-                        <p>此阶段阵亡偏多且丢掉了 7:00 首颗智慧神符，导致 6 级大招延后、前中期节奏陷入被动。</p>
+                    <div class="tl-body-with-map">
+                      <div class="tl-map-col">
+    <div class="minimap-widget ch-minimap-widget" data-map-id="9173528142-ch2">
+      <div class="minimap-toolbar ch-map-toolbar">
+        <span class="minimap-caption">本段地图 · 03:00–07:30</span>
+        <div class="layer-pills">
+          <button type="button" class="lp-btn active" onclick="filterMapLayer('9173528142-ch2','all',this)">全部</button>
+          <button type="button" class="lp-btn" onclick="filterMapLayer('9173528142-ch2','heat',this)">热区</button>
+          <button type="button" class="lp-btn" onclick="filterMapLayer('9173528142-ch2','ka',this)">击杀(1)</button>
+          <button type="button" class="lp-btn" onclick="filterMapLayer('9173528142-ch2','vision',this)">眼(0)</button>
+          <button type="button" class="lp-btn" onclick="filterMapLayer('9173528142-ch2','death',this)">死(2)</button>
+        </div>
+      </div>
+      <div class="minimap-frame ch-minimap-frame">
+        <svg viewBox="0 0 320 320" class="minimap-svg" role="img" aria-label="阶段 02 战术地形沙盘">
+          <defs>
+            <clipPath id="mclip-9173528142-ch2">
+              <rect x="0" y="0" width="320" height="320" rx="12"/>
+            </clipPath>
+            <filter id="heat-blur-9173528142-ch2" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="5.5"/>
+            </filter>
+            <filter id="pin-drop-9173528142-ch2" x="-35%" y="-35%" width="170%" height="170%">
+              <feDropShadow dx="0" dy="1.2" stdDeviation="1.4" flood-color="#020617" flood-opacity="0.76"/>
+            </filter>
+          </defs>
+          <g clip-path="url(#mclip-9173528142-ch2)">
+            <rect x="0" y="0" width="320" height="320" fill="#1e293b"/>
+            <image href="../assets/dota_map_740.webp" x="0" y="0" width="320" height="320" preserveAspectRatio="xMidYMid slice"/>
+            <rect x="0" y="0" width="320" height="320" fill="rgba(15, 23, 42, 0.08)"/>
+
+            <!-- Phase Thermal Activity Heatmap -->
+            <g class="mlayer mlayer-heat" filter="url(#heat-blur-9173528142-ch2)"><circle cx="262.0" cy="239.4" r="19.0" fill="rgba(249, 115, 22, 0.7)"/><circle cx="269.6" cy="216.7" r="14.6" fill="rgba(250, 204, 21, 0.52)"/><circle cx="269.6" cy="262.0" r="13.9" fill="rgba(250, 204, 21, 0.5)"/><circle cx="269.6" cy="269.6" r="13.9" fill="rgba(250, 204, 21, 0.5)"/><circle cx="292.3" cy="50.4" r="13.3" fill="rgba(250, 204, 21, 0.47)"/><circle cx="262.0" cy="254.5" r="12.7" fill="rgba(250, 204, 21, 0.45)"/><circle cx="269.6" cy="254.5" r="12.1" fill="rgba(250, 204, 21, 0.42)"/><circle cx="277.2" cy="269.6" r="12.1" fill="rgba(250, 204, 21, 0.42)"/><circle cx="262.0" cy="262.0" r="11.4" fill="rgba(34, 211, 238, 0.4)"/><circle cx="262.0" cy="231.8" r="11.4" fill="rgba(34, 211, 238, 0.4)"/><circle cx="269.6" cy="231.8" r="11.4" fill="rgba(34, 211, 238, 0.4)"/><circle cx="277.2" cy="239.4" r="11.4" fill="rgba(34, 211, 238, 0.4)"/><circle cx="277.2" cy="224.3" r="10.8" fill="rgba(34, 211, 238, 0.37)"/><circle cx="269.6" cy="224.3" r="10.8" fill="rgba(34, 211, 238, 0.37)"/><circle cx="246.9" cy="269.6" r="10.8" fill="rgba(34, 211, 238, 0.37)"/><circle cx="254.5" cy="262.0" r="10.2" fill="rgba(34, 211, 238, 0.35)"/><circle cx="292.3" cy="262.0" r="10.2" fill="rgba(34, 211, 238, 0.35)"/><circle cx="269.6" cy="239.4" r="9.5" fill="rgba(34, 211, 238, 0.32)"/><circle cx="262.0" cy="246.9" r="9.5" fill="rgba(34, 211, 238, 0.32)"/><circle cx="284.7" cy="231.8" r="9.5" fill="rgba(34, 211, 238, 0.32)"/><circle cx="284.7" cy="246.9" r="9.5" fill="rgba(34, 211, 238, 0.32)"/><circle cx="284.7" cy="269.6" r="9.5" fill="rgba(34, 211, 238, 0.32)"/><circle cx="277.2" cy="216.7" r="9.5" fill="rgba(34, 211, 238, 0.32)"/><circle cx="239.4" cy="209.1" r="9.5" fill="rgba(34, 211, 238, 0.32)"/><circle cx="269.6" cy="246.9" r="8.9" fill="rgba(34, 211, 238, 0.3)"/><circle cx="277.2" cy="262.0" r="8.9" fill="rgba(34, 211, 238, 0.3)"/><circle cx="284.7" cy="209.1" r="8.9" fill="rgba(34, 211, 238, 0.3)"/><circle cx="292.3" cy="269.6" r="8.9" fill="rgba(34, 211, 238, 0.3)"/><circle cx="254.5" cy="254.5" r="8.3" fill="rgba(34, 211, 238, 0.27)"/><circle cx="277.2" cy="231.8" r="8.3" fill="rgba(34, 211, 238, 0.27)"/><circle cx="277.2" cy="246.9" r="8.3" fill="rgba(34, 211, 238, 0.27)"/><circle cx="269.6" cy="277.2" r="8.3" fill="rgba(34, 211, 238, 0.27)"/><circle cx="262.0" cy="269.6" r="8.3" fill="rgba(34, 211, 238, 0.27)"/><circle cx="246.9" cy="262.0" r="8.3" fill="rgba(34, 211, 238, 0.27)"/><circle cx="262.0" cy="216.7" r="8.3" fill="rgba(34, 211, 238, 0.27)"/><circle cx="254.5" cy="216.7" r="8.3" fill="rgba(34, 211, 238, 0.27)"/><circle cx="254.5" cy="209.1" r="8.3" fill="rgba(34, 211, 238, 0.27)"/><circle cx="246.9" cy="209.1" r="8.3" fill="rgba(34, 211, 238, 0.27)"/><circle cx="284.7" cy="262.0" r="8.3" fill="rgba(34, 211, 238, 0.27)"/><circle cx="254.5" cy="239.4" r="7.6" fill="rgba(34, 211, 238, 0.25)"/><circle cx="277.2" cy="254.5" r="7.6" fill="rgba(34, 211, 238, 0.25)"/><circle cx="292.3" cy="246.9" r="7.6" fill="rgba(34, 211, 238, 0.25)"/><circle cx="269.6" cy="284.7" r="7.6" fill="rgba(34, 211, 238, 0.25)"/><circle cx="277.2" cy="284.7" r="7.6" fill="rgba(34, 211, 238, 0.25)"/><circle cx="284.7" cy="277.2" r="7.6" fill="rgba(34, 211, 238, 0.25)"/><circle cx="254.5" cy="277.2" r="7.6" fill="rgba(34, 211, 238, 0.25)"/><circle cx="262.0" cy="277.2" r="7.6" fill="rgba(34, 211, 238, 0.25)"/><circle cx="254.5" cy="269.6" r="7.6" fill="rgba(34, 211, 238, 0.25)"/></g>
+            <g class="mlayer mlayer-heat"><circle cx="262.0" cy="239.4" r="11" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="1.2" stroke-dasharray="2.5,2" data-tip="本段头号活动重心 · 下路大小野封拉区 (47%)"><title>本段头号活动重心 · 下路大小野封拉区 (47%)</title></circle></g>
+            <!-- Vision Work (Sentries + Observers) -->
+            <g class="mlayer mlayer-vision"></g>
+            <!-- Tactical Nodes (Smoke / Wisdom / Rune / Lotus / Gate) -->
+            <g class="mlayer mlayer-node"></g>
+            <!-- Kills & Assisted Kills -->
+            <g class="mlayer mlayer-ka"><g class="ch-pin" data-tip="参战助攻 06:58 · 击败【圣堂刺客】" filter="url(#pin-drop-9173528142-ch2)"><circle cx="277.7" cy="270.1" r="6.1" fill="#059669" stroke="#d1fae5" stroke-width="1.5"/><text x="277.7" y="273.1" font-size="8.8" fill="#ffffff" text-anchor="middle" font-weight="800">+</text><title>参战助攻 06:58 · 击败【圣堂刺客】</title></g></g>
+            <!-- Deaths -->
+            <g class="mlayer mlayer-death"><g class="ch-pin" data-tip="阵亡 04:34 · 被【圣堂刺客】击杀 (1800码孤立)" filter="url(#pin-drop-9173528142-ch2)"><circle cx="284.0" cy="245.4" r="6.8" fill="#0f172a" stroke="#fb7185" stroke-width="1.7"/><line x1="281.3" y1="242.70000000000002" x2="286.7" y2="248.1" stroke="#fda4af" stroke-width="2.0" stroke-linecap="round"/><line x1="286.7" y1="242.70000000000002" x2="281.3" y2="248.1" stroke="#fda4af" stroke-width="2.0" stroke-linecap="round"/><title>阵亡 04:34 · 被【圣堂刺客】击杀 (1800码孤立)</title></g><g class="ch-pin" data-tip="阵亡 06:58 · 被【神谕者】击杀" filter="url(#pin-drop-9173528142-ch2)"><circle cx="284.0" cy="266.3" r="6.8" fill="#0f172a" stroke="#fb7185" stroke-width="1.7"/><line x1="281.3" y1="263.6" x2="286.7" y2="269.0" stroke="#fda4af" stroke-width="2.0" stroke-linecap="round"/><line x1="286.7" y1="263.6" x2="281.3" y2="269.0" stroke="#fda4af" stroke-width="2.0" stroke-linecap="round"/><title>阵亡 06:58 · 被【神谕者】击杀</title></g></g>
+            
+
+            <!-- Corner Orientation Badges -->
+            <rect x="8" y="8" width="96" height="20" rx="5" fill="rgba(15,23,42,0.76)"/>
+            <text x="56" y="21.5" font-size="10.2" fill="#f8fafc" text-anchor="middle" font-weight="600">己方·夜魇(右上)</text>
+            <rect x="8" y="292" width="40" height="19" rx="5" fill="rgba(15,23,42,0.74)"/>
+            <text x="28" y="304.8" font-size="10" fill="#4ade80" text-anchor="middle" font-weight="700">天辉</text>
+            <rect x="272" y="8" width="40" height="19" rx="5" fill="rgba(15,23,42,0.74)"/>
+            <text x="292" y="20.8" font-size="10" fill="#fb7185" text-anchor="middle" font-weight="700">夜魇</text>
+          </g>
+        </svg>
+      </div>
+      <div class="ch-map-live-tip">悬停地图标记查看秒级事件详情</div>
+      <div class="minimap-legend-html ch-map-legend">
+        <span><i class="lg-dot lg-heat"></i>活动热区</span>
+        <span><i class="lg-dot lg-kill"></i>击杀/助攻</span>
+        <span><i class="lg-dot lg-obs"></i>假眼</span>
+        <span><i class="lg-dot lg-sen"></i>真眼</span>
+        <span><i class="lg-dot lg-node"></i>雾/符/莲</span>
+        <span><i class="lg-dot lg-death"></i>阵亡</span>
+      </div>
+    </div>
+    </div>
+                      <div class="tl-narrative-col">
+                        <div class="tl-top-pair">
+                          <div class="tl-box tl-should">
+                            <div class="tl-box-lbl">🎯 本时段应该干什么（标准剧本）</div>
+                            <p>04:00 / 06:00 提前靠向河道帮中单控水符/第一波功能符（若边路劣势借双生门或首夜视野游走破局），06:45 必须准时落位经验神龛抢下 07:00 首颗智慧神符确保第一时间升 6 级。</p>
+                          </div>
+                          <div class="tl-box tl-critique">
+                            <div class="tl-box-lbl">⚖️ 是否合理有用（教练评判）</div>
+                            <p>此阶段阵亡偏多且丢掉了 7:00 首颗智慧神符，导致 6 级大招延后、前中期节奏陷入被动。</p>
+                          </div>
+                        </div>
+                        <div class="tl-box tl-actual">
+                          <div class="tl-box-lbl">📍 你实际在干什么（.dem 轨迹与地图事件还原）</div>
+                          <p class="tl-act-sum">主要活动区域：下路大小野封拉区 (47%)、下路莲花/双生门角 (24%)；期间战绩 0杀/2死（团战参战 1/1 波）。</p>
+                          <div class="tl-action-grid"><div class="tl-action-item">03:16 绕敌方一塔后断兵/勾兵带线</div><div class="tl-action-item">03:52 卡秒拉野/顺路囤野</div><div class="tl-action-item">04:05 爆发 5v5 团战（阵亡，交换 3:0，经济 -877）</div><div class="tl-action-item">04:23 绕敌方一塔后断兵/勾兵带线</div><div class="tl-action-item">04:56 交出 TP 传送（起点：夜魇高地/基地）</div><div class="tl-action-item">05:38 绕敌方一塔后断兵/勾兵带线</div><div class="tl-action-item">06:42 绕敌方一塔后断兵/勾兵带线</div><div class="tl-action-item">06:58 团战外被【神谕者】单抓阵亡</div></div>
+                          
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -721,20 +876,88 @@
                       <span class="verdict-pill vp-mid">常规过渡</span>
                     </div>
 
-                    <div class="tl-3col">
-                      <div class="tl-box tl-should">
-                        <div class="tl-box-lbl">本时段应该干什么（标准剧本）</div>
-                        <p>利用刚到 6 级的大招强势期配合中单/3号位开第一波雾，优先拔掉敌方优势路或中路一塔打开视野缺口；转场途经三角区顺手点亮灯台并在 xx:53 囤远古/大野，加速自己第一件救人装存款。</p>
-                      </div>
-                      <div class="tl-box tl-actual">
-                        <div class="tl-box-lbl">你实际在干什么（.dem 轨迹还原）</div>
-                        <p class="tl-act-sum">主要活动区域：中路河道 (25%)、下路兵线与树林带 (16%)；期间战绩 1杀/2死（团战参战 0/1 波）；布下假眼 0 颗、真眼 1 颗、开雾 0 次。</p>
-                        <div class="tl-action-list"><div class="tl-action-item">08:46 交出 TP 传送（起点：己方主野区）</div><div class="tl-action-item">09:56 卡秒拉野/顺路囤野</div><div class="tl-action-item">10:50 交出 TP 传送（起点：下路兵线与树林带）</div><div class="tl-action-item">11:54 团战外被【斧王】单抓阵亡</div><div class="tl-action-item">12:31 交出 TP 传送（起点：夜魇高地/基地）</div><div class="tl-action-item">13:12 爆发 4v5 团战（缺席，交换 2:2，经济 -307）</div><div class="tl-action-item">13:52 交出 TP 传送（起点：下路兵线与树林带）</div></div>
-                        <div class="tl-objs">地图塔盾变化：11:45 摧毁己方上路一塔</div>
-                      </div>
-                      <div class="tl-box tl-critique">
-                        <div class="tl-box-lbl">是否合理有用（教练评判）</div>
-                        <p>期间参战 0/1 波、阵亡 2 次（团队经济变化 -3438），可进一步利用非交战间隙顺路收空线提速首件大件。</p>
+                    <div class="tl-body-with-map">
+                      <div class="tl-map-col">
+    <div class="minimap-widget ch-minimap-widget" data-map-id="9173528142-ch3">
+      <div class="minimap-toolbar ch-map-toolbar">
+        <span class="minimap-caption">本段地图 · 07:30–14:00</span>
+        <div class="layer-pills">
+          <button type="button" class="lp-btn active" onclick="filterMapLayer('9173528142-ch3','all',this)">全部</button>
+          <button type="button" class="lp-btn" onclick="filterMapLayer('9173528142-ch3','heat',this)">热区</button>
+          <button type="button" class="lp-btn" onclick="filterMapLayer('9173528142-ch3','ka',this)">击杀(3)</button>
+          <button type="button" class="lp-btn" onclick="filterMapLayer('9173528142-ch3','vision',this)">眼(1)</button>
+          <button type="button" class="lp-btn" onclick="filterMapLayer('9173528142-ch3','death',this)">死(2)</button>
+        </div>
+      </div>
+      <div class="minimap-frame ch-minimap-frame">
+        <svg viewBox="0 0 320 320" class="minimap-svg" role="img" aria-label="阶段 03 战术地形沙盘">
+          <defs>
+            <clipPath id="mclip-9173528142-ch3">
+              <rect x="0" y="0" width="320" height="320" rx="12"/>
+            </clipPath>
+            <filter id="heat-blur-9173528142-ch3" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="5.5"/>
+            </filter>
+            <filter id="pin-drop-9173528142-ch3" x="-35%" y="-35%" width="170%" height="170%">
+              <feDropShadow dx="0" dy="1.2" stdDeviation="1.4" flood-color="#020617" flood-opacity="0.76"/>
+            </filter>
+          </defs>
+          <g clip-path="url(#mclip-9173528142-ch3)">
+            <rect x="0" y="0" width="320" height="320" fill="#1e293b"/>
+            <image href="../assets/dota_map_740.webp" x="0" y="0" width="320" height="320" preserveAspectRatio="xMidYMid slice"/>
+            <rect x="0" y="0" width="320" height="320" fill="rgba(15, 23, 42, 0.08)"/>
+
+            <!-- Phase Thermal Activity Heatmap -->
+            <g class="mlayer mlayer-heat" filter="url(#heat-blur-9173528142-ch3)"><circle cx="148.7" cy="178.9" r="19.0" fill="rgba(249, 115, 22, 0.7)"/><circle cx="148.7" cy="163.8" r="18.1" fill="rgba(249, 115, 22, 0.66)"/><circle cx="148.7" cy="156.2" r="16.2" fill="rgba(249, 115, 22, 0.59)"/><circle cx="292.3" cy="50.4" r="13.5" fill="rgba(250, 204, 21, 0.48)"/><circle cx="148.7" cy="171.3" r="13.5" fill="rgba(250, 204, 21, 0.48)"/><circle cx="141.1" cy="148.7" r="12.5" fill="rgba(250, 204, 21, 0.44)"/><circle cx="171.3" cy="133.5" r="12.5" fill="rgba(250, 204, 21, 0.44)"/><circle cx="178.9" cy="163.8" r="12.5" fill="rgba(250, 204, 21, 0.44)"/><circle cx="133.5" cy="148.7" r="11.6" fill="rgba(34, 211, 238, 0.4)"/><circle cx="148.7" cy="148.7" r="11.6" fill="rgba(34, 211, 238, 0.4)"/><circle cx="178.9" cy="133.5" r="11.6" fill="rgba(34, 211, 238, 0.4)"/><circle cx="284.7" cy="58.0" r="11.6" fill="rgba(34, 211, 238, 0.4)"/><circle cx="178.9" cy="178.9" r="11.6" fill="rgba(34, 211, 238, 0.4)"/><circle cx="156.2" cy="156.2" r="10.7" fill="rgba(34, 211, 238, 0.37)"/><circle cx="284.7" cy="50.4" r="10.7" fill="rgba(34, 211, 238, 0.37)"/><circle cx="277.2" cy="126.0" r="10.7" fill="rgba(34, 211, 238, 0.37)"/><circle cx="239.4" cy="163.8" r="10.7" fill="rgba(34, 211, 238, 0.37)"/><circle cx="299.8" cy="239.4" r="10.7" fill="rgba(34, 211, 238, 0.37)"/><circle cx="163.8" cy="148.7" r="10.7" fill="rgba(34, 211, 238, 0.37)"/><circle cx="277.2" cy="65.5" r="10.7" fill="rgba(34, 211, 238, 0.37)"/><circle cx="171.3" cy="186.5" r="10.7" fill="rgba(34, 211, 238, 0.37)"/><circle cx="133.5" cy="141.1" r="9.8" fill="rgba(34, 211, 238, 0.33)"/><circle cx="141.1" cy="156.2" r="9.8" fill="rgba(34, 211, 238, 0.33)"/><circle cx="156.2" cy="163.8" r="9.8" fill="rgba(34, 211, 238, 0.33)"/><circle cx="171.3" cy="141.1" r="9.8" fill="rgba(34, 211, 238, 0.33)"/><circle cx="178.9" cy="156.2" r="9.8" fill="rgba(34, 211, 238, 0.33)"/><circle cx="171.3" cy="156.2" r="9.8" fill="rgba(34, 211, 238, 0.33)"/><circle cx="292.3" cy="65.5" r="9.8" fill="rgba(34, 211, 238, 0.33)"/><circle cx="284.7" cy="110.9" r="9.8" fill="rgba(34, 211, 238, 0.33)"/><circle cx="186.5" cy="156.2" r="9.8" fill="rgba(34, 211, 238, 0.33)"/><circle cx="216.7" cy="194.0" r="9.8" fill="rgba(34, 211, 238, 0.33)"/><circle cx="163.8" cy="163.8" r="9.8" fill="rgba(34, 211, 238, 0.33)"/><circle cx="141.1" cy="163.8" r="9.8" fill="rgba(34, 211, 238, 0.33)"/><circle cx="269.6" cy="65.5" r="9.8" fill="rgba(34, 211, 238, 0.33)"/><circle cx="178.9" cy="171.3" r="9.8" fill="rgba(34, 211, 238, 0.33)"/><circle cx="163.8" cy="194.0" r="9.8" fill="rgba(34, 211, 238, 0.33)"/><circle cx="163.8" cy="186.5" r="9.8" fill="rgba(34, 211, 238, 0.33)"/><circle cx="35.3" cy="73.1" r="8.8" fill="rgba(34, 211, 238, 0.29)"/><circle cx="35.3" cy="80.6" r="8.8" fill="rgba(34, 211, 238, 0.29)"/><circle cx="42.8" cy="80.6" r="8.8" fill="rgba(34, 211, 238, 0.29)"/><circle cx="73.1" cy="73.1" r="8.8" fill="rgba(34, 211, 238, 0.29)"/><circle cx="80.6" cy="80.6" r="8.8" fill="rgba(34, 211, 238, 0.29)"/><circle cx="88.2" cy="88.2" r="8.8" fill="rgba(34, 211, 238, 0.29)"/><circle cx="141.1" cy="141.1" r="8.8" fill="rgba(34, 211, 238, 0.29)"/><circle cx="163.8" cy="133.5" r="8.8" fill="rgba(34, 211, 238, 0.29)"/><circle cx="292.3" cy="42.8" r="8.8" fill="rgba(34, 211, 238, 0.29)"/><circle cx="292.3" cy="73.1" r="8.8" fill="rgba(34, 211, 238, 0.29)"/><circle cx="277.2" cy="118.4" r="8.8" fill="rgba(34, 211, 238, 0.29)"/></g>
+            <g class="mlayer mlayer-heat"><circle cx="148.7" cy="178.9" r="11" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="1.2" stroke-dasharray="2.5,2" data-tip="本段头号活动重心 · 中路河道 (25%)"><title>本段头号活动重心 · 中路河道 (25%)</title></circle></g>
+            <!-- Vision Work (Sentries + Observers) -->
+            <g class="mlayer mlayer-vision"><g class="ch-pin" data-tip="真眼 10:59 · 中路河道" filter="url(#pin-drop-9173528142-ch3)"><rect x="154.6" y="161.9" width="7.8" height="7.8" rx="1.5" fill="#38bdf8" stroke="#0f172a" stroke-width="1.3" transform="rotate(45 158.5 165.8)"/><title>真眼 10:59 · 中路河道</title></g></g>
+            <!-- Tactical Nodes (Smoke / Wisdom / Rune / Lotus / Gate) -->
+            <g class="mlayer mlayer-node"></g>
+            <!-- Kills & Assisted Kills -->
+            <g class="mlayer mlayer-ka"><g class="ch-pin" data-tip="参战助攻 07:30 · 击败【斧王】" filter="url(#pin-drop-9173528142-ch3)"><circle cx="15.9" cy="84.9" r="6.1" fill="#059669" stroke="#d1fae5" stroke-width="1.5"/><text x="15.9" y="87.9" font-size="8.8" fill="#ffffff" text-anchor="middle" font-weight="800">+</text><title>参战助攻 07:30 · 击败【斧王】</title></g><g class="ch-pin" data-tip="参战助攻 11:52 · 击败【全能骑士】" filter="url(#pin-drop-9173528142-ch3)"><circle cx="162.3" cy="148.9" r="6.1" fill="#059669" stroke="#d1fae5" stroke-width="1.5"/><text x="162.3" y="151.9" font-size="8.8" fill="#ffffff" text-anchor="middle" font-weight="800">+</text><title>参战助攻 11:52 · 击败【全能骑士】</title></g><g class="ch-pin" data-tip="击杀 12:39 · 击败【神谕者】" filter="url(#pin-drop-9173528142-ch3)"><circle cx="179.1" cy="165.5" r="10.5" fill="rgba(16, 185, 129, 0.25)"/><circle cx="179.1" cy="165.5" r="6.8" fill="#10b981" stroke="#ffffff" stroke-width="1.7"/><text x="179.1" y="168.6" font-size="8.6" fill="#ffffff" text-anchor="middle" font-weight="900">K</text><title>击杀 12:39 · 击败【神谕者】</title></g></g>
+            <!-- Deaths -->
+            <g class="mlayer mlayer-death"><g class="ch-pin" data-tip="阵亡 11:54 · 被【斧王】击杀" filter="url(#pin-drop-9173528142-ch3)"><circle cx="162.8" cy="146.1" r="6.8" fill="#0f172a" stroke="#fb7185" stroke-width="1.7"/><line x1="160.10000000000002" y1="143.4" x2="165.5" y2="148.79999999999998" stroke="#fda4af" stroke-width="2.0" stroke-linecap="round"/><line x1="165.5" y1="143.4" x2="160.10000000000002" y2="148.79999999999998" stroke="#fda4af" stroke-width="2.0" stroke-linecap="round"/><title>阵亡 11:54 · 被【斧王】击杀</title></g><g class="ch-pin" data-tip="阵亡 13:11 · 被【全能骑士】击杀" filter="url(#pin-drop-9173528142-ch3)"><circle cx="171.8" cy="137.1" r="6.8" fill="#0f172a" stroke="#fb7185" stroke-width="1.7"/><line x1="169.10000000000002" y1="134.4" x2="174.5" y2="139.79999999999998" stroke="#fda4af" stroke-width="2.0" stroke-linecap="round"/><line x1="174.5" y1="134.4" x2="169.10000000000002" y2="139.79999999999998" stroke="#fda4af" stroke-width="2.0" stroke-linecap="round"/><title>阵亡 13:11 · 被【全能骑士】击杀</title></g></g>
+            
+
+            <!-- Corner Orientation Badges -->
+            <rect x="8" y="8" width="96" height="20" rx="5" fill="rgba(15,23,42,0.76)"/>
+            <text x="56" y="21.5" font-size="10.2" fill="#f8fafc" text-anchor="middle" font-weight="600">己方·夜魇(右上)</text>
+            <rect x="8" y="292" width="40" height="19" rx="5" fill="rgba(15,23,42,0.74)"/>
+            <text x="28" y="304.8" font-size="10" fill="#4ade80" text-anchor="middle" font-weight="700">天辉</text>
+            <rect x="272" y="8" width="40" height="19" rx="5" fill="rgba(15,23,42,0.74)"/>
+            <text x="292" y="20.8" font-size="10" fill="#fb7185" text-anchor="middle" font-weight="700">夜魇</text>
+          </g>
+        </svg>
+      </div>
+      <div class="ch-map-live-tip">悬停地图标记查看秒级事件详情</div>
+      <div class="minimap-legend-html ch-map-legend">
+        <span><i class="lg-dot lg-heat"></i>活动热区</span>
+        <span><i class="lg-dot lg-kill"></i>击杀/助攻</span>
+        <span><i class="lg-dot lg-obs"></i>假眼</span>
+        <span><i class="lg-dot lg-sen"></i>真眼</span>
+        <span><i class="lg-dot lg-node"></i>雾/符/莲</span>
+        <span><i class="lg-dot lg-death"></i>阵亡</span>
+      </div>
+    </div>
+    </div>
+                      <div class="tl-narrative-col">
+                        <div class="tl-top-pair">
+                          <div class="tl-box tl-should">
+                            <div class="tl-box-lbl">🎯 本时段应该干什么（标准剧本）</div>
+                            <p>利用刚到 6 级的大招强势期配合中单/3号位开第一波雾，优先拔掉敌方优势路或中路一塔打开视野缺口；转场途经三角区顺手点亮灯台并在 xx:53 囤远古/大野，加速自己第一件救人装存款。</p>
+                          </div>
+                          <div class="tl-box tl-critique">
+                            <div class="tl-box-lbl">⚖️ 是否合理有用（教练评判）</div>
+                            <p>期间参战 0/1 波、阵亡 2 次（团队经济变化 -3438），可进一步利用非交战间隙顺路收空线提速首件大件。</p>
+                          </div>
+                        </div>
+                        <div class="tl-box tl-actual">
+                          <div class="tl-box-lbl">📍 你实际在干什么（.dem 轨迹与地图事件还原）</div>
+                          <p class="tl-act-sum">主要活动区域：中路河道 (25%)、下路兵线与树林带 (18%)；期间战绩 1杀/2死（团战参战 0/1 波）；布下假眼 0 颗、真眼 1 颗、开雾 0 次。</p>
+                          <div class="tl-action-grid"><div class="tl-action-item">08:46 交出 TP 传送（起点：己方主野区）</div><div class="tl-action-item">09:56 卡秒拉野/顺路囤野</div><div class="tl-action-item">10:50 交出 TP 传送（起点：下路兵线与树林带）</div><div class="tl-action-item">11:54 团战外被【斧王】单抓阵亡</div><div class="tl-action-item">12:31 交出 TP 传送（起点：夜魇高地/基地）</div><div class="tl-action-item">13:12 爆发 4v5 团战（缺席，交换 2:2，经济 -307）</div><div class="tl-action-item">13:52 交出 TP 传送（起点：下路兵线与树林带）</div></div>
+                          <div class="tl-objs">地图塔盾变化：11:45 摧毁己方上路一塔</div>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -752,20 +975,88 @@
                       <span class="verdict-pill vp-bad">中期空转/掉点</span>
                     </div>
 
-                    <div class="tl-3col">
-                      <div class="tl-box tl-should">
-                        <div class="tl-box-lbl">本时段应该干什么（标准剧本）</div>
-                        <p>盯紧己方核心第一把跳刀/BKB 到手瞬间第一时间买雾抓信息差；不开雾的 1~2 分钟空窗期主动去收没人吃的塔前危险线（放完远程技能即退），杜绝无目的来回逛街。</p>
-                      </div>
-                      <div class="tl-box tl-actual">
-                        <div class="tl-box-lbl">你实际在干什么（.dem 轨迹还原）</div>
-                        <p class="tl-act-sum">主要活动区域：己方主野区 (36%)、下路兵线与树林带 (32%)；期间战绩 1杀/4死（团战参战 4/4 波）；补刀 +3（有效收线 0m / 闲逛空窗 1m）；布下假眼 2 颗、真眼 3 颗、开雾 1 次。</p>
-                        <div class="tl-action-list"><div class="tl-action-item">14:04 爆发 5v4 团战（⚠️ 己方首死，交换 2:2，经济 +263）</div><div class="tl-action-item">15:39 做出关键装【奥术鞋(秘法)】</div><div class="tl-action-item">16:24 于【己方主野区】布下假眼(仅活242s被反)</div><div class="tl-action-item">17:17 交出 TP 传送（起点：夜魇高地/基地）</div><div class="tl-action-item">17:40 爆发 5v5 团战（阵亡，交换 4:1，经济 -1816）</div><div class="tl-action-item">18:42 交出 TP 传送（起点：夜魇高地/基地）</div><div class="tl-action-item">19:27 主动开启【诡计之雾】组织进攻</div><div class="tl-action-item">19:28 爆发 5v5 团战（阵亡，交换 3:1，经济 -948）</div></div>
-                        <div class="tl-objs">地图塔盾变化：16:04 摧毁己方下路一塔 · 16:28 摧毁己方中路一塔 · 17:36 摧毁敌方中路一塔 · 18:43 摧毁己方下路二塔 · 20:51 摧毁己方中路二塔</div>
-                      </div>
-                      <div class="tl-box tl-critique">
-                        <div class="tl-box-lbl">是否合理有用（教练评判）</div>
-                        <p>此阶段出现 1 分钟无效逛街空窗、阵亡 4 次（经济差变动 -8966），未能把你的行动转化为有效推塔或补经济。</p>
+                    <div class="tl-body-with-map">
+                      <div class="tl-map-col">
+    <div class="minimap-widget ch-minimap-widget" data-map-id="9173528142-ch4">
+      <div class="minimap-toolbar ch-map-toolbar">
+        <span class="minimap-caption">本段地图 · 14:00–22:00</span>
+        <div class="layer-pills">
+          <button type="button" class="lp-btn active" onclick="filterMapLayer('9173528142-ch4','all',this)">全部</button>
+          <button type="button" class="lp-btn" onclick="filterMapLayer('9173528142-ch4','heat',this)">热区</button>
+          <button type="button" class="lp-btn" onclick="filterMapLayer('9173528142-ch4','ka',this)">击杀(8)</button>
+          <button type="button" class="lp-btn" onclick="filterMapLayer('9173528142-ch4','vision',this)">眼(5)</button>
+          <button type="button" class="lp-btn" onclick="filterMapLayer('9173528142-ch4','death',this)">死(4)</button>
+        </div>
+      </div>
+      <div class="minimap-frame ch-minimap-frame">
+        <svg viewBox="0 0 320 320" class="minimap-svg" role="img" aria-label="阶段 04 战术地形沙盘">
+          <defs>
+            <clipPath id="mclip-9173528142-ch4">
+              <rect x="0" y="0" width="320" height="320" rx="12"/>
+            </clipPath>
+            <filter id="heat-blur-9173528142-ch4" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="5.5"/>
+            </filter>
+            <filter id="pin-drop-9173528142-ch4" x="-35%" y="-35%" width="170%" height="170%">
+              <feDropShadow dx="0" dy="1.2" stdDeviation="1.4" flood-color="#020617" flood-opacity="0.76"/>
+            </filter>
+          </defs>
+          <g clip-path="url(#mclip-9173528142-ch4)">
+            <rect x="0" y="0" width="320" height="320" fill="#1e293b"/>
+            <image href="../assets/dota_map_740.webp" x="0" y="0" width="320" height="320" preserveAspectRatio="xMidYMid slice"/>
+            <rect x="0" y="0" width="320" height="320" fill="rgba(15, 23, 42, 0.08)"/>
+
+            <!-- Phase Thermal Activity Heatmap -->
+            <g class="mlayer mlayer-heat" filter="url(#heat-blur-9173528142-ch4)"><circle cx="277.2" cy="110.9" r="19.0" fill="rgba(249, 115, 22, 0.7)"/><circle cx="292.3" cy="50.4" r="14.2" fill="rgba(250, 204, 21, 0.51)"/><circle cx="216.7" cy="118.4" r="13.4" fill="rgba(250, 204, 21, 0.48)"/><circle cx="178.9" cy="148.7" r="13.4" fill="rgba(250, 204, 21, 0.48)"/><circle cx="216.7" cy="110.9" r="12.6" fill="rgba(250, 204, 21, 0.44)"/><circle cx="292.3" cy="42.8" r="12.6" fill="rgba(250, 204, 21, 0.44)"/><circle cx="239.4" cy="178.9" r="11.8" fill="rgba(34, 211, 238, 0.41)"/><circle cx="209.1" cy="126.0" r="11.0" fill="rgba(34, 211, 238, 0.38)"/><circle cx="186.5" cy="133.5" r="11.0" fill="rgba(34, 211, 238, 0.38)"/><circle cx="254.5" cy="186.5" r="11.0" fill="rgba(34, 211, 238, 0.38)"/><circle cx="246.9" cy="186.5" r="11.0" fill="rgba(34, 211, 238, 0.38)"/><circle cx="277.2" cy="118.4" r="11.0" fill="rgba(34, 211, 238, 0.38)"/><circle cx="246.9" cy="141.1" r="11.0" fill="rgba(34, 211, 238, 0.38)"/><circle cx="284.7" cy="50.4" r="10.2" fill="rgba(34, 211, 238, 0.35)"/><circle cx="231.8" cy="95.7" r="10.2" fill="rgba(34, 211, 238, 0.35)"/><circle cx="224.3" cy="103.3" r="10.2" fill="rgba(34, 211, 238, 0.35)"/><circle cx="194.0" cy="156.2" r="10.2" fill="rgba(34, 211, 238, 0.35)"/><circle cx="216.7" cy="126.0" r="10.2" fill="rgba(34, 211, 238, 0.35)"/><circle cx="224.3" cy="110.9" r="10.2" fill="rgba(34, 211, 238, 0.35)"/><circle cx="201.6" cy="95.7" r="10.2" fill="rgba(34, 211, 238, 0.35)"/><circle cx="209.1" cy="110.9" r="10.2" fill="rgba(34, 211, 238, 0.35)"/><circle cx="254.5" cy="80.6" r="10.2" fill="rgba(34, 211, 238, 0.35)"/><circle cx="262.0" cy="163.8" r="10.2" fill="rgba(34, 211, 238, 0.35)"/><circle cx="262.0" cy="194.0" r="10.2" fill="rgba(34, 211, 238, 0.35)"/><circle cx="133.5" cy="103.3" r="10.2" fill="rgba(34, 211, 238, 0.35)"/><circle cx="133.5" cy="88.2" r="10.2" fill="rgba(34, 211, 238, 0.35)"/><circle cx="224.3" cy="163.8" r="10.2" fill="rgba(34, 211, 238, 0.35)"/><circle cx="284.7" cy="156.2" r="10.2" fill="rgba(34, 211, 238, 0.35)"/><circle cx="292.3" cy="201.6" r="9.4" fill="rgba(34, 211, 238, 0.32)"/><circle cx="315.0" cy="194.0" r="9.4" fill="rgba(34, 211, 238, 0.32)"/><circle cx="315.0" cy="186.5" r="9.4" fill="rgba(34, 211, 238, 0.32)"/><circle cx="246.9" cy="65.5" r="9.4" fill="rgba(34, 211, 238, 0.32)"/><circle cx="194.0" cy="133.5" r="9.4" fill="rgba(34, 211, 238, 0.32)"/><circle cx="171.3" cy="148.7" r="9.4" fill="rgba(34, 211, 238, 0.32)"/><circle cx="163.8" cy="156.2" r="9.4" fill="rgba(34, 211, 238, 0.32)"/><circle cx="163.8" cy="148.7" r="9.4" fill="rgba(34, 211, 238, 0.32)"/><circle cx="216.7" cy="103.3" r="9.4" fill="rgba(34, 211, 238, 0.32)"/><circle cx="209.1" cy="95.7" r="9.4" fill="rgba(34, 211, 238, 0.32)"/><circle cx="194.0" cy="88.2" r="9.4" fill="rgba(34, 211, 238, 0.32)"/><circle cx="201.6" cy="110.9" r="9.4" fill="rgba(34, 211, 238, 0.32)"/><circle cx="201.6" cy="103.3" r="9.4" fill="rgba(34, 211, 238, 0.32)"/><circle cx="262.0" cy="73.1" r="9.4" fill="rgba(34, 211, 238, 0.32)"/><circle cx="277.2" cy="65.5" r="9.4" fill="rgba(34, 211, 238, 0.32)"/><circle cx="277.2" cy="163.8" r="9.4" fill="rgba(34, 211, 238, 0.32)"/><circle cx="231.8" cy="171.3" r="9.4" fill="rgba(34, 211, 238, 0.32)"/><circle cx="254.5" cy="194.0" r="9.4" fill="rgba(34, 211, 238, 0.32)"/><circle cx="277.2" cy="103.3" r="9.4" fill="rgba(34, 211, 238, 0.32)"/><circle cx="269.6" cy="126.0" r="9.4" fill="rgba(34, 211, 238, 0.32)"/></g>
+            <g class="mlayer mlayer-heat"><circle cx="277.2" cy="110.9" r="11" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="1.2" stroke-dasharray="2.5,2" data-tip="本段头号活动重心 · 己方主野区 (37%)"><title>本段头号活动重心 · 己方主野区 (37%)</title></circle></g>
+            <!-- Vision Work (Sentries + Observers) -->
+            <g class="mlayer mlayer-vision"><g class="ch-pin" data-tip="真眼 14:17 · 下路兵线与树林带" filter="url(#pin-drop-9173528142-ch4)"><rect x="311.1" y="155.8" width="7.8" height="7.8" rx="1.5" fill="#38bdf8" stroke="#0f172a" stroke-width="1.3" transform="rotate(45 315.0 159.7)"/><title>真眼 14:17 · 下路兵线与树林带</title></g><g class="ch-pin" data-tip="真眼 19:51 · 己方主野区" filter="url(#pin-drop-9173528142-ch4)"><rect x="137.2" y="95.1" width="7.8" height="7.8" rx="1.5" fill="#38bdf8" stroke="#0f172a" stroke-width="1.3" transform="rotate(45 141.1 99.0)"/><title>真眼 19:51 · 己方主野区</title></g><g class="ch-pin" data-tip="真眼 21:07 · 下路兵线与树林带" filter="url(#pin-drop-9173528142-ch4)"><rect x="247.6" y="139.2" width="7.8" height="7.8" rx="1.5" fill="#38bdf8" stroke="#0f172a" stroke-width="1.3" transform="rotate(45 251.5 143.1)"/><title>真眼 21:07 · 下路兵线与树林带</title></g><g class="ch-pin" data-tip="假眼 16:24 · 己方主野区 | 仅活242s被神谕者反掉" filter="url(#pin-drop-9173528142-ch4)"><circle cx="180.7" cy="87.4" r="6.8" fill="#f43f5e" stroke="#ffffff" stroke-width="1.7"/><text x="180.7" y="90.60000000000001" font-size="9.5" fill="#ffffff" text-anchor="middle" font-weight="800">×</text><title>假眼 16:24 · 己方主野区 | 仅活242s被神谕者反掉</title></g><g class="ch-pin" data-tip="假眼 21:10 · 下路兵线与树林带 | 仅活60s被食人魔魔法师反掉" filter="url(#pin-drop-9173528142-ch4)"><circle cx="252.2" cy="143.1" r="6.8" fill="#f43f5e" stroke="#ffffff" stroke-width="1.7"/><text x="252.2" y="146.29999999999998" font-size="9.5" fill="#ffffff" text-anchor="middle" font-weight="800">×</text><title>假眼 21:10 · 下路兵线与树林带 | 仅活60s被食人魔魔法师反掉</title></g></g>
+            <!-- Tactical Nodes (Smoke / Wisdom / Rune / Lotus / Gate) -->
+            <g class="mlayer mlayer-node"><g class="ch-pin" data-tip="开雾 19:27 · 开启【诡计之雾】组织推进" filter="url(#pin-drop-9173528142-ch4)"><rect x="218.8" y="88.7" width="13" height="13" rx="4" fill="#8b5cf6" stroke="#ffffff" stroke-width="1.4"/><text x="225.3" y="98.3" font-size="8.4" fill="#ffffff" text-anchor="middle" font-weight="800">雾</text><title>开雾 19:27 · 开启【诡计之雾】组织推进</title></g></g>
+            <!-- Kills & Assisted Kills -->
+            <g class="mlayer mlayer-ka"><g class="ch-pin" data-tip="参战助攻 14:28 · 击败【圣堂刺客】" filter="url(#pin-drop-9173528142-ch4)"><circle cx="315.0" cy="148.2" r="6.1" fill="#059669" stroke="#d1fae5" stroke-width="1.5"/><text x="315.0" y="151.2" font-size="8.8" fill="#ffffff" text-anchor="middle" font-weight="800">+</text><title>参战助攻 14:28 · 击败【圣堂刺客】</title></g><g class="ch-pin" data-tip="参战助攻 14:33 · 击败【食人魔魔法师】" filter="url(#pin-drop-9173528142-ch4)"><circle cx="315.0" cy="185.4" r="6.1" fill="#059669" stroke="#d1fae5" stroke-width="1.5"/><text x="315.0" y="188.4" font-size="8.8" fill="#ffffff" text-anchor="middle" font-weight="800">+</text><title>参战助攻 14:33 · 击败【食人魔魔法师】</title></g><g class="ch-pin" data-tip="参战助攻 15:16 · 击败【全能骑士】" filter="url(#pin-drop-9173528142-ch4)"><circle cx="184.7" cy="132.8" r="6.1" fill="#059669" stroke="#d1fae5" stroke-width="1.5"/><text x="184.7" y="135.8" font-size="8.8" fill="#ffffff" text-anchor="middle" font-weight="800">+</text><title>参战助攻 15:16 · 击败【全能骑士】</title></g><g class="ch-pin" data-tip="参战助攻 16:56 · 击败【全能骑士】" filter="url(#pin-drop-9173528142-ch4)"><circle cx="190.5" cy="104.6" r="6.1" fill="#059669" stroke="#d1fae5" stroke-width="1.5"/><text x="190.5" y="107.6" font-size="8.8" fill="#ffffff" text-anchor="middle" font-weight="800">+</text><title>参战助攻 16:56 · 击败【全能骑士】</title></g><g class="ch-pin" data-tip="参战助攻 18:02 · 击败【斧王】" filter="url(#pin-drop-9173528142-ch4)"><circle cx="262.6" cy="199.8" r="6.1" fill="#059669" stroke="#d1fae5" stroke-width="1.5"/><text x="262.6" y="202.8" font-size="8.8" fill="#ffffff" text-anchor="middle" font-weight="800">+</text><title>参战助攻 18:02 · 击败【斧王】</title></g><g class="ch-pin" data-tip="击杀 19:43 · 击败【斧王】" filter="url(#pin-drop-9173528142-ch4)"><circle cx="128.3" cy="101.0" r="10.5" fill="rgba(16, 185, 129, 0.25)"/><circle cx="128.3" cy="101.0" r="6.8" fill="#10b981" stroke="#ffffff" stroke-width="1.7"/><text x="128.3" y="104.1" font-size="8.6" fill="#ffffff" text-anchor="middle" font-weight="900">K</text><title>击杀 19:43 · 击败【斧王】</title></g><g class="ch-pin" data-tip="参战助攻 21:20 · 击败【神谕者】" filter="url(#pin-drop-9173528142-ch4)"><circle cx="186.2" cy="145.4" r="6.1" fill="#059669" stroke="#d1fae5" stroke-width="1.5"/><text x="186.2" y="148.4" font-size="8.8" fill="#ffffff" text-anchor="middle" font-weight="800">+</text><title>参战助攻 21:20 · 击败【神谕者】</title></g><g class="ch-pin" data-tip="参战助攻 21:24 · 击败【斧王】" filter="url(#pin-drop-9173528142-ch4)"><circle cx="237.4" cy="144.9" r="6.1" fill="#059669" stroke="#d1fae5" stroke-width="1.5"/><text x="237.4" y="147.9" font-size="8.8" fill="#ffffff" text-anchor="middle" font-weight="800">+</text><title>参战助攻 21:24 · 击败【斧王】</title></g></g>
+            <!-- Deaths -->
+            <g class="mlayer mlayer-death"><g class="ch-pin" data-tip="阵亡 14:19 · 被【圣堂刺客】击杀 (团战己方首死 · 做眼≤20s被抓)" filter="url(#pin-drop-9173528142-ch4)"><circle cx="315.0" cy="164.5" r="11.2" fill="none" stroke="#fb7185" stroke-width="1.4" stroke-dasharray="2.5,2"/><circle cx="315.0" cy="164.5" r="6.8" fill="#0f172a" stroke="#fb7185" stroke-width="1.7"/><line x1="312.3" y1="161.8" x2="317.7" y2="167.2" stroke="#fda4af" stroke-width="2.0" stroke-linecap="round"/><line x1="317.7" y1="161.8" x2="312.3" y2="167.2" stroke="#fda4af" stroke-width="2.0" stroke-linecap="round"/><title>阵亡 14:19 · 被【圣堂刺客】击杀 (团战己方首死 · 做眼≤20s被抓)</title></g><g class="ch-pin" data-tip="阵亡 18:09 · 被【神谕者】击杀 (1800码孤立)" filter="url(#pin-drop-9173528142-ch4)"><circle cx="241.6" cy="174.1" r="6.8" fill="#0f172a" stroke="#fb7185" stroke-width="1.7"/><line x1="238.9" y1="171.4" x2="244.29999999999998" y2="176.79999999999998" stroke="#fda4af" stroke-width="2.0" stroke-linecap="round"/><line x1="244.29999999999998" y1="171.4" x2="238.9" y2="176.79999999999998" stroke="#fda4af" stroke-width="2.0" stroke-linecap="round"/><title>阵亡 18:09 · 被【神谕者】击杀 (1800码孤立)</title></g><g class="ch-pin" data-tip="阵亡 19:58 · 被【食人魔魔法师】击杀 (做眼≤20s被抓)" filter="url(#pin-drop-9173528142-ch4)"><circle cx="151.2" cy="91.7" r="11.2" fill="none" stroke="#fb7185" stroke-width="1.4" stroke-dasharray="2.5,2"/><circle cx="151.2" cy="91.7" r="6.8" fill="#0f172a" stroke="#fb7185" stroke-width="1.7"/><line x1="148.5" y1="89.0" x2="153.89999999999998" y2="94.4" stroke="#fda4af" stroke-width="2.0" stroke-linecap="round"/><line x1="153.89999999999998" y1="89.0" x2="148.5" y2="94.4" stroke="#fda4af" stroke-width="2.0" stroke-linecap="round"/><title>阵亡 19:58 · 被【食人魔魔法师】击杀 (做眼≤20s被抓)</title></g><g class="ch-pin" data-tip="阵亡 21:57 · 被【全能骑士】击杀 (1800码孤立)" filter="url(#pin-drop-9173528142-ch4)"><circle cx="290.8" cy="149.7" r="6.8" fill="#0f172a" stroke="#fb7185" stroke-width="1.7"/><line x1="288.1" y1="147.0" x2="293.5" y2="152.39999999999998" stroke="#fda4af" stroke-width="2.0" stroke-linecap="round"/><line x1="293.5" y1="147.0" x2="288.1" y2="152.39999999999998" stroke="#fda4af" stroke-width="2.0" stroke-linecap="round"/><title>阵亡 21:57 · 被【全能骑士】击杀 (1800码孤立)</title></g></g>
+            
+
+            <!-- Corner Orientation Badges -->
+            <rect x="8" y="8" width="96" height="20" rx="5" fill="rgba(15,23,42,0.76)"/>
+            <text x="56" y="21.5" font-size="10.2" fill="#f8fafc" text-anchor="middle" font-weight="600">己方·夜魇(右上)</text>
+            <rect x="8" y="292" width="40" height="19" rx="5" fill="rgba(15,23,42,0.74)"/>
+            <text x="28" y="304.8" font-size="10" fill="#4ade80" text-anchor="middle" font-weight="700">天辉</text>
+            <rect x="272" y="8" width="40" height="19" rx="5" fill="rgba(15,23,42,0.74)"/>
+            <text x="292" y="20.8" font-size="10" fill="#fb7185" text-anchor="middle" font-weight="700">夜魇</text>
+          </g>
+        </svg>
+      </div>
+      <div class="ch-map-live-tip">悬停地图标记查看秒级事件详情</div>
+      <div class="minimap-legend-html ch-map-legend">
+        <span><i class="lg-dot lg-heat"></i>活动热区</span>
+        <span><i class="lg-dot lg-kill"></i>击杀/助攻</span>
+        <span><i class="lg-dot lg-obs"></i>假眼</span>
+        <span><i class="lg-dot lg-sen"></i>真眼</span>
+        <span><i class="lg-dot lg-node"></i>雾/符/莲</span>
+        <span><i class="lg-dot lg-death"></i>阵亡</span>
+      </div>
+    </div>
+    </div>
+                      <div class="tl-narrative-col">
+                        <div class="tl-top-pair">
+                          <div class="tl-box tl-should">
+                            <div class="tl-box-lbl">🎯 本时段应该干什么（标准剧本）</div>
+                            <p>盯紧己方核心第一把跳刀/BKB 到手瞬间第一时间买雾抓信息差；不开雾的 1~2 分钟空窗期主动去收没人吃的塔前危险线（放完远程技能即退），杜绝无目的来回逛街。</p>
+                          </div>
+                          <div class="tl-box tl-critique">
+                            <div class="tl-box-lbl">⚖️ 是否合理有用（教练评判）</div>
+                            <p>此阶段出现 1 分钟无效逛街空窗、阵亡 4 次（经济差变动 -8966），未能把你的行动转化为有效推塔或补经济。</p>
+                          </div>
+                        </div>
+                        <div class="tl-box tl-actual">
+                          <div class="tl-box-lbl">📍 你实际在干什么（.dem 轨迹与地图事件还原）</div>
+                          <p class="tl-act-sum">主要活动区域：己方主野区 (37%)、下路兵线与树林带 (33%)；期间战绩 1杀/4死（团战参战 4/4 波）；补刀 +3（有效收线 0m / 闲逛空窗 1m）；布下假眼 2 颗、真眼 3 颗、开雾 1 次。</p>
+                          <div class="tl-action-grid"><div class="tl-action-item">14:04 爆发 5v4 团战（⚠️ 己方首死，交换 2:2，经济 +263）</div><div class="tl-action-item">15:39 做出关键装【奥术鞋(秘法)】</div><div class="tl-action-item">16:24 于【己方主野区】布下假眼(仅活242s被反)</div><div class="tl-action-item">17:17 交出 TP 传送（起点：夜魇高地/基地）</div><div class="tl-action-item">17:40 爆发 5v5 团战（阵亡，交换 4:1，经济 -1816）</div><div class="tl-action-item">18:42 交出 TP 传送（起点：夜魇高地/基地）</div><div class="tl-action-item">19:27 主动开启【诡计之雾】组织进攻</div><div class="tl-action-item">19:28 爆发 5v5 团战（阵亡，交换 3:1，经济 -948）</div></div>
+                          <div class="tl-objs">地图塔盾变化：16:04 摧毁己方下路一塔 · 16:28 摧毁己方中路一塔 · 17:36 摧毁敌方中路一塔 · 18:43 摧毁己方下路二塔 · 20:51 摧毁己方中路二塔</div>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -783,20 +1074,88 @@
                       <span class="verdict-pill vp-bad">视野掉点亏节奏</span>
                     </div>
 
-                    <div class="tl-3col">
-                      <div class="tl-box tl-should">
-                        <div class="tl-box-lbl">本时段应该干什么（标准剧本）</div>
-                        <p>逆风暗图抗压阶段：外塔已失，严禁独自过河道做深眼或盲排真眼！只做高地外沿防绕后路灯眼，蹲在己方刷钱大哥侧后 900 码破雾保人，或去无敌人半区断兵线拖时间。</p>
-                      </div>
-                      <div class="tl-box tl-actual">
-                        <div class="tl-box-lbl">你实际在干什么（.dem 轨迹还原）</div>
-                        <p class="tl-act-sum">主要活动区域：下路兵线与树林带 (44%)、己方主野区 (17%)；期间战绩 0杀/2死（团战参战 2/2 波）；补刀 +7（有效收线 0m / 闲逛空窗 3m）；布下假眼 2 颗、真眼 7 颗、开雾 2 次。</p>
-                        <div class="tl-action-list"><div class="tl-action-item">24:08 爆发 5v5 团战（参战存活，交换 0:3，经济 +4693）</div><div class="tl-action-item">24:43 做出关键装【阿哈利姆魔晶】</div><div class="tl-action-item">25:51 交出 TP 传送（起点：上路兵线与树林带）</div><div class="tl-action-item">25:54 团战外被【全能骑士】单抓阵亡·刚插排眼≤20s</div><div class="tl-action-item">27:37 借雾于【下路兵线与树林带】布下假眼(存活361s)</div><div class="tl-action-item">27:59 爆发 5v5 团战（阵亡，交换 4:4，经济 +3529）</div><div class="tl-action-item">30:46 交出 TP 传送（起点：下路莲花/双生门角）</div><div class="tl-action-item">31:18 于【己方主野区】布下假眼(仅活104s被反)</div></div>
-                        <div class="tl-objs">地图塔盾变化：23:02 击杀肉山 · 23:45 摧毁敌方下路一塔 · 31:11 击杀魔方 · 31:46 摧毁敌方上路一塔</div>
-                      </div>
-                      <div class="tl-box tl-critique">
-                        <div class="tl-box-lbl">是否合理有用（教练评判）</div>
-                        <p>本阶段阵亡 2 次（含 2 次刚插排眼 20 秒内孤身被抓死！），团队经济差在 10 分钟内滑落 +1391；中期外塔掉光后一旦辅助先死读秒 50 秒，敌方就能毫无顾忌直接控盾或破路。</p>
+                    <div class="tl-body-with-map">
+                      <div class="tl-map-col">
+    <div class="minimap-widget ch-minimap-widget" data-map-id="9173528142-ch5">
+      <div class="minimap-toolbar ch-map-toolbar">
+        <span class="minimap-caption">本段地图 · 22:00–32:00</span>
+        <div class="layer-pills">
+          <button type="button" class="lp-btn active" onclick="filterMapLayer('9173528142-ch5','all',this)">全部</button>
+          <button type="button" class="lp-btn" onclick="filterMapLayer('9173528142-ch5','heat',this)">热区</button>
+          <button type="button" class="lp-btn" onclick="filterMapLayer('9173528142-ch5','ka',this)">击杀(8)</button>
+          <button type="button" class="lp-btn" onclick="filterMapLayer('9173528142-ch5','vision',this)">眼(9)</button>
+          <button type="button" class="lp-btn" onclick="filterMapLayer('9173528142-ch5','death',this)">死(2)</button>
+        </div>
+      </div>
+      <div class="minimap-frame ch-minimap-frame">
+        <svg viewBox="0 0 320 320" class="minimap-svg" role="img" aria-label="阶段 05 战术地形沙盘">
+          <defs>
+            <clipPath id="mclip-9173528142-ch5">
+              <rect x="0" y="0" width="320" height="320" rx="12"/>
+            </clipPath>
+            <filter id="heat-blur-9173528142-ch5" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="5.5"/>
+            </filter>
+            <filter id="pin-drop-9173528142-ch5" x="-35%" y="-35%" width="170%" height="170%">
+              <feDropShadow dx="0" dy="1.2" stdDeviation="1.4" flood-color="#020617" flood-opacity="0.76"/>
+            </filter>
+          </defs>
+          <g clip-path="url(#mclip-9173528142-ch5)">
+            <rect x="0" y="0" width="320" height="320" fill="#1e293b"/>
+            <image href="../assets/dota_map_740.webp" x="0" y="0" width="320" height="320" preserveAspectRatio="xMidYMid slice"/>
+            <rect x="0" y="0" width="320" height="320" fill="rgba(15, 23, 42, 0.08)"/>
+
+            <!-- Phase Thermal Activity Heatmap -->
+            <g class="mlayer mlayer-heat" filter="url(#heat-blur-9173528142-ch5)"><circle cx="269.6" cy="88.2" r="19.0" fill="rgba(249, 115, 22, 0.7)"/><circle cx="262.0" cy="88.2" r="18.1" fill="rgba(249, 115, 22, 0.66)"/><circle cx="277.2" cy="80.6" r="17.2" fill="rgba(249, 115, 22, 0.63)"/><circle cx="299.8" cy="110.9" r="15.3" fill="rgba(250, 204, 21, 0.55)"/><circle cx="231.8" cy="73.1" r="15.3" fill="rgba(250, 204, 21, 0.55)"/><circle cx="262.0" cy="80.6" r="14.4" fill="rgba(250, 204, 21, 0.52)"/><circle cx="277.2" cy="88.2" r="13.5" fill="rgba(250, 204, 21, 0.48)"/><circle cx="277.2" cy="95.7" r="13.5" fill="rgba(250, 204, 21, 0.48)"/><circle cx="284.7" cy="110.9" r="13.5" fill="rgba(250, 204, 21, 0.48)"/><circle cx="254.5" cy="73.1" r="13.5" fill="rgba(250, 204, 21, 0.48)"/><circle cx="269.6" cy="80.6" r="12.5" fill="rgba(250, 204, 21, 0.44)"/><circle cx="246.9" cy="65.5" r="12.5" fill="rgba(250, 204, 21, 0.44)"/><circle cx="231.8" cy="163.8" r="12.5" fill="rgba(250, 204, 21, 0.44)"/><circle cx="126.0" cy="50.4" r="12.5" fill="rgba(250, 204, 21, 0.44)"/><circle cx="284.7" cy="103.3" r="12.5" fill="rgba(250, 204, 21, 0.44)"/><circle cx="292.3" cy="50.4" r="11.6" fill="rgba(34, 211, 238, 0.4)"/><circle cx="254.5" cy="110.9" r="11.6" fill="rgba(34, 211, 238, 0.4)"/><circle cx="269.6" cy="95.7" r="11.6" fill="rgba(34, 211, 238, 0.4)"/><circle cx="254.5" cy="95.7" r="11.6" fill="rgba(34, 211, 238, 0.4)"/><circle cx="269.6" cy="73.1" r="11.6" fill="rgba(34, 211, 238, 0.4)"/><circle cx="277.2" cy="73.1" r="11.6" fill="rgba(34, 211, 238, 0.4)"/><circle cx="254.5" cy="80.6" r="11.6" fill="rgba(34, 211, 238, 0.4)"/><circle cx="231.8" cy="88.2" r="11.6" fill="rgba(34, 211, 238, 0.4)"/><circle cx="307.4" cy="246.9" r="11.6" fill="rgba(34, 211, 238, 0.4)"/><circle cx="292.3" cy="299.8" r="11.6" fill="rgba(34, 211, 238, 0.4)"/><circle cx="284.7" cy="50.4" r="10.7" fill="rgba(34, 211, 238, 0.37)"/><circle cx="277.2" cy="103.3" r="10.7" fill="rgba(34, 211, 238, 0.37)"/><circle cx="246.9" cy="126.0" r="10.7" fill="rgba(34, 211, 238, 0.37)"/><circle cx="231.8" cy="133.5" r="10.7" fill="rgba(34, 211, 238, 0.37)"/><circle cx="262.0" cy="110.9" r="10.7" fill="rgba(34, 211, 238, 0.37)"/><circle cx="254.5" cy="65.5" r="10.7" fill="rgba(34, 211, 238, 0.37)"/><circle cx="246.9" cy="73.1" r="10.7" fill="rgba(34, 211, 238, 0.37)"/><circle cx="246.9" cy="80.6" r="10.7" fill="rgba(34, 211, 238, 0.37)"/><circle cx="284.7" cy="95.7" r="10.7" fill="rgba(34, 211, 238, 0.37)"/><circle cx="292.3" cy="103.3" r="10.7" fill="rgba(34, 211, 238, 0.37)"/><circle cx="284.7" cy="88.2" r="10.7" fill="rgba(34, 211, 238, 0.37)"/><circle cx="299.8" cy="88.2" r="10.7" fill="rgba(34, 211, 238, 0.37)"/><circle cx="239.4" cy="73.1" r="10.7" fill="rgba(34, 211, 238, 0.37)"/><circle cx="239.4" cy="80.6" r="10.7" fill="rgba(34, 211, 238, 0.37)"/><circle cx="284.7" cy="284.7" r="10.7" fill="rgba(34, 211, 238, 0.37)"/><circle cx="284.7" cy="65.5" r="9.8" fill="rgba(34, 211, 238, 0.33)"/><circle cx="231.8" cy="141.1" r="9.8" fill="rgba(34, 211, 238, 0.33)"/><circle cx="262.0" cy="95.7" r="9.8" fill="rgba(34, 211, 238, 0.33)"/><circle cx="262.0" cy="73.1" r="9.8" fill="rgba(34, 211, 238, 0.33)"/><circle cx="269.6" cy="103.3" r="9.8" fill="rgba(34, 211, 238, 0.33)"/><circle cx="231.8" cy="95.7" r="9.8" fill="rgba(34, 211, 238, 0.33)"/><circle cx="216.7" cy="171.3" r="9.8" fill="rgba(34, 211, 238, 0.33)"/><circle cx="148.7" cy="73.1" r="9.8" fill="rgba(34, 211, 238, 0.33)"/></g>
+            <g class="mlayer mlayer-heat"><circle cx="269.6" cy="88.2" r="11" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="1.2" stroke-dasharray="2.5,2" data-tip="本段头号活动重心 · 下路兵线与树林带 (44%)"><title>本段头号活动重心 · 下路兵线与树林带 (44%)</title></circle></g>
+            <!-- Vision Work (Sentries + Observers) -->
+            <g class="mlayer mlayer-vision"><g class="ch-pin" data-tip="真眼 23:50 · 下路兵线与树林带" filter="url(#pin-drop-9173528142-ch5)"><rect x="260.4" y="82.3" width="7.8" height="7.8" rx="1.5" fill="#38bdf8" stroke="#0f172a" stroke-width="1.3" transform="rotate(45 264.3 86.2)"/><title>真眼 23:50 · 下路兵线与树林带</title></g><g class="ch-pin" data-tip="真眼 24:26 · 下路兵线与树林带" filter="url(#pin-drop-9173528142-ch5)"><rect x="261.2" y="96.4" width="7.8" height="7.8" rx="1.5" fill="#38bdf8" stroke="#0f172a" stroke-width="1.3" transform="rotate(45 265.1 100.3)"/><title>真眼 24:26 · 下路兵线与树林带</title></g><g class="ch-pin" data-tip="真眼 25:37 · 己方主野区" filter="url(#pin-drop-9173528142-ch5)"><rect x="177.8" y="83.5" width="7.8" height="7.8" rx="1.5" fill="#38bdf8" stroke="#0f172a" stroke-width="1.3" transform="rotate(45 181.7 87.4)"/><title>真眼 25:37 · 己方主野区</title></g><g class="ch-pin" data-tip="真眼 27:29 · 下路兵线与树林带" filter="url(#pin-drop-9173528142-ch5)"><rect x="301.0" y="97.9" width="7.8" height="7.8" rx="1.5" fill="#38bdf8" stroke="#0f172a" stroke-width="1.3" transform="rotate(45 304.9 101.8)"/><title>真眼 27:29 · 下路兵线与树林带</title></g><g class="ch-pin" data-tip="真眼 28:07 · 上路兵线与树林带" filter="url(#pin-drop-9173528142-ch5)"><rect x="229.2" y="66.4" width="7.8" height="7.8" rx="1.5" fill="#38bdf8" stroke="#0f172a" stroke-width="1.3" transform="rotate(45 233.1 70.3)"/><title>真眼 28:07 · 上路兵线与树林带</title></g><g class="ch-pin" data-tip="真眼 28:24 · 己方主野区" filter="url(#pin-drop-9173528142-ch5)"><rect x="221.6" y="89.8" width="7.8" height="7.8" rx="1.5" fill="#38bdf8" stroke="#0f172a" stroke-width="1.3" transform="rotate(45 225.5 93.7)"/><title>真眼 28:24 · 己方主野区</title></g><g class="ch-pin" data-tip="真眼 31:12 · 己方主野区" filter="url(#pin-drop-9173528142-ch5)"><rect x="137.0" y="88.6" width="7.8" height="7.8" rx="1.5" fill="#38bdf8" stroke="#0f172a" stroke-width="1.3" transform="rotate(45 140.9 92.5)"/><title>真眼 31:12 · 己方主野区</title></g><g class="ch-pin" data-tip="假眼 27:37 · 下路兵线与树林带 | 存活361s·借雾落眼"><circle cx="315.0" cy="145.1" r="17" fill="rgba(250, 204, 21, 0.14)" stroke="rgba(167, 139, 250, 0.85)" stroke-width="1.1" stroke-dasharray="3,2.5"/><circle cx="315.0" cy="145.1" r="6.0" fill="#facc15" stroke="#ffffff" stroke-width="1.6" filter="url(#pin-drop-9173528142-ch5)"/><circle cx="315.0" cy="145.1" r="2.2" fill="#0f172a"/><title>假眼 27:37 · 下路兵线与树林带 | 存活361s·借雾落眼</title></g><g class="ch-pin" data-tip="假眼 31:18 · 己方主野区 | 仅活104s被食人魔魔法师反掉" filter="url(#pin-drop-9173528142-ch5)"><circle cx="141.4" cy="113.6" r="6.8" fill="#f43f5e" stroke="#ffffff" stroke-width="1.7"/><text x="141.4" y="116.8" font-size="9.5" fill="#ffffff" text-anchor="middle" font-weight="800">×</text><title>假眼 31:18 · 己方主野区 | 仅活104s被食人魔魔法师反掉</title></g></g>
+            <!-- Tactical Nodes (Smoke / Wisdom / Rune / Lotus / Gate) -->
+            <g class="mlayer mlayer-node"></g>
+            <!-- Kills & Assisted Kills -->
+            <g class="mlayer mlayer-ka"><g class="ch-pin" data-tip="参战助攻 24:23 · 击败【全能骑士】" filter="url(#pin-drop-9173528142-ch5)"><circle cx="240.9" cy="95.7" r="6.1" fill="#059669" stroke="#d1fae5" stroke-width="1.5"/><text x="240.9" y="98.7" font-size="8.8" fill="#ffffff" text-anchor="middle" font-weight="800">+</text><title>参战助攻 24:23 · 击败【全能骑士】</title></g><g class="ch-pin" data-tip="参战助攻 24:29 · 击败【斧王】" filter="url(#pin-drop-9173528142-ch5)"><circle cx="244.9" cy="93.7" r="6.1" fill="#059669" stroke="#d1fae5" stroke-width="1.5"/><text x="244.9" y="96.7" font-size="8.8" fill="#ffffff" text-anchor="middle" font-weight="800">+</text><title>参战助攻 24:29 · 击败【斧王】</title></g><g class="ch-pin" data-tip="参战助攻 24:32 · 击败【圣堂刺客】" filter="url(#pin-drop-9173528142-ch5)"><circle cx="270.4" cy="100.5" r="6.1" fill="#059669" stroke="#d1fae5" stroke-width="1.5"/><text x="270.4" y="103.5" font-size="8.8" fill="#ffffff" text-anchor="middle" font-weight="800">+</text><title>参战助攻 24:32 · 击败【圣堂刺客】</title></g><g class="ch-pin" data-tip="参战助攻 24:43 · 击败【圣堂刺客】" filter="url(#pin-drop-9173528142-ch5)"><circle cx="246.9" cy="95.7" r="6.1" fill="#059669" stroke="#d1fae5" stroke-width="1.5"/><text x="246.9" y="98.7" font-size="8.8" fill="#ffffff" text-anchor="middle" font-weight="800">+</text><title>参战助攻 24:43 · 击败【圣堂刺客】</title></g><g class="ch-pin" data-tip="参战助攻 28:19 · 击败【斧王】" filter="url(#pin-drop-9173528142-ch5)"><circle cx="247.4" cy="80.4" r="6.1" fill="#059669" stroke="#d1fae5" stroke-width="1.5"/><text x="247.4" y="83.4" font-size="8.8" fill="#ffffff" text-anchor="middle" font-weight="800">+</text><title>参战助攻 28:19 · 击败【斧王】</title></g><g class="ch-pin" data-tip="参战助攻 28:30 · 击败【圣堂刺客】" filter="url(#pin-drop-9173528142-ch5)"><circle cx="210.4" cy="97.3" r="6.1" fill="#059669" stroke="#d1fae5" stroke-width="1.5"/><text x="210.4" y="100.3" font-size="8.8" fill="#ffffff" text-anchor="middle" font-weight="800">+</text><title>参战助攻 28:30 · 击败【圣堂刺客】</title></g><g class="ch-pin" data-tip="参战助攻 28:41 · 击败【食人魔魔法师】" filter="url(#pin-drop-9173528142-ch5)"><circle cx="248.2" cy="123.2" r="6.1" fill="#059669" stroke="#d1fae5" stroke-width="1.5"/><text x="248.2" y="126.2" font-size="8.8" fill="#ffffff" text-anchor="middle" font-weight="800">+</text><title>参战助攻 28:41 · 击败【食人魔魔法师】</title></g><g class="ch-pin" data-tip="参战助攻 28:57 · 击败【全能骑士】" filter="url(#pin-drop-9173528142-ch5)"><circle cx="212.4" cy="99.5" r="6.1" fill="#059669" stroke="#d1fae5" stroke-width="1.5"/><text x="212.4" y="102.5" font-size="8.8" fill="#ffffff" text-anchor="middle" font-weight="800">+</text><title>参战助攻 28:57 · 击败【全能骑士】</title></g></g>
+            <!-- Deaths -->
+            <g class="mlayer mlayer-death"><g class="ch-pin" data-tip="阵亡 25:54 · 被【全能骑士】击杀 (做眼≤20s被抓)" filter="url(#pin-drop-9173528142-ch5)"><circle cx="125.7" cy="47.1" r="11.2" fill="none" stroke="#fb7185" stroke-width="1.4" stroke-dasharray="2.5,2"/><circle cx="125.7" cy="47.1" r="6.8" fill="#0f172a" stroke="#fb7185" stroke-width="1.7"/><line x1="123.0" y1="44.4" x2="128.4" y2="49.800000000000004" stroke="#fda4af" stroke-width="2.0" stroke-linecap="round"/><line x1="128.4" y1="44.4" x2="123.0" y2="49.800000000000004" stroke="#fda4af" stroke-width="2.0" stroke-linecap="round"/><title>阵亡 25:54 · 被【全能骑士】击杀 (做眼≤20s被抓)</title></g><g class="ch-pin" data-tip="阵亡 28:46 · 被【全能骑士】击杀 (做眼≤20s被抓)" filter="url(#pin-drop-9173528142-ch5)"><circle cx="213.4" cy="112.6" r="11.2" fill="none" stroke="#fb7185" stroke-width="1.4" stroke-dasharray="2.5,2"/><circle cx="213.4" cy="112.6" r="6.8" fill="#0f172a" stroke="#fb7185" stroke-width="1.7"/><line x1="210.70000000000002" y1="109.89999999999999" x2="216.1" y2="115.3" stroke="#fda4af" stroke-width="2.0" stroke-linecap="round"/><line x1="216.1" y1="109.89999999999999" x2="210.70000000000002" y2="115.3" stroke="#fda4af" stroke-width="2.0" stroke-linecap="round"/><title>阵亡 28:46 · 被【全能骑士】击杀 (做眼≤20s被抓)</title></g></g>
+            
+
+            <!-- Corner Orientation Badges -->
+            <rect x="8" y="8" width="96" height="20" rx="5" fill="rgba(15,23,42,0.76)"/>
+            <text x="56" y="21.5" font-size="10.2" fill="#f8fafc" text-anchor="middle" font-weight="600">己方·夜魇(右上)</text>
+            <rect x="8" y="292" width="40" height="19" rx="5" fill="rgba(15,23,42,0.74)"/>
+            <text x="28" y="304.8" font-size="10" fill="#4ade80" text-anchor="middle" font-weight="700">天辉</text>
+            <rect x="272" y="8" width="40" height="19" rx="5" fill="rgba(15,23,42,0.74)"/>
+            <text x="292" y="20.8" font-size="10" fill="#fb7185" text-anchor="middle" font-weight="700">夜魇</text>
+          </g>
+        </svg>
+      </div>
+      <div class="ch-map-live-tip">悬停地图标记查看秒级事件详情</div>
+      <div class="minimap-legend-html ch-map-legend">
+        <span><i class="lg-dot lg-heat"></i>活动热区</span>
+        <span><i class="lg-dot lg-kill"></i>击杀/助攻</span>
+        <span><i class="lg-dot lg-obs"></i>假眼</span>
+        <span><i class="lg-dot lg-sen"></i>真眼</span>
+        <span><i class="lg-dot lg-node"></i>雾/符/莲</span>
+        <span><i class="lg-dot lg-death"></i>阵亡</span>
+      </div>
+    </div>
+    </div>
+                      <div class="tl-narrative-col">
+                        <div class="tl-top-pair">
+                          <div class="tl-box tl-should">
+                            <div class="tl-box-lbl">🎯 本时段应该干什么（标准剧本）</div>
+                            <p>逆风暗图抗压阶段：外塔已失，严禁独自过河道做深眼或盲排真眼！只做高地外沿防绕后路灯眼，蹲在己方刷钱大哥侧后 900 码破雾保人，或去无敌人半区断兵线拖时间。</p>
+                          </div>
+                          <div class="tl-box tl-critique">
+                            <div class="tl-box-lbl">⚖️ 是否合理有用（教练评判）</div>
+                            <p>本阶段阵亡 2 次（含 2 次刚插排眼 20 秒内孤身被抓死！），团队经济差在 10 分钟内滑落 +1391；中期外塔掉光后一旦辅助先死读秒 50 秒，敌方就能毫无顾忌直接控盾或破路。</p>
+                          </div>
+                        </div>
+                        <div class="tl-box tl-actual">
+                          <div class="tl-box-lbl">📍 你实际在干什么（.dem 轨迹与地图事件还原）</div>
+                          <p class="tl-act-sum">主要活动区域：下路兵线与树林带 (44%)、己方主野区 (18%)；期间战绩 0杀/2死（团战参战 2/2 波）；补刀 +7（有效收线 0m / 闲逛空窗 3m）；布下假眼 2 颗、真眼 7 颗、开雾 2 次。</p>
+                          <div class="tl-action-grid"><div class="tl-action-item">24:08 爆发 5v5 团战（参战存活，交换 0:3，经济 +4693）</div><div class="tl-action-item">24:43 做出关键装【阿哈利姆魔晶】</div><div class="tl-action-item">25:51 交出 TP 传送（起点：上路兵线与树林带）</div><div class="tl-action-item">25:54 团战外被【全能骑士】单抓阵亡·刚插排眼≤20s</div><div class="tl-action-item">27:37 借雾于【下路兵线与树林带】布下假眼(存活361s)</div><div class="tl-action-item">27:59 爆发 5v5 团战（阵亡，交换 4:4，经济 +3529）</div><div class="tl-action-item">30:46 交出 TP 传送（起点：下路莲花/双生门角）</div><div class="tl-action-item">31:18 于【己方主野区】布下假眼(仅活104s被反)</div></div>
+                          <div class="tl-objs">地图塔盾变化：23:02 击杀肉山 · 23:45 摧毁敌方下路一塔 · 31:11 击杀魔方 · 31:46 摧毁敌方上路一塔</div>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -814,20 +1173,88 @@
                       <span class="verdict-pill vp-mid">终局高压交锋</span>
                     </div>
 
-                    <div class="tl-3col">
-                      <div class="tl-box tl-should">
-                        <div class="tl-box-lbl">本时段应该干什么（标准剧本）</div>
-                        <p>后期高地决胜阶段：每次死亡读秒长达 60~80 秒，你的命和买活就是高地防线！站位死守高地塔后侧阴影，把保命装快捷键备在手边，绝不踏出高地台阶追残血或排高地外真眼。</p>
-                      </div>
-                      <div class="tl-box tl-actual">
-                        <div class="tl-box-lbl">你实际在干什么（.dem 轨迹还原）</div>
-                        <p class="tl-act-sum">主要活动区域：下路兵线与树林带 (33%)、上路兵线与树林带 (22%)；期间战绩 1杀/2死（团战参战 3/3 波）；补刀 +22（有效收线 2m / 闲逛空窗 0m）；布下假眼 3 颗、真眼 5 颗、开雾 0 次。</p>
-                        <div class="tl-action-list"><div class="tl-action-item">32:47 交出 TP 传送（起点：下路兵线与树林带）</div><div class="tl-action-item">34:19 于【上路兵线与树林带】布下假眼(存活360s)</div><div class="tl-action-item">35:18 做出关键装【Eul的神圣法杖(吹风)】</div><div class="tl-action-item">35:39 爆发 5v5 团战（参战存活，交换 2:3，经济 +3854）</div><div class="tl-action-item">37:06 于【下路兵线与树林带】布下假眼(仅活40s被反)</div><div class="tl-action-item">37:51 于【己方主野区】布下假眼(存活360s)</div><div class="tl-action-item">38:57 爆发 5v5 团战（阵亡，交换 4:0，经济 -4980）</div><div class="tl-action-item">40:05 交出 TP 传送（起点：夜魇高地/基地）</div></div>
-                        <div class="tl-objs">地图塔盾变化：34:10 摧毁敌方下路二塔 · 34:16 击杀肉山 · 34:46 摧毁己方中路高地塔 · 34:53 摧毁己方中路远程兵营 · 35:09 摧毁己方中路近战兵营</div>
-                      </div>
-                      <div class="tl-box tl-critique">
-                        <div class="tl-box-lbl">是否合理有用（教练评判）</div>
-                        <p>终局阶段参战 3 波、阵亡 2 次（经济变动 -12091），重点复盘下方显微镜中的决胜团保命装与目标选择。</p>
+                    <div class="tl-body-with-map">
+                      <div class="tl-map-col">
+    <div class="minimap-widget ch-minimap-widget" data-map-id="9173528142-ch6">
+      <div class="minimap-toolbar ch-map-toolbar">
+        <span class="minimap-caption">本段地图 · 32:00–41:34</span>
+        <div class="layer-pills">
+          <button type="button" class="lp-btn active" onclick="filterMapLayer('9173528142-ch6','all',this)">全部</button>
+          <button type="button" class="lp-btn" onclick="filterMapLayer('9173528142-ch6','heat',this)">热区</button>
+          <button type="button" class="lp-btn" onclick="filterMapLayer('9173528142-ch6','ka',this)">击杀(5)</button>
+          <button type="button" class="lp-btn" onclick="filterMapLayer('9173528142-ch6','vision',this)">眼(8)</button>
+          <button type="button" class="lp-btn" onclick="filterMapLayer('9173528142-ch6','death',this)">死(2)</button>
+        </div>
+      </div>
+      <div class="minimap-frame ch-minimap-frame">
+        <svg viewBox="0 0 320 320" class="minimap-svg" role="img" aria-label="阶段 06 战术地形沙盘">
+          <defs>
+            <clipPath id="mclip-9173528142-ch6">
+              <rect x="0" y="0" width="320" height="320" rx="12"/>
+            </clipPath>
+            <filter id="heat-blur-9173528142-ch6" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="5.5"/>
+            </filter>
+            <filter id="pin-drop-9173528142-ch6" x="-35%" y="-35%" width="170%" height="170%">
+              <feDropShadow dx="0" dy="1.2" stdDeviation="1.4" flood-color="#020617" flood-opacity="0.76"/>
+            </filter>
+          </defs>
+          <g clip-path="url(#mclip-9173528142-ch6)">
+            <rect x="0" y="0" width="320" height="320" fill="#1e293b"/>
+            <image href="../assets/dota_map_740.webp" x="0" y="0" width="320" height="320" preserveAspectRatio="xMidYMid slice"/>
+            <rect x="0" y="0" width="320" height="320" fill="rgba(15, 23, 42, 0.08)"/>
+
+            <!-- Phase Thermal Activity Heatmap -->
+            <g class="mlayer mlayer-heat" filter="url(#heat-blur-9173528142-ch6)"><circle cx="231.8" cy="163.8" r="19.0" fill="rgba(249, 115, 22, 0.7)"/><circle cx="254.5" cy="88.2" r="14.2" fill="rgba(250, 204, 21, 0.51)"/><circle cx="277.2" cy="88.2" r="13.4" fill="rgba(250, 204, 21, 0.48)"/><circle cx="209.1" cy="12.6" r="12.6" fill="rgba(250, 204, 21, 0.44)"/><circle cx="292.3" cy="88.2" r="12.6" fill="rgba(250, 204, 21, 0.44)"/><circle cx="299.8" cy="88.2" r="12.6" fill="rgba(250, 204, 21, 0.44)"/><circle cx="292.3" cy="80.6" r="11.8" fill="rgba(34, 211, 238, 0.41)"/><circle cx="262.0" cy="156.2" r="11.8" fill="rgba(34, 211, 238, 0.41)"/><circle cx="277.2" cy="156.2" r="11.8" fill="rgba(34, 211, 238, 0.41)"/><circle cx="292.3" cy="110.9" r="11.0" fill="rgba(34, 211, 238, 0.38)"/><circle cx="307.4" cy="239.4" r="11.0" fill="rgba(34, 211, 238, 0.38)"/><circle cx="201.6" cy="5.0" r="11.0" fill="rgba(34, 211, 238, 0.38)"/><circle cx="224.3" cy="42.8" r="11.0" fill="rgba(34, 211, 238, 0.38)"/><circle cx="163.8" cy="35.3" r="11.0" fill="rgba(34, 211, 238, 0.38)"/><circle cx="254.5" cy="65.5" r="11.0" fill="rgba(34, 211, 238, 0.38)"/><circle cx="178.9" cy="126.0" r="11.0" fill="rgba(34, 211, 238, 0.38)"/><circle cx="284.7" cy="239.4" r="10.2" fill="rgba(34, 211, 238, 0.35)"/><circle cx="246.9" cy="58.0" r="10.2" fill="rgba(34, 211, 238, 0.35)"/><circle cx="224.3" cy="35.3" r="10.2" fill="rgba(34, 211, 238, 0.35)"/><circle cx="246.9" cy="73.1" r="10.2" fill="rgba(34, 211, 238, 0.35)"/><circle cx="246.9" cy="80.6" r="10.2" fill="rgba(34, 211, 238, 0.35)"/><circle cx="186.5" cy="216.7" r="10.2" fill="rgba(34, 211, 238, 0.35)"/><circle cx="118.4" cy="216.7" r="10.2" fill="rgba(34, 211, 238, 0.35)"/><circle cx="254.5" cy="163.8" r="10.2" fill="rgba(34, 211, 238, 0.35)"/><circle cx="292.3" cy="50.4" r="10.2" fill="rgba(34, 211, 238, 0.35)"/><circle cx="269.6" cy="133.5" r="9.4" fill="rgba(34, 211, 238, 0.32)"/><circle cx="239.4" cy="171.3" r="9.4" fill="rgba(34, 211, 238, 0.32)"/><circle cx="231.8" cy="20.2" r="9.4" fill="rgba(34, 211, 238, 0.32)"/><circle cx="231.8" cy="35.3" r="9.4" fill="rgba(34, 211, 238, 0.32)"/><circle cx="148.7" cy="5.0" r="9.4" fill="rgba(34, 211, 238, 0.32)"/><circle cx="277.2" cy="80.6" r="9.4" fill="rgba(34, 211, 238, 0.32)"/><circle cx="284.7" cy="73.1" r="9.4" fill="rgba(34, 211, 238, 0.32)"/><circle cx="284.7" cy="88.2" r="9.4" fill="rgba(34, 211, 238, 0.32)"/><circle cx="307.4" cy="95.7" r="9.4" fill="rgba(34, 211, 238, 0.32)"/><circle cx="269.6" cy="95.7" r="9.4" fill="rgba(34, 211, 238, 0.32)"/><circle cx="216.7" cy="171.3" r="9.4" fill="rgba(34, 211, 238, 0.32)"/><circle cx="178.9" cy="224.3" r="9.4" fill="rgba(34, 211, 238, 0.32)"/><circle cx="178.9" cy="216.7" r="9.4" fill="rgba(34, 211, 238, 0.32)"/><circle cx="133.5" cy="103.3" r="9.4" fill="rgba(34, 211, 238, 0.32)"/><circle cx="133.5" cy="88.2" r="9.4" fill="rgba(34, 211, 238, 0.32)"/><circle cx="262.0" cy="163.8" r="9.4" fill="rgba(34, 211, 238, 0.32)"/><circle cx="277.2" cy="126.0" r="8.6" fill="rgba(34, 211, 238, 0.28)"/><circle cx="239.4" cy="141.1" r="8.6" fill="rgba(34, 211, 238, 0.28)"/><circle cx="231.8" cy="156.2" r="8.6" fill="rgba(34, 211, 238, 0.28)"/><circle cx="239.4" cy="178.9" r="8.6" fill="rgba(34, 211, 238, 0.28)"/><circle cx="246.9" cy="186.5" r="8.6" fill="rgba(34, 211, 238, 0.28)"/><circle cx="262.0" cy="209.1" r="8.6" fill="rgba(34, 211, 238, 0.28)"/><circle cx="284.7" cy="231.8" r="8.6" fill="rgba(34, 211, 238, 0.28)"/></g>
+            <g class="mlayer mlayer-heat"><circle cx="231.8" cy="163.8" r="11" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="1.2" stroke-dasharray="2.5,2" data-tip="本段头号活动重心 · 下路兵线与树林带 (33%)"><title>本段头号活动重心 · 下路兵线与树林带 (33%)</title></circle></g>
+            <!-- Vision Work (Sentries + Observers) -->
+            <g class="mlayer mlayer-vision"><g class="ch-pin" data-tip="真眼 32:08 · 下路兵线与树林带" filter="url(#pin-drop-9173528142-ch6)"><rect x="248.1" y="139.7" width="7.8" height="7.8" rx="1.5" fill="#38bdf8" stroke="#0f172a" stroke-width="1.3" transform="rotate(45 252.0 143.6)"/><title>真眼 32:08 · 下路兵线与树林带</title></g><g class="ch-pin" data-tip="真眼 34:14 · 上路兵线与树林带" filter="url(#pin-drop-9173528142-ch6)"><rect x="101.4" y="3.7" width="7.8" height="7.8" rx="1.5" fill="#38bdf8" stroke="#0f172a" stroke-width="1.3" transform="rotate(45 105.3 7.6)"/><title>真眼 34:14 · 上路兵线与树林带</title></g><g class="ch-pin" data-tip="真眼 36:06 · 下路兵线与树林带" filter="url(#pin-drop-9173528142-ch6)"><rect x="269.7" y="87.6" width="7.8" height="7.8" rx="1.5" fill="#38bdf8" stroke="#0f172a" stroke-width="1.3" transform="rotate(45 273.6 91.5)"/><title>真眼 36:06 · 下路兵线与树林带</title></g><g class="ch-pin" data-tip="真眼 37:44 · 己方主野区" filter="url(#pin-drop-9173528142-ch6)"><rect x="135.7" y="95.9" width="7.8" height="7.8" rx="1.5" fill="#38bdf8" stroke="#0f172a" stroke-width="1.3" transform="rotate(45 139.6 99.8)"/><title>真眼 37:44 · 己方主野区</title></g><g class="ch-pin" data-tip="真眼 39:11 · 敌方主野区(天辉)" filter="url(#pin-drop-9173528142-ch6)"><rect x="168.7" y="205.5" width="7.8" height="7.8" rx="1.5" fill="#38bdf8" stroke="#0f172a" stroke-width="1.3" transform="rotate(45 172.6 209.4)"/><title>真眼 39:11 · 敌方主野区(天辉)</title></g><g class="ch-pin" data-tip="假眼 34:19 · 上路兵线与树林带 | 存活360s"><circle cx="101.5" cy="5.0" r="17" fill="rgba(250, 204, 21, 0.14)" stroke="rgba(250, 204, 21, 0.65)" stroke-width="1.1" stroke-dasharray="3,2.5"/><circle cx="101.5" cy="5.0" r="6.0" fill="#facc15" stroke="#ffffff" stroke-width="1.6" filter="url(#pin-drop-9173528142-ch6)"/><circle cx="101.5" cy="5.0" r="2.2" fill="#0f172a"/><title>假眼 34:19 · 上路兵线与树林带 | 存活360s</title></g><g class="ch-pin" data-tip="假眼 37:06 · 下路兵线与树林带 | 仅活40s被神谕者反掉" filter="url(#pin-drop-9173528142-ch6)"><circle cx="135.3" cy="244.2" r="6.8" fill="#f43f5e" stroke="#ffffff" stroke-width="1.7"/><text x="135.3" y="247.39999999999998" font-size="9.5" fill="#ffffff" text-anchor="middle" font-weight="800">×</text><title>假眼 37:06 · 下路兵线与树林带 | 仅活40s被神谕者反掉</title></g><g class="ch-pin" data-tip="假眼 37:51 · 己方主野区 | 存活高存活"><circle cx="129.5" cy="105.8" r="17" fill="rgba(250, 204, 21, 0.14)" stroke="rgba(250, 204, 21, 0.65)" stroke-width="1.1" stroke-dasharray="3,2.5"/><circle cx="129.5" cy="105.8" r="6.0" fill="#facc15" stroke="#ffffff" stroke-width="1.6" filter="url(#pin-drop-9173528142-ch6)"/><circle cx="129.5" cy="105.8" r="2.2" fill="#0f172a"/><title>假眼 37:51 · 己方主野区 | 存活高存活</title></g></g>
+            <!-- Tactical Nodes (Smoke / Wisdom / Rune / Lotus / Gate) -->
+            <g class="mlayer mlayer-node"></g>
+            <!-- Kills & Assisted Kills -->
+            <g class="mlayer mlayer-ka"><g class="ch-pin" data-tip="参战助攻 35:59 · 击败【斧王】" filter="url(#pin-drop-9173528142-ch6)"><circle cx="280.2" cy="103.6" r="6.1" fill="#059669" stroke="#d1fae5" stroke-width="1.5"/><text x="280.2" y="106.6" font-size="8.8" fill="#ffffff" text-anchor="middle" font-weight="800">+</text><title>参战助攻 35:59 · 击败【斧王】</title></g><g class="ch-pin" data-tip="参战助攻 36:01 · 击败【全能骑士】" filter="url(#pin-drop-9173528142-ch6)"><circle cx="292.5" cy="106.6" r="6.1" fill="#059669" stroke="#d1fae5" stroke-width="1.5"/><text x="292.5" y="109.6" font-size="8.8" fill="#ffffff" text-anchor="middle" font-weight="800">+</text><title>参战助攻 36:01 · 击败【全能骑士】</title></g><g class="ch-pin" data-tip="参战助攻 36:04 · 击败【圣堂刺客】" filter="url(#pin-drop-9173528142-ch6)"><circle cx="274.1" cy="100.3" r="6.1" fill="#059669" stroke="#d1fae5" stroke-width="1.5"/><text x="274.1" y="103.3" font-size="8.8" fill="#ffffff" text-anchor="middle" font-weight="800">+</text><title>参战助攻 36:04 · 击败【圣堂刺客】</title></g><g class="ch-pin" data-tip="参战助攻 36:16 · 击败【圣堂刺客】" filter="url(#pin-drop-9173528142-ch6)"><circle cx="248.9" cy="96.3" r="6.1" fill="#059669" stroke="#d1fae5" stroke-width="1.5"/><text x="248.9" y="99.3" font-size="8.8" fill="#ffffff" text-anchor="middle" font-weight="800">+</text><title>参战助攻 36:16 · 击败【圣堂刺客】</title></g><g class="ch-pin" data-tip="击杀 37:14 · 击败【食人魔魔法师】" filter="url(#pin-drop-9173528142-ch6)"><circle cx="112.1" cy="211.1" r="10.5" fill="rgba(16, 185, 129, 0.25)"/><circle cx="112.1" cy="211.1" r="6.8" fill="#10b981" stroke="#ffffff" stroke-width="1.7"/><text x="112.1" y="214.2" font-size="8.6" fill="#ffffff" text-anchor="middle" font-weight="900">K</text><title>击杀 37:14 · 击败【食人魔魔法师】</title></g></g>
+            <!-- Deaths -->
+            <g class="mlayer mlayer-death"><g class="ch-pin" data-tip="阵亡 39:16 · 被【圣堂刺客】击杀 (做眼≤20s被抓)" filter="url(#pin-drop-9173528142-ch6)"><circle cx="182.7" cy="217.4" r="11.2" fill="none" stroke="#fb7185" stroke-width="1.4" stroke-dasharray="2.5,2"/><circle cx="182.7" cy="217.4" r="6.8" fill="#0f172a" stroke="#fb7185" stroke-width="1.7"/><line x1="180.0" y1="214.70000000000002" x2="185.39999999999998" y2="220.1" stroke="#fda4af" stroke-width="2.0" stroke-linecap="round"/><line x1="185.39999999999998" y1="214.70000000000002" x2="180.0" y2="220.1" stroke="#fda4af" stroke-width="2.0" stroke-linecap="round"/><title>阵亡 39:16 · 被【圣堂刺客】击杀 (做眼≤20s被抓)</title></g><g class="ch-pin" data-tip="阵亡 40:27 · 被【斧王】击杀" filter="url(#pin-drop-9173528142-ch6)"><circle cx="279.2" cy="159.2" r="6.8" fill="#0f172a" stroke="#fb7185" stroke-width="1.7"/><line x1="276.5" y1="156.5" x2="281.9" y2="161.89999999999998" stroke="#fda4af" stroke-width="2.0" stroke-linecap="round"/><line x1="281.9" y1="156.5" x2="276.5" y2="161.89999999999998" stroke="#fda4af" stroke-width="2.0" stroke-linecap="round"/><title>阵亡 40:27 · 被【斧王】击杀</title></g></g>
+            
+
+            <!-- Corner Orientation Badges -->
+            <rect x="8" y="8" width="96" height="20" rx="5" fill="rgba(15,23,42,0.76)"/>
+            <text x="56" y="21.5" font-size="10.2" fill="#f8fafc" text-anchor="middle" font-weight="600">己方·夜魇(右上)</text>
+            <rect x="8" y="292" width="40" height="19" rx="5" fill="rgba(15,23,42,0.74)"/>
+            <text x="28" y="304.8" font-size="10" fill="#4ade80" text-anchor="middle" font-weight="700">天辉</text>
+            <rect x="272" y="8" width="40" height="19" rx="5" fill="rgba(15,23,42,0.74)"/>
+            <text x="292" y="20.8" font-size="10" fill="#fb7185" text-anchor="middle" font-weight="700">夜魇</text>
+          </g>
+        </svg>
+      </div>
+      <div class="ch-map-live-tip">悬停地图标记查看秒级事件详情</div>
+      <div class="minimap-legend-html ch-map-legend">
+        <span><i class="lg-dot lg-heat"></i>活动热区</span>
+        <span><i class="lg-dot lg-kill"></i>击杀/助攻</span>
+        <span><i class="lg-dot lg-obs"></i>假眼</span>
+        <span><i class="lg-dot lg-sen"></i>真眼</span>
+        <span><i class="lg-dot lg-node"></i>雾/符/莲</span>
+        <span><i class="lg-dot lg-death"></i>阵亡</span>
+      </div>
+    </div>
+    </div>
+                      <div class="tl-narrative-col">
+                        <div class="tl-top-pair">
+                          <div class="tl-box tl-should">
+                            <div class="tl-box-lbl">🎯 本时段应该干什么（标准剧本）</div>
+                            <p>后期高地决胜阶段：每次死亡读秒长达 60~80 秒，你的命和买活就是高地防线！站位死守高地塔后侧阴影，把保命装快捷键备在手边，绝不踏出高地台阶追残血或排高地外真眼。</p>
+                          </div>
+                          <div class="tl-box tl-critique">
+                            <div class="tl-box-lbl">⚖️ 是否合理有用（教练评判）</div>
+                            <p>终局阶段参战 3 波、阵亡 2 次（经济变动 -12091），重点复盘下方显微镜中的决胜团保命装与目标选择。</p>
+                          </div>
+                        </div>
+                        <div class="tl-box tl-actual">
+                          <div class="tl-box-lbl">📍 你实际在干什么（.dem 轨迹与地图事件还原）</div>
+                          <p class="tl-act-sum">主要活动区域：下路兵线与树林带 (33%)、上路兵线与树林带 (22%)；期间战绩 1杀/2死（团战参战 3/3 波）；补刀 +22（有效收线 2m / 闲逛空窗 0m）；布下假眼 3 颗、真眼 5 颗、开雾 0 次。</p>
+                          <div class="tl-action-grid"><div class="tl-action-item">32:47 交出 TP 传送（起点：下路兵线与树林带）</div><div class="tl-action-item">34:19 于【上路兵线与树林带】布下假眼(存活360s)</div><div class="tl-action-item">35:18 做出关键装【Eul的神圣法杖(吹风)】</div><div class="tl-action-item">35:39 爆发 5v5 团战（参战存活，交换 2:3，经济 +3854）</div><div class="tl-action-item">37:06 于【下路兵线与树林带】布下假眼(仅活40s被反)</div><div class="tl-action-item">37:51 于【己方主野区】布下假眼(存活360s)</div><div class="tl-action-item">38:57 爆发 5v5 团战（阵亡，交换 4:0，经济 -4980）</div><div class="tl-action-item">40:05 交出 TP 传送（起点：夜魇高地/基地）</div></div>
+                          <div class="tl-objs">地图塔盾变化：34:10 摧毁敌方下路二塔 · 34:16 击杀肉山 · 34:46 摧毁己方中路高地塔 · 34:53 摧毁己方中路远程兵营 · 35:09 摧毁己方中路近战兵营</div>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -1365,6 +1792,24 @@ function filterMapLayer(matchId, layer, btn) {
     }
   });
 }
+document.addEventListener('DOMContentLoaded', function() {
+  document.querySelectorAll('.ch-minimap-widget').forEach(function(widget) {
+    const tipBox = widget.querySelector('.ch-map-live-tip');
+    if (!tipBox) return;
+    const defaultTxt = tipBox.textContent;
+    widget.querySelectorAll('[data-tip]').forEach(function(pin) {
+      pin.style.cursor = 'pointer';
+      pin.addEventListener('mouseenter', function() {
+        tipBox.textContent = '📍 ' + pin.getAttribute('data-tip');
+        tipBox.classList.add('is-active');
+      });
+      pin.addEventListener('mouseleave', function() {
+        tipBox.textContent = defaultTxt;
+        tipBox.classList.remove('is-active');
+      });
+    });
+  });
+});
 
 function switchAuditTab(mode, btn) {
   btn.parentElement.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));

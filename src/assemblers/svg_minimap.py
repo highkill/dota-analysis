@@ -7,7 +7,7 @@ from __future__ import annotations
 import html
 from typing import List, Tuple
 
-from src.features.entities import MacroState, MatchFeatureBundle
+from src.features.entities import MacroState, MatchFeatureBundle, TimelineChapter
 from src.features.map_geometry import CLIFF_WARD_PILLARS
 from src.strategies.base import fmt_clock
 
@@ -180,6 +180,203 @@ def render_tactical_minimap_svg(
         <span><i class="lg-dot lg-deward"></i>被秒反假眼</span>
         <span><i class="lg-dot lg-sen"></i>排眼真眼</span>
         <span><i class="lg-dot lg-death"></i>阵亡坐标</span>
+      </div>
+    </div>
+    """
+
+
+def render_chapter_minimap_svg(
+    fb: MatchFeatureBundle,
+    ch: TimelineChapter,
+    map_image_href: str = "../assets/dota_map_740.webp",
+) -> str:
+    """Render a per-chapter (`[start_sec, end_sec)`) tactical minimap showing phase heatmap, kills/assists, deaths, wards & tactical nodes."""
+    map_id = f"{fb.match_id}-ch{ch.chapter_index}"
+    href_esc = html.escape(map_image_href)
+    side_badge = "己方·天辉(左下)" if fb.is_radiant else "己方·夜魇(右上)"
+    range_lbl = f"{fmt_clock(ch.start_sec)}–{fmt_clock(ch.end_sec)}"
+
+    # 1. Per-chapter thermal activity heatmap
+    heat_blobs: List[str] = []
+    hotspot_beacon = ""
+    if ch.heatmap_cells:
+        max_w = max(1, max(int(c.get("weight", 1)) for c in ch.heatmap_cells))
+        for idx_c, c in enumerate(ch.heatmap_cells):
+            sx, sy = _grid_to_svg(float(c["x"]), float(c["y"]))
+            ratio = min(1.0, int(c.get("weight", 1)) / max_w)
+            rad = round(7.0 + ratio * 12.0, 1)
+            alpha = round(0.22 + ratio * 0.48, 2)
+            if ratio >= 0.72:
+                rgb = "249, 115, 22"
+            elif ratio >= 0.42:
+                rgb = "250, 204, 21"
+            else:
+                rgb = "34, 211, 238"
+            heat_blobs.append(f'<circle cx="{sx}" cy="{sy}" r="{rad}" fill="rgba({rgb}, {alpha})"/>')
+            if idx_c == 0:
+                top_z = ch.primary_zones_cn[0] if ch.primary_zones_cn else "本段核心驻留区"
+                tip_hot = f"本段头号活动重心 · {top_z}"
+                hotspot_beacon = (
+                    f'<circle cx="{sx}" cy="{sy}" r="11" fill="none" stroke="rgba(255,255,255,0.75)" '
+                    f'stroke-width="1.2" stroke-dasharray="2.5,2" data-tip="{html.escape(tip_hot)}">'
+                    f'<title>{html.escape(tip_hot)}</title></circle>'
+                )
+
+    # 2. Spatial event pins
+    obs_marks: List[str] = []
+    sen_marks: List[str] = []
+    ka_marks: List[str] = []
+    death_marks: List[str] = []
+    node_marks: List[str] = []
+
+    for ev in ch.map_events:
+        kind = str(ev.get("kind", ""))
+        sx, sy = _grid_to_svg(float(ev.get("x", 128.0)), float(ev.get("y", 128.0)))
+        tip = str(ev.get("label", ""))
+        tip_esc = html.escape(tip)
+
+        if kind == "obs":
+            if ev.get("dewarded"):
+                obs_marks.append(
+                    f'<g class="ch-pin" data-tip="{tip_esc}" filter="url(#pin-drop-{map_id})">'
+                    f'<circle cx="{sx}" cy="{sy}" r="6.8" fill="#f43f5e" stroke="#ffffff" stroke-width="1.7"/>'
+                    f'<text x="{sx}" y="{sy+3.2}" font-size="9.5" fill="#ffffff" text-anchor="middle" font-weight="800">×</text>'
+                    f'<title>{tip_esc}</title></g>'
+                )
+            else:
+                halo_stroke = "rgba(167, 139, 250, 0.85)" if ev.get("smoke_ward") else "rgba(250, 204, 21, 0.65)"
+                obs_marks.append(
+                    f'<g class="ch-pin" data-tip="{tip_esc}">'
+                    f'<circle cx="{sx}" cy="{sy}" r="17" fill="rgba(250, 204, 21, 0.14)" stroke="{halo_stroke}" stroke-width="1.1" stroke-dasharray="3,2.5"/>'
+                    f'<circle cx="{sx}" cy="{sy}" r="6.0" fill="#facc15" stroke="#ffffff" stroke-width="1.6" filter="url(#pin-drop-{map_id})"/>'
+                    f'<circle cx="{sx}" cy="{sy}" r="2.2" fill="#0f172a"/>'
+                    f'<title>{tip_esc}</title></g>'
+                )
+        elif kind == "sen":
+            sen_marks.append(
+                f'<g class="ch-pin" data-tip="{tip_esc}" filter="url(#pin-drop-{map_id})">'
+                f'<rect x="{sx-3.9:.1f}" y="{sy-3.9:.1f}" width="7.8" height="7.8" rx="1.5" fill="#38bdf8" stroke="#0f172a" stroke-width="1.3" '
+                f'transform="rotate(45 {sx} {sy})"/>'
+                f'<title>{tip_esc}</title></g>'
+            )
+        elif kind == "kill":
+            ka_marks.append(
+                f'<g class="ch-pin" data-tip="{tip_esc}" filter="url(#pin-drop-{map_id})">'
+                f'<circle cx="{sx}" cy="{sy}" r="10.5" fill="rgba(16, 185, 129, 0.25)"/>'
+                f'<circle cx="{sx}" cy="{sy}" r="6.8" fill="#10b981" stroke="#ffffff" stroke-width="1.7"/>'
+                f'<text x="{sx}" y="{sy+3.1}" font-size="8.6" fill="#ffffff" text-anchor="middle" font-weight="900">K</text>'
+                f'<title>{tip_esc}</title></g>'
+            )
+        elif kind == "assist":
+            ka_marks.append(
+                f'<g class="ch-pin" data-tip="{tip_esc}" filter="url(#pin-drop-{map_id})">'
+                f'<circle cx="{sx}" cy="{sy}" r="6.1" fill="#059669" stroke="#d1fae5" stroke-width="1.5"/>'
+                f'<text x="{sx}" y="{sy+3.0}" font-size="8.8" fill="#ffffff" text-anchor="middle" font-weight="800">+</text>'
+                f'<title>{tip_esc}</title></g>'
+            )
+        elif kind == "death":
+            warn_ring = (
+                f'<circle cx="{sx}" cy="{sy}" r="11.2" fill="none" stroke="#fb7185" stroke-width="1.4" stroke-dasharray="2.5,2"/>'
+                if ev.get("warn")
+                else ""
+            )
+            death_marks.append(
+                f'<g class="ch-pin" data-tip="{tip_esc}" filter="url(#pin-drop-{map_id})">'
+                f'{warn_ring}'
+                f'<circle cx="{sx}" cy="{sy}" r="6.8" fill="#0f172a" stroke="#fb7185" stroke-width="1.7"/>'
+                f'<line x1="{sx-2.7}" y1="{sy-2.7}" x2="{sx+2.7}" y2="{sy+2.7}" stroke="#fda4af" stroke-width="2.0" stroke-linecap="round"/>'
+                f'<line x1="{sx+2.7}" y1="{sy-2.7}" x2="{sx-2.7}" y2="{sy+2.7}" stroke="#fda4af" stroke-width="2.0" stroke-linecap="round"/>'
+                f'<title>{tip_esc}</title></g>'
+            )
+        elif kind == "action":
+            sub = str(ev.get("subkind", "node"))
+            short_ch = html.escape(str(ev.get("short", "节"))[:1])
+            bg_map = {
+                "smoke": "#8b5cf6",
+                "wisdom": "#f59e0b",
+                "rune": "#0ea5e9",
+                "lotus": "#ec4899",
+                "gate": "#6366f1",
+            }
+            bg = bg_map.get(sub, "#6366f1")
+            node_marks.append(
+                f'<g class="ch-pin" data-tip="{tip_esc}" filter="url(#pin-drop-{map_id})">'
+                f'<rect x="{sx-6.5:.1f}" y="{sy-6.5:.1f}" width="13" height="13" rx="4" fill="{bg}" stroke="#ffffff" stroke-width="1.4"/>'
+                f'<text x="{sx}" y="{sy+3.1}" font-size="8.4" fill="#ffffff" text-anchor="middle" font-weight="800">{short_ch}</text>'
+                f'<title>{tip_esc}</title></g>'
+            )
+
+    vis_total = len(obs_marks) + len(sen_marks)
+    ka_total = len(ka_marks)
+    death_total = len(death_marks)
+    empty_overlay = ""
+    if not heat_blobs and not (vis_total + ka_total + death_total + len(node_marks)):
+        empty_overlay = (
+            '<rect x="52" y="142" width="216" height="34" rx="8" fill="rgba(15,23,42,0.78)"/>'
+            '<text x="160" y="163" font-size="11.5" fill="#e2e8f0" text-anchor="middle">本段无特殊坐标点位记录</text>'
+        )
+
+    return f"""
+    <div class="minimap-widget ch-minimap-widget" data-map-id="{map_id}">
+      <div class="minimap-toolbar ch-map-toolbar">
+        <span class="minimap-caption">本段地图 · {range_lbl}</span>
+        <div class="layer-pills">
+          <button type="button" class="lp-btn active" onclick="filterMapLayer('{map_id}','all',this)">全部</button>
+          <button type="button" class="lp-btn" onclick="filterMapLayer('{map_id}','heat',this)">热区</button>
+          <button type="button" class="lp-btn" onclick="filterMapLayer('{map_id}','ka',this)">击杀({ka_total})</button>
+          <button type="button" class="lp-btn" onclick="filterMapLayer('{map_id}','vision',this)">眼({vis_total})</button>
+          <button type="button" class="lp-btn" onclick="filterMapLayer('{map_id}','death',this)">死({death_total})</button>
+        </div>
+      </div>
+      <div class="minimap-frame ch-minimap-frame">
+        <svg viewBox="0 0 320 320" class="minimap-svg" role="img" aria-label="阶段 0{ch.chapter_index} 战术地形沙盘">
+          <defs>
+            <clipPath id="mclip-{map_id}">
+              <rect x="0" y="0" width="320" height="320" rx="12"/>
+            </clipPath>
+            <filter id="heat-blur-{map_id}" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="5.5"/>
+            </filter>
+            <filter id="pin-drop-{map_id}" x="-35%" y="-35%" width="170%" height="170%">
+              <feDropShadow dx="0" dy="1.2" stdDeviation="1.4" flood-color="#020617" flood-opacity="0.76"/>
+            </filter>
+          </defs>
+          <g clip-path="url(#mclip-{map_id})">
+            <rect x="0" y="0" width="320" height="320" fill="#1e293b"/>
+            <image href="{href_esc}" x="0" y="0" width="320" height="320" preserveAspectRatio="xMidYMid slice"/>
+            <rect x="0" y="0" width="320" height="320" fill="rgba(15, 23, 42, 0.08)"/>
+
+            <!-- Phase Thermal Activity Heatmap -->
+            <g class="mlayer mlayer-heat" filter="url(#heat-blur-{map_id})">{''.join(heat_blobs)}</g>
+            <g class="mlayer mlayer-heat">{hotspot_beacon}</g>
+            <!-- Vision Work (Sentries + Observers) -->
+            <g class="mlayer mlayer-vision">{''.join(sen_marks)}{''.join(obs_marks)}</g>
+            <!-- Tactical Nodes (Smoke / Wisdom / Rune / Lotus / Gate) -->
+            <g class="mlayer mlayer-node">{''.join(node_marks)}</g>
+            <!-- Kills & Assisted Kills -->
+            <g class="mlayer mlayer-ka">{''.join(ka_marks)}</g>
+            <!-- Deaths -->
+            <g class="mlayer mlayer-death">{''.join(death_marks)}</g>
+            {empty_overlay}
+
+            <!-- Corner Orientation Badges -->
+            <rect x="8" y="8" width="96" height="20" rx="5" fill="rgba(15,23,42,0.76)"/>
+            <text x="56" y="21.5" font-size="10.2" fill="#f8fafc" text-anchor="middle" font-weight="600">{side_badge}</text>
+            <rect x="8" y="292" width="40" height="19" rx="5" fill="rgba(15,23,42,0.74)"/>
+            <text x="28" y="304.8" font-size="10" fill="#4ade80" text-anchor="middle" font-weight="700">天辉</text>
+            <rect x="272" y="8" width="40" height="19" rx="5" fill="rgba(15,23,42,0.74)"/>
+            <text x="292" y="20.8" font-size="10" fill="#fb7185" text-anchor="middle" font-weight="700">夜魇</text>
+          </g>
+        </svg>
+      </div>
+      <div class="ch-map-live-tip">悬停地图标记查看秒级事件详情</div>
+      <div class="minimap-legend-html ch-map-legend">
+        <span><i class="lg-dot lg-heat"></i>活动热区</span>
+        <span><i class="lg-dot lg-kill"></i>击杀/助攻</span>
+        <span><i class="lg-dot lg-obs"></i>假眼</span>
+        <span><i class="lg-dot lg-sen"></i>真眼</span>
+        <span><i class="lg-dot lg-node"></i>雾/符/莲</span>
+        <span><i class="lg-dot lg-death"></i>阵亡</span>
       </div>
     </div>
     """
