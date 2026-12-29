@@ -33,6 +33,7 @@ from src.features.map_geometry import (
     is_in_enemy_half,
     is_pull_or_camp_block_zone,
 )
+from src.features.narrative_builder import NarrativeFeatureExtractor
 from src.ingestion.models import DataTier, RawMatchBundle, RawPlayerRecord
 from src.storage import classify_queue_category, infer_player_role
 
@@ -141,6 +142,7 @@ class FeatureBuilder:
     ) -> None:
         self.ahead_threshold = ahead_threshold
         self.deficit_threshold = deficit_threshold
+        self.narrative_extractor = NarrativeFeatureExtractor()
 
     def _macro_state_for_adv(self, our_adv: int) -> str:
         if our_adv >= self.ahead_threshold:
@@ -281,6 +283,9 @@ class FeatureBuilder:
         )
 
         if bundle.data_tier == DataTier.L1_BASIC:
+            feature_bundle.draft_profile = self.narrative_extractor.build_draft_profile(
+                bundle, me, teammates, enemies, feature_bundle
+            )
             return feature_bundle
 
         # Precompute our team gold advantage curve & outer T1 tower fall times
@@ -350,6 +355,17 @@ class FeatureBuilder:
         )
         feature_bundle.turning_points = self._build_turning_points(
             bundle, me, our_gold_adv_by_min, my_deaths_raw
+        )
+
+        # V3 Narrative Deep-Review Feature Entities (Draft, Chronological Chapters, Micro Play-by-Play)
+        feature_bundle.draft_profile = self.narrative_extractor.build_draft_profile(
+            bundle, me, teammates, enemies, feature_bundle
+        )
+        feature_bundle.timeline_chapters = self.narrative_extractor.build_timeline_chapters(
+            bundle, me, teammates, feature_bundle, get_adv_at_sec, format_building_cn
+        )
+        feature_bundle.micro_windows = self.narrative_extractor.build_micro_windows(
+            bundle, me, teammates, enemies, feature_bundle, get_adv_at_sec
         )
         return feature_bundle
 

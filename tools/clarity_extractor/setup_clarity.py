@@ -59,14 +59,14 @@ def _download_and_extract(url: str, dest_dir: Path, label: str) -> None:
     zip_path.unlink(missing_ok=True)
 
 
-def ensure_clarity_built() -> Path:
+def ensure_clarity_built(force_rebuild: bool = False) -> Path:
     java_exe = find_java_exe()
     if java_exe is None or not (java_exe.parent / "javac.exe").exists():
         _download_and_extract(TEMURIN_JDK21_WIN64_API, JDK_DIR, "Eclipse Temurin JDK 21 (Win64)")
         java_exe = find_java_exe()
     assert java_exe is not None, "便携版 JDK 21 安装失败"
 
-    if OUT_JAR.exists():
+    if OUT_JAR.exists() and not force_rebuild:
         return OUT_JAR
 
     mvn_cmd = find_mvn_cmd()

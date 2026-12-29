@@ -83,11 +83,14 @@ class DemIngestor:
         match_id: int,
         dem_path: Path,
         auto_setup_clarity: bool = True,
+        force_reparse: bool = False,
     ) -> Optional[Dict[str, Any]]:
         """Run Clarity 5.2.1 JAR against `dem_path` and return parsed trace dict."""
         trace_path = self.get_cached_trace_path(match_id)
-        if trace_path.exists():
-            return json.loads(trace_path.read_text(encoding="utf-8"))
+        if trace_path.exists() and not force_reparse:
+            cached = json.loads(trace_path.read_text(encoding="utf-8"))
+            if int(cached.get("schema_version", 1)) >= 2:
+                return cached
 
         jar_path = OUT_JAR
         if not jar_path.exists():
@@ -114,17 +117,28 @@ class DemIngestor:
         auto_download: bool = False,
         auto_setup_clarity: bool = False,
     ) -> RawMatchBundle:
-        """Attach L3 `.dem` tick stream & lane events to `bundle` if available; otherwise degrade gracefully."""
+        """Attach L3 `.dem` tick stream, lane events & full combat events to `bundle` if available."""
         trace_path = self.get_cached_trace_path(bundle.match_id)
         trace_data: Optional[Dict[str, Any]] = None
+        local_dem = self.find_local_dem(bundle.match_id)
 
         if trace_path.exists():
             try:
                 trace_data = json.loads(trace_path.read_text(encoding="utf-8"))
             except Exception:
                 trace_data = None
+            # Auto-upgrade v1 trace to v2 full combat trace if local .dem is available
+            if trace_data and int(trace_data.get("schema_version", 1)) < 2 and local_dem is not None:
+                try:
+                    upgraded = self.parse_dem_to_trace(
+                        bundle.match_id, local_dem, auto_setup_clarity=auto_setup_clarity, force_reparse=True
+                    )
+                    if upgraded:
+                        trace_data = upgraded
+                except Exception:
+                    pass
         else:
-            dem_file = self.find_local_dem(bundle.match_id)
+            dem_file = local_dem
             if dem_file is None and auto_download and bundle.replay_url:
                 dem_file = self.download_dem(bundle.match_id, bundle.replay_url)
             if dem_file is not None:
@@ -138,5 +152,6 @@ class DemIngestor:
         if trace_data and trace_data.get("tick_positions"):
             bundle.tick_positions = dict(trace_data["tick_positions"])
             bundle.dem_lane_events = list(trace_data.get("dem_lane_events") or [])
+            bundle.dem_combat_events = list(trace_data.get("dem_combat_events") or [])
             bundle.data_tier = DataTier.L3_DEM
         return bundle

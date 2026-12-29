@@ -113,6 +113,8 @@ class RawMatchBundle:
     tick_positions: Dict[str, List[Dict[str, Any]]] = field(default_factory=dict)
     # dem_lane_events: list of {time_sec, slot, event_type, zone, x, y, detail} (pulls, wave drags, camp blocks)
     dem_lane_events: List[Dict[str, Any]] = field(default_factory=list)
+    # dem_combat_events: full-match second-by-second {time_sec, kind: ability|item|modifier_add|smoke_break|damage|kill, ...}
+    dem_combat_events: List[Dict[str, Any]] = field(default_factory=list)
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)

@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Match 9163978230 深度战术复盘 — 天涯墨客</title>
+<title>Match 9163978230 四章深度战术复盘 — 天涯墨客</title>
 <style>
   
   * { box-sizing:border-box; }
@@ -19,7 +19,6 @@
   a { color:#4f46e5; text-decoration:none; }
   code { background:#f1f5f9; padding:2px 6px; border-radius:5px; font-size:12px; color:#334155; font-family:ui-monospace,SFMono-Regular,Consolas,monospace; }
 
-  /* Architectural White Cards */
   .surface-card, .card {
     background:#ffffff;
     border:1px solid #e5e9f0;
@@ -30,20 +29,17 @@
   }
   .card h3, .surface-card h3 { margin:0 0 14px; font-size:16px; font-weight:700; color:#0f172a; letter-spacing:-0.01em; }
 
-  /* Restrained Semantic Pills */
   .res-pill { display:inline-flex; align-items:center; padding:2px 8px; border-radius:6px; font-size:11.5px; font-weight:700; letter-spacing:0.02em; }
   .pill-win { background:#ecfdf5; color:#059669; }
   .pill-loss { background:#fff1f2; color:#e11d48; }
   .neutral-pill, .tag { display:inline-flex; align-items:center; background:#f1f5f9; color:#475569; padding:2px 9px; border-radius:6px; font-size:11.5px; font-weight:600; }
   .tier-tag { display:inline-flex; align-items:center; background:#eef2ff; color:#4f46e5; padding:2px 8px; border-radius:6px; font-size:11px; font-weight:600; }
 
-  /* Segmented Controls */
   .seg-control { display:inline-flex; background:#f1f5f9; padding:3px; border-radius:10px; gap:2px; flex-wrap:wrap; }
   .seg-btn { border:none; background:transparent; color:#64748b; padding:6px 13px; border-radius:8px; font-size:12.5px; font-weight:600; cursor:pointer; transition:all 0.15s; }
   .seg-btn:hover { color:#0f172a; }
   .seg-btn.active { background:#ffffff; color:#0f172a; box-shadow:0 1px 3px rgba(15,23,42,0.08); }
 
-  /* Match Dossier Card — Swiss 4-Column Horizontal Grid */
   .match-dossier-card {
     background:#ffffff;
     border:1px solid #e5e9f0;
@@ -54,20 +50,14 @@
     transition:border-color 0.16s ease, box-shadow 0.16s ease;
     position:relative;
   }
-  .match-dossier-card::before {
-    content:"";
-    position:absolute;
-    top:0; bottom:0; left:0;
-    width:4px;
-    background:#cbd5e1;
-  }
+  .match-dossier-card::before { content:""; position:absolute; top:0; bottom:0; left:0; width:4px; background:#cbd5e1; }
   .match-dossier-card.is-win::before { background:#10b981; }
   .match-dossier-card.is-loss::before { background:#f43f5e; }
   .match-dossier-card:hover { border-color:#cbd5e1; box-shadow:0 4px 16px -4px rgba(15,23,42,0.07); }
 
   .md-summary-grid {
     display:grid;
-    grid-template-columns:275px 235px 1fr auto;
+    grid-template-columns:285px 235px 1fr auto;
     align-items:center;
     gap:20px;
     padding:16px 20px 16px 22px;
@@ -77,7 +67,6 @@
   }
   .md-summary-grid:hover { background:#fafbfd; }
 
-  /* Col 1: Hero Portrait */
   .md-col-hero { display:flex; align-items:center; gap:13px; min-width:0; }
   .portrait-wrap { position:relative; width:78px; height:44px; flex-shrink:0; border-radius:10px; overflow:hidden; background:#1e293b; box-shadow:0 2px 8px rgba(15,23,42,0.12); }
   .hero-portrait-img { width:100%; height:100%; object-fit:cover; display:block; }
@@ -85,14 +74,13 @@
   .role-chip { position:absolute; right:4px; bottom:3px; background:rgba(15,23,42,0.82); color:#f8fafc; font-size:9.5px; font-weight:700; padding:1px 5px; border-radius:4px; line-height:1.3; }
 
   .hero-meta-stack { min-width:0; }
-  .hm-row1 { display:flex; align-items:center; gap:7px; margin-bottom:2px; }
+  .hm-row1 { display:flex; align-items:center; gap:6px; margin-bottom:2px; flex-wrap:wrap; }
   .hm-name { font-size:15.5px; font-weight:700; color:#0f172a; white-space:nowrap; }
   .hm-dur { font-size:12px; color:#64748b; font-weight:500; }
   .hm-archetype { font-size:12.5px; font-weight:600; color:#334155; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .hm-sub { font-size:11.5px; color:#94a3b8; margin-top:1px; }
   .hm-sub em { font-style:normal; color:#6366f1; font-weight:600; }
 
-  /* Col 2: KDA & 5v5 Mini Avatars */
   .md-col-kda { display:flex; flex-direction:column; gap:3px; }
   .kda-numbers { font-size:16px; font-weight:800; color:#0f172a; display:flex; align-items:baseline; gap:3px; }
   .kda-numbers i { font-style:normal; color:#cbd5e1; font-weight:400; font-size:14px; }
@@ -106,7 +94,6 @@
   .mini-hicon.is-me { border:2px solid #4f46e5; box-shadow:0 0 0 1px rgba(79,70,229,0.2); }
   .mini-hfallback { width:21px; height:21px; border-radius:5px; background:#e2e8f0; color:#475569; font-size:10px; font-weight:700; display:inline-flex; align-items:center; justify-content:center; }
 
-  /* Col 3: 7-Phase Mini Progress Bars + 2-Line Executive Takeaway */
   .md-col-scores { display:flex; flex-direction:column; gap:8px; min-width:0; }
   .pbar-grid { display:grid; grid-template-columns:repeat(7, minmax(46px, 1fr)); gap:10px; max-width:480px; }
   .pbar-top { display:flex; justify-content:space-between; align-items:baseline; font-size:11.5px; margin-bottom:3px; }
@@ -127,22 +114,22 @@
   .dot-emerald { background:#10b981; }
   .dot-amber { background:#f59e0b; }
 
-  /* Col 4: Actions */
   .md-col-actions { display:flex; align-items:center; gap:8px; flex-shrink:0; }
   .btn-expand-toggle { background:#f8fafc; border:1px solid #e2e8f0; color:#334155; padding:7px 12px; border-radius:9px; font-size:12.5px; font-weight:600; cursor:pointer; transition:all 0.14s; }
   .btn-expand-toggle:hover, .match-dossier-card.expanded .btn-expand-toggle { background:#f1f5f9; border-color:#cbd5e1; color:#0f172a; }
   .btn-jump { display:inline-flex; align-items:center; background:#4f46e5; color:#ffffff !important; padding:7px 13px; border-radius:9px; font-size:12.5px; font-weight:600; transition:background 0.15s; box-shadow:0 1px 2px rgba(79,70,229,0.22); }
   .btn-jump:hover { background:#4338ca; }
 
-  /* Expanded Workspace */
-  .rv-expand-body { display:none; padding:20px 22px 22px; border-top:1px solid #eef2f6; background:#fafbfd; }
+  .rv-expand-body { display:none; padding:18px 22px 22px; border-top:1px solid #eef2f6; background:#fafbfd; }
   .match-dossier-card.expanded .rv-expand-body { display:block; }
+
+  .exec-narrative-preview { background:#ffffff; border:1px solid #e5e9f0; border-left:3px solid #4f46e5; border-radius:12px; padding:12px 16px; margin-bottom:16px; display:flex; flex-direction:column; gap:6px; font-size:12.8px; color:#334155; }
+  .enp-lbl { display:inline-block; font-size:11px; font-weight:700; color:#4f46e5; background:#eef2ff; padding:1px 7px; border-radius:5px; margin-right:6px; }
 
   .bento-visual-grid { display:grid; grid-template-columns:356px 1fr; gap:16px; align-items:stretch; margin-bottom:18px; }
   .bento-panel { background:#ffffff; border:1px solid #e5e9f0; border-radius:14px; padding:14px 16px; }
   .bento-right-stack { display:flex; flex-direction:column; gap:14px; justify-content:space-between; }
 
-  /* Minimap Widget & Layer Filter */
   .minimap-widget { display:flex; flex-direction:column; gap:10px; }
   .minimap-toolbar { display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; }
   .minimap-caption { font-size:12.5px; font-weight:700; color:#0f172a; }
@@ -160,7 +147,6 @@
   .lg-sen { background:#38bdf8; border-radius:2px; transform:rotate(45deg); width:7px; height:7px; }
   .lg-death { background:#0f172a; border:1.5px solid #fb7185; }
 
-  /* Macro Curve & Item Progression */
   .line-svg { width:100%; height:auto; display:block; }
   .chart-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; flex-wrap:wrap; gap:8px; }
   .chart-title { font-size:13px; font-weight:700; color:#0f172a; }
@@ -186,7 +172,6 @@
   .ts-tile span { display:block; font-size:11px; color:#64748b; margin-bottom:2px; }
   .ts-tile strong { font-size:13px; color:#0f172a; font-weight:700; }
 
-  /* Editorial Finding Cards (Calm Slate Copy, Zero Rainbow Paragraph Text) */
   .dual-findings-grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
   .col-section-head { display:flex; align-items:center; gap:8px; font-size:13.5px; font-weight:700; color:#0f172a; margin-bottom:10px; }
   .col-section-head span { margin-left:auto; font-size:11.5px; font-weight:600; color:#94a3b8; }
@@ -204,12 +189,11 @@
   .fc-drill { margin-top:10px; padding:8px 11px; background:#f8fafc; border-left:3px solid #4f46e5; border-radius:0 8px 8px 0; font-size:12.5px; color:#0f172a; font-weight:500; }
   .fc-drill span { display:inline-block; font-size:11px; font-weight:700; color:#4f46e5; margin-right:7px; }
 
-  .dossier-footer-bar { margin-top:12px; padding:11px 16px; background:#ffffff; border:1px solid #e5e9f0; border-radius:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; font-size:12.5px; color:#64748b; }
+  .dossier-footer-bar { margin-top:12px; padding:12px 16px; background:#ffffff; border:1px solid #e5e9f0; border-radius:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; font-size:12.5px; color:#64748b; }
   .dossier-footer-bar b { color:#0f172a; }
   .footer-jump-link { font-weight:700; color:#4f46e5; }
   .footer-jump-link:hover { text-decoration:underline; }
 
-  /* Clean Modern Tables */
   .table-scroll { overflow-x:auto; }
   table { width:100%; border-collapse:collapse; font-size:12.5px; }
   th, td { padding:10px 12px; text-align:left; border-bottom:1px solid #f1f5f9; }
@@ -234,32 +218,182 @@
     .ts-counters-col { grid-template-columns:repeat(3, 1fr); }
   }
 
-  .sp-nav { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:18px; }
-  .back-btn { display:inline-flex; align-items:center; gap:6px; background:#ffffff; border:1px solid #e2e8f0; color:#0f172a; padding:8px 16px; border-radius:10px; font-size:13px; font-weight:600; box-shadow:0 1px 2px rgba(15,23,42,0.03); transition:all 0.15s; }
-  .back-btn:hover { border-color:#4f46e5; color:#4f46e5; }
+  
+  html { scroll-behavior:smooth; }
+  .sp-sticky-nav {
+    position:sticky; top:12px; z-index:40;
+    background:rgba(255,255,255,0.92); backdrop-filter:blur(10px);
+    border:1px solid #e5e9f0; border-radius:14px;
+    padding:9px 14px; margin-bottom:16px;
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;
+    box-shadow:0 4px 16px -6px rgba(15,23,42,0.08);
+  }
+  .back-btn { display:inline-flex; align-items:center; gap:6px; color:#0f172a; font-size:13px; font-weight:700; padding:5px 10px; border-radius:8px; }
+  .back-btn:hover { background:#f1f5f9; color:#4f46e5; }
+  .chapter-anchors { display:flex; gap:4px; flex-wrap:wrap; }
+  .chapter-anchors a { font-size:12.5px; font-weight:600; color:#475569; padding:6px 11px; border-radius:8px; transition:all 0.14s; }
+  .chapter-anchors a:hover { background:#eef2ff; color:#4f46e5; }
+
   .sp-header-card { background:#ffffff; border:1px solid #e5e9f0; border-radius:18px; padding:22px 26px; margin-bottom:18px; box-shadow:0 1px 2px rgba(15,23,42,0.03), 0 12px 32px -12px rgba(15,23,42,0.06); }
   .sp-header-top { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:18px; padding-bottom:16px; border-bottom:1px solid #f1f5f9; }
   .sp-hero-box { display:flex; align-items:center; gap:16px; }
   .sp-hero-img { width:96px; height:54px; object-fit:cover; border-radius:12px; box-shadow:0 4px 12px rgba(15,23,42,0.12); }
   .sp-visual-grid { margin-bottom:18px; }
-  .stage-grid-3 { display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; margin-bottom:18px; }
-  .stage-card { background:#ffffff; border:1px solid #e5e9f0; border-radius:16px; padding:18px 20px; box-shadow:0 1px 2px rgba(15,23,42,0.02); }
-  .sc-num { font-size:11px; font-weight:700; letter-spacing:0.06em; color:#6366f1; margin-bottom:4px; }
-  .stage-card h4 { margin:0 0 12px; font-size:15px; color:#0f172a; }
-  .sc-kv { display:grid; grid-template-columns:64px 1fr; gap:8px; font-size:12.5px; color:#334155; padding:6px 0; border-top:1px solid #f8fafc; }
-  .sc-kv span { color:#64748b; font-weight:500; }
-  .section-head-flex { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px; }
-  .sec-sub { margin:3px 0 0; font-size:12.5px; color:#64748b; }
-  .table-sec-title { margin:20px 0 10px; font-size:14px; color:#0f172a; }
-  @media (max-width:980px) { .stage-grid-3 { grid-template-columns:1fr; } }
+
+  .chapter-section { scroll-margin-top:76px; }
+  .ch-eyebrow { font-size:11px; font-weight:800; letter-spacing:0.08em; color:#6366f1; margin-bottom:4px; }
+  .ch-heading { margin:0 0 14px; font-size:19px; font-weight:800; color:#0f172a; letter-spacing:-0.015em; }
+  .ch-lead { margin:-6px 0 18px; font-size:13px; color:#64748b; }
+
+  /* Verdict Pills */
+  .verdict-pill { display:inline-flex; align-items:center; padding:3px 10px; border-radius:99px; font-size:11.5px; font-weight:700; flex-shrink:0; }
+  .vp-good { background:#ecfdf5; color:#059669; border:1px solid #a7f3d0; }
+  .vp-mid { background:#fffbeb; color:#d97706; border:1px solid #fde68a; }
+  .vp-bad { background:#fff1f2; color:#e11d48; border:1px solid #fecdd3; }
+
+  /* Chapter 1: Draft Grid */
+  .draft-grid-2 { display:grid; grid-template-columns:1.02fr 1.15fr; gap:20px; align-items:start; }
+  .draft-team-row { display:flex; align-items:center; gap:12px; margin-bottom:10px; background:#f8fafc; border:1px solid #eef2f6; padding:10px 12px; border-radius:12px; }
+  .dtr-lbl { font-size:11.5px; font-weight:700; width:56px; flex-shrink:0; color:#475569; }
+  .ally-side .dtr-lbl { color:#059669; }
+  .enemy-side .dtr-lbl { color:#e11d48; }
+  .dtr-tiles { display:grid; grid-template-columns:repeat(5, 1fr); gap:8px; flex:1; }
+  .draft-hero-tile { display:flex; flex-direction:column; align-items:center; gap:3px; text-align:center; }
+  .dht-img { width:100%; max-width:66px; aspect-ratio:16/9; border-radius:7px; overflow:hidden; background:#1e293b; border:1px solid rgba(15,23,42,0.1); }
+  .draft-hero-me .dht-img { border:2px solid #4f46e5; box-shadow:0 0 0 2px rgba(79,70,229,0.18); }
+  .dht-img img { width:100%; height:100%; object-fit:cover; display:block; }
+  .draft-hero-tile span { font-size:11px; color:#334155; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:70px; }
+
+  .axis-cmp-box { background:#f8fafc; border:1px solid #eef2f6; border-radius:12px; padding:12px 14px; margin-top:12px; }
+  .acb-head { display:flex; justify-content:space-between; font-size:11px; font-weight:700; color:#64748b; margin-bottom:8px; }
+  .axis-cmp-row { display:grid; grid-template-columns:28px 1fr 74px 1fr 28px; align-items:center; gap:8px; padding:4px 0; font-size:12px; }
+  .ax-name { text-align:center; font-size:11.5px; color:#475569; font-weight:600; }
+  .ax-val { font-size:12px; font-weight:700; color:#94a3b8; text-align:center; }
+  .ax-strong { color:#059669; }
+  .ax-enemy-strong { color:#e11d48; }
+  .ax-bar-left, .ax-bar-right { height:6px; background:#e2e8f0; border-radius:99px; overflow:hidden; display:flex; }
+  .ax-bar-left { justify-content:flex-end; }
+  .ax-fill-our { height:100%; background:#10b981; border-radius:99px; }
+  .ax-fill-enemy { height:100%; background:#f43f5e; border-radius:99px; }
+
+  .timing-window-box { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
+  .timing-window-box > div { background:#f8fafc; border:1px solid #eef2f6; border-radius:11px; padding:10px 12px; }
+  .timing-window-box span { display:block; font-size:11px; font-weight:700; color:#64748b; margin-bottom:3px; }
+  .timing-window-box strong { font-size:12.3px; color:#0f172a; line-height:1.45; display:block; }
+
+  .sub-panel { background:#f8fafc; border:1px solid #e5e9f0; border-radius:14px; padding:15px 17px; }
+  .sub-panel h4 { margin:0 0 11px; font-size:14.5px; color:#0f172a; }
+  .mandate-list { display:flex; flex-direction:column; gap:9px; }
+  .mandate-item { display:grid; grid-template-columns:28px 1fr; gap:10px; align-items:start; font-size:12.8px; color:#334155; background:#ffffff; border:1px solid #eef2f6; border-radius:10px; padding:10px 12px; }
+  .mi-num { width:24px; height:24px; border-radius:7px; background:#eef2ff; color:#4f46e5; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; margin-top:1px; }
+  .pos4-mi .mi-num { background:#ecfdf5; color:#059669; }
+
+  .script-verdict-banner { margin-top:16px; padding:12px 16px; background:#f8fafc; border-left:4px solid #4f46e5; border-radius:0 12px 12px 0; display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; font-size:13px; color:#0f172a; }
+  .sv-tag { font-size:11.5px; font-weight:800; color:#4f46e5; background:#eef2ff; padding:2px 9px; border-radius:6px; flex-shrink:0; }
+
+  /* Chapter 2: Vertical Chronological Timeline */
+  .timeline-stepper { display:flex; flex-direction:column; gap:14px; }
+  .tl-node { display:grid; grid-template-columns:24px 1fr; gap:12px; position:relative; }
+  .tl-rail { display:flex; flex-direction:column; align-items:center; position:relative; }
+  .tl-rail::after { content:""; position:absolute; top:22px; bottom:-18px; width:2px; background:#e2e8f0; }
+  .tl-node:last-child .tl-rail::after { display:none; }
+  .tl-dot { width:13px; height:13px; border-radius:50%; margin-top:16px; border:3px solid #ffffff; box-shadow:0 0 0 2px #cbd5e1; z-index:2; }
+  .tl-dot-good { background:#10b981; box-shadow:0 0 0 2px #a7f3d0; }
+  .tl-dot-mid { background:#f59e0b; box-shadow:0 0 0 2px #fde68a; }
+  .tl-dot-bad { background:#f43f5e; box-shadow:0 0 0 2px #fecdd3; }
+
+  .tl-card { background:#ffffff; border:1px solid #e5e9f0; border-radius:14px; padding:15px 18px; }
+  .tl-card-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding-bottom:11px; border-bottom:1px solid #f1f5f9; margin-bottom:12px; }
+  .tl-head-left { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .tl-clock { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:12.5px; font-weight:700; background:#0f172a; color:#f8fafc; padding:2px 9px; border-radius:6px; }
+  .tl-head-left h4 { margin:0; font-size:15px; color:#0f172a; }
+
+  .tl-3col { display:grid; grid-template-columns:1fr 1.25fr 1fr; gap:14px; }
+  .tl-box { background:#f8fafc; border:1px solid #eef2f6; border-radius:11px; padding:12px 14px; font-size:12.7px; color:#334155; }
+  .tl-box p { margin:0; line-height:1.56; }
+  .tl-box-lbl { font-size:11px; font-weight:800; color:#64748b; margin-bottom:6px; text-transform:uppercase; }
+  .tl-should .tl-box-lbl { color:#4f46e5; }
+  .tl-critique .tl-box-lbl { color:#0f172a; }
+  .tl-act-sum { margin-bottom:8px !important; font-weight:500; color:#0f172a; }
+  .tl-action-list { display:flex; flex-direction:column; gap:4px; }
+  .tl-action-item { font-size:12px; color:#475569; background:#ffffff; border:1px solid #e2e8f0; border-radius:6px; padding:4px 8px; }
+  .tl-objs { margin-top:7px; font-size:11.5px; color:#6366f1; font-weight:600; }
+
+  /* Chapter 3: Second-by-Second Micro Microscope */
+  .micro-stack { display:flex; flex-direction:column; gap:18px; }
+  .micro-card { background:#f8fafc; border:1px solid #e2e8f0; border-radius:16px; padding:18px 20px; }
+  .mc-header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:11px; }
+  .mc-title-wrap { display:flex; align-items:center; gap:9px; flex-wrap:wrap; }
+  .mc-title-wrap h4 { margin:0; font-size:15.5px; color:#0f172a; }
+  .mc-outcome { font-size:12px; color:#64748b; font-weight:600; }
+
+  .mc-pos-bar { background:#ffffff; border:1px solid #e5e9f0; border-radius:10px; padding:9px 13px; margin-bottom:14px; display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; font-size:12.6px; color:#334155; }
+  .pos-lbl { font-size:11px; font-weight:800; color:#4f46e5; background:#eef2ff; padding:2px 8px; border-radius:5px; flex-shrink:0; }
+
+  .mc-split { display:grid; grid-template-columns:1.28fr 1fr; gap:16px; align-items:start; }
+  .mc-feed-col { background:#ffffff; border:1px solid #e5e9f0; border-radius:12px; padding:12px 14px; }
+  .mc-subhead { font-size:11.5px; font-weight:700; color:#64748b; margin-bottom:8px; }
+  .ms-feed { display:flex; flex-direction:column; gap:5px; max-height:430px; overflow-y:auto; padding-right:4px; }
+  .ms-row { display:grid; grid-template-columns:46px 58px 1fr; align-items:baseline; gap:8px; font-size:12.3px; padding:5px 8px; border-radius:7px; background:#fafbfd; border-left:3px solid transparent; }
+  .ms-self { background:#f5f7ff; border-left-color:#4f46e5; }
+  .ms-warn { background:#fff1f2; border-left-color:#f43f5e; }
+  .ms-time { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:11.5px; font-weight:700; color:#475569; }
+  .ms-badge { font-size:10.5px; font-weight:700; text-align:center; padding:1px 5px; border-radius:4px; }
+  .msb-self { background:#e0e7ff; color:#3730a3; }
+  .msb-warn { background:#ffe4e6; color:#be123c; }
+  .msb-other { background:#e2e8f0; color:#475569; }
+  .ms-desc { color:#1e293b; line-height:1.45; }
+  .ms-vit { font-size:11px; color:#64748b; margin-left:4px; font-family:ui-monospace,SFMono-Regular,Consolas,monospace; }
+
+  .mc-kpi-strip { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-bottom:12px; }
+  .mc-kpi-strip > div { background:#ffffff; border:1px solid #e5e9f0; border-radius:10px; padding:8px 10px; }
+  .mc-kpi-strip span { display:block; font-size:10.5px; color:#64748b; }
+  .mc-kpi-strip strong { font-size:12.8px; color:#0f172a; }
+
+  .mc-critique-box { background:#ffffff; border:1px solid #e5e9f0; border-radius:12px; padding:12px 14px; }
+  .mc-critique-box h5 { margin:0 0 8px; font-size:13px; color:#0f172a; }
+  .mc-bullet { display:flex; align-items:baseline; gap:8px; font-size:12.6px; color:#334155; margin-bottom:6px; line-height:1.52; }
+
+  /* Chapter 4: Executive Closing Summary */
+  .closing-top-banner { display:grid; grid-template-columns:116px 1fr; gap:18px; align-items:center; background:#f8fafc; border:1px solid #e5e9f0; border-radius:14px; padding:16px 20px; }
+  .grade-crest { width:116px; height:104px; border-radius:14px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+  .gc-high { background:#ecfdf5; border:2px solid #6ee7b7; color:#065f46; }
+  .gc-mid { background:#eef2ff; border:2px solid #a5b4fc; color:#312e81; }
+  .gc-low { background:#fff1f2; border:2px solid #fda4af; color:#9f1239; }
+  .grade-crest span { font-size:10.5px; font-weight:700; opacity:0.8; }
+  .grade-crest strong { font-size:34px; font-weight:900; line-height:1.1; margin:2px 0; }
+  .grade-crest small { font-size:11px; font-weight:700; opacity:0.75; }
+
+  .cv-main { font-size:14.5px; font-weight:700; color:#0f172a; margin-bottom:8px; line-height:1.55; }
+  .cv-dev { font-size:13px; color:#475569; line-height:1.55; }
+  .closing-list-box { background:#f8fafc; border:1px solid #e5e9f0; border-radius:14px; padding:15px 18px; }
+  .keep-box { border-top:3px solid #10b981; }
+  .mandate-box { border-top:3px solid #4f46e5; }
+  .closing-list-box h4 { margin:0 0 10px; font-size:14px; color:#0f172a; }
+  .closing-list-box ul { margin:0; padding-left:18px; font-size:13px; color:#334155; display:flex; flex-direction:column; gap:8px; }
+
+  .section-head-flex { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:12px; }
+  .table-sec-title { margin:16px 0 10px; font-size:14px; color:#0f172a; }
+
+  @media (max-width:980px) {
+    .draft-grid-2, .tl-3col, .mc-split, .closing-top-banner { grid-template-columns:1fr; }
+    .grade-crest { width:100%; height:auto; padding:12px; flex-direction:row; gap:14px; }
+  }
+
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="sp-nav">
-    <a href="../latest_dashboard.html" class="back-btn">← 返回个人长期总仪表盘</a>
-    <span style="font-size:12.5px;color:#64748b;">L3 原生.dem帧级解析 (含逐秒坐标/拉野勾兵/蹲核距离)</span>
-  </div>
+  <nav class="sp-sticky-nav">
+    <a href="../latest_dashboard.html" class="back-btn">← 返回总仪表盘</a>
+    <div class="chapter-anchors">
+      <a href="#ch1-draft">01 阵容与赢法</a>
+      <a href="#ch2-timeline">02 全程时间轴</a>
+      <a href="#ch3-micro">03 逐秒操作显微镜</a>
+      <a href="#ch4-summary">04 终局总结</a>
+      <a href="#ch5-appendix">05 附录全表</a>
+    </div>
+  </nav>
 
   <header class="sp-header-card">
     <div class="sp-header-top">
@@ -269,10 +403,11 @@
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px;">
             <h1 style="margin:0;font-size:22px;color:#0f172a;letter-spacing:-0.02em;">天涯墨客 · 4号位</h1>
             <span class="res-pill pill-loss">失利</span>
+            <span class="tier-tag">综合评级 B+</span>
             <span class="neutral-pill">对线高压与逆风止损专场</span>
           </div>
-          <div style="font-size:13px;color:#64748b;">
-            Match #9163978230 · 2026-12-24 00:17 · 29.8 分钟 · 组排天梯(3黑) · Patch 7.42
+          <div style="font-size:12.5px;color:#64748b;">
+            Match #9163978230 · 2026-12-24 00:17 · 29.8 分钟 · 组排天梯(3黑) · L3 原生.dem帧级解析 (含全场秒级技能目标/物品/受控/破雾/血蓝坐标)
           </div>
         </div>
       </div>
@@ -289,6 +424,91 @@
     </div>
   </header>
 
+  
+        <section id="ch1-draft" class="surface-card chapter-section">
+          <div class="ch-eyebrow">CHAPTER 01 · DRAFT &amp; WIN CONDITION</div>
+          <h2 class="ch-heading">双方阵容优劣与我方制胜纲领</h2>
+
+          <div class="draft-grid-2">
+            <div class="draft-left-col">
+              <div class="draft-team-row ally-side"><div class="dtr-lbl">我方阵容</div><div class="dtr-tiles"><div class="draft-hero-tile draft-hero-me"><div class="dht-img"><img src="../assets/heroes/grimstroke.png" alt="天涯墨客"/></div><span>天涯墨客</span></div><div class="draft-hero-tile"><div class="dht-img"><img src="../assets/heroes/sand_king.png" alt="沙王"/></div><span>沙王</span></div><div class="draft-hero-tile"><div class="dht-img"><img src="../assets/heroes/skeleton_king.png" alt="冥魂大帝"/></div><span>冥魂大帝</span></div><div class="draft-hero-tile"><div class="dht-img"><img src="../assets/heroes/zuus.png" alt="宙斯"/></div><span>宙斯</span></div><div class="draft-hero-tile"><div class="dht-img"><img src="../assets/heroes/phantom_assassin.png" alt="幻影刺客"/></div><span>幻影刺客</span></div></div></div>
+              <div class="draft-team-row enemy-side"><div class="dtr-lbl">敌方阵容</div><div class="dtr-tiles"><div class="draft-hero-tile"><div class="dht-img"><img src="../assets/heroes/phantom_lancer.png" alt="幻影长矛手"/></div><span>幻影长矛手</span></div><div class="draft-hero-tile"><div class="dht-img"><img src="../assets/heroes/pangolier.png" alt="石鳞剑士"/></div><span>石鳞剑士</span></div><div class="draft-hero-tile"><div class="dht-img"><img src="../assets/heroes/magnataur.png" alt="马格纳斯"/></div><span>马格纳斯</span></div><div class="draft-hero-tile"><div class="dht-img"><img src="../assets/heroes/monkey_king.png" alt="齐天大圣"/></div><span>齐天大圣</span></div><div class="draft-hero-tile"><div class="dht-img"><img src="../assets/heroes/shadow_shaman.png" alt="暗影萨满"/></div><span>暗影萨满</span></div></div></div>
+              <div class="axis-cmp-box">
+                <div class="acb-head"><span>我方战力</span><span>六维阵容曲线对比</span><span>敌方战力</span></div>
+                
+                <div class="axis-cmp-row">
+                  <span class="ax-val ">73</span>
+                  <div class="ax-bar-left"><div class="ax-fill-our" style="width:73%"></div></div>
+                  <span class="ax-name">先手开团</span>
+                  <div class="ax-bar-right"><div class="ax-fill-enemy" style="width:88%"></div></div>
+                  <span class="ax-val ax-enemy-strong">88</span>
+                </div>
+                
+                <div class="axis-cmp-row">
+                  <span class="ax-val ax-strong">53</span>
+                  <div class="ax-bar-left"><div class="ax-fill-our" style="width:53%"></div></div>
+                  <span class="ax-name">反手救人</span>
+                  <div class="ax-bar-right"><div class="ax-fill-enemy" style="width:49%"></div></div>
+                  <span class="ax-val ">49</span>
+                </div>
+                
+                <div class="axis-cmp-row">
+                  <span class="ax-val ax-strong">86</span>
+                  <div class="ax-bar-left"><div class="ax-fill-our" style="width:86%"></div></div>
+                  <span class="ax-name">AOE清场</span>
+                  <div class="ax-bar-right"><div class="ax-fill-enemy" style="width:74%"></div></div>
+                  <span class="ax-val ">74</span>
+                </div>
+                
+                <div class="axis-cmp-row">
+                  <span class="ax-val ">62</span>
+                  <div class="ax-bar-left"><div class="ax-fill-our" style="width:62%"></div></div>
+                  <span class="ax-name">推塔控盾</span>
+                  <div class="ax-bar-right"><div class="ax-fill-enemy" style="width:74%"></div></div>
+                  <span class="ax-val ax-enemy-strong">74</span>
+                </div>
+                
+                <div class="axis-cmp-row">
+                  <span class="ax-val ax-strong">82</span>
+                  <div class="ax-bar-left"><div class="ax-fill-our" style="width:82%"></div></div>
+                  <span class="ax-name">抓单机动</span>
+                  <div class="ax-bar-right"><div class="ax-fill-enemy" style="width:80%"></div></div>
+                  <span class="ax-val ">80</span>
+                </div>
+                
+                <div class="axis-cmp-row">
+                  <span class="ax-val ">83</span>
+                  <div class="ax-bar-left"><div class="ax-fill-our" style="width:83%"></div></div>
+                  <span class="ax-name">后期上限</span>
+                  <div class="ax-bar-right"><div class="ax-fill-enemy" style="width:88%"></div></div>
+                  <span class="ax-val ax-enemy-strong">88</span>
+                </div>
+                
+              </div>
+              <div class="timing-window-box">
+                <div><span>我方黄金时间窗</span><strong>中期信息差与一代肉山决胜窗（15–28分钟谁先开雾破外塔控盾谁掌握主动）</strong></div>
+                <div><span>敌方发力时间窗</span><strong>中期抓单与反手团战博弈窗（双方后期曲线接近，比拼先手视野与失误率）</strong></div>
+              </div>
+            </div>
+
+            <div class="draft-right-col">
+              <div class="sub-panel">
+                <h4>我方阵容要赢的 3 条铁律</h4>
+                <div class="mandate-list"><div class="mandate-item"><span class="mi-num">01</span><div>【信息差破局铁律：抢第一波关键装 45 秒开雾窗】双方阵容后期曲线接近，胜负手取决于 14–24 分钟谁先利用第一把跳刀/BKB/核心装打出人数差并拔掉中路一塔。</div></div><div class="mandate-item"><span class="mi-num">02</span><div>【兵线牵制铁律：先推边路线逼回防再开团】均势僵持期严禁五人抱团在中路河道干瞪眼，用远程技能先把边路线推过河道，看到敌方有人 TP 收线立刻开雾 5 打 4。</div></div><div class="mandate-item"><span class="mi-num">03</span><div>【团战克制铁律：重点防范敌方 【幻影长矛手】突脸物理爆发切后排、【幻影长矛手】中期幻象海冲散阵型并耗光单点技能、【石鳞剑士】跳刀/远距离先手团控秒后排】阵型必须分散站成扇形交叉掩护，绝不能多人挤在同一高坡吃满敌方先手或反手团控。</div></div></div>
+              </div>
+              <div class="sub-panel" style="margin-top:14px;">
+                <h4>你（4号位 · 天涯墨客）的本局专属考纲</h4>
+                <div class="mandate-list"><div class="mandate-item pos4-mi"><span class="mi-num">P1</span><div>【对线期剧本：远程消耗压制线（高频平A+技能压血线，抢3分钟莲花与经验压制）】我方手长与前3级换血占优，出门带足补给+真眼封死敌方5号位小野，不让敌方消兵，即可持续压低敌方1号位补刀状态。</div></div><div class="mandate-item pos4-mi"><span class="mi-num">P2</span><div>【本局技能目标优先级】你的【天涯墨客】控制链应优先盯防 【石鳞剑士】（卡视野断其跳刀/反手留住）、【马格纳斯】（卡视野断其跳刀/反手留住）、【暗影萨满】（高机动/关键反手核心，需留硬控限制）；忌把首轮关键单点控制先砸在 【幻影长矛手未辨明真身前的幻象】（保留AOE技能清幻象后再交单点控制）。</div></div><div class="mandate-item pos4-mi"><span class="mi-num">P3</span><div>【本局 4 号位必出针对装】建议优先路线：幽魂权杖(绿杖) / 原力法杖(推推) / 微光披风 （本局你已出：微光披风 ✅ 方向契合）。</div></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="script-verdict-banner">
+            <span class="sv-tag">本局阵容剧本兑现度</span>
+            <div>⚠️【前期线野失守导致节奏窒息】全局未进入我方顺风强势窗（29.8 分钟告负），对线与前中期外塔过早沦陷让阵容先手优势无从发挥。</div>
+          </div>
+        </section>
+        
   
             <div class="bento-visual-grid sp-visual-grid">
               <div class="bento-panel map-bento">
@@ -419,98 +639,442 @@
         
               </div>
             </div>
-
-            <div class="stage-grid-3">
-              
-                <div class="stage-card">
-                  <div class="sc-num">STAGE 01 · 00:00–10:00</div>
-                  <h4>对线期全细节</h4>
-                  <div class="sc-kv"><span>2v2 对位</span><div><b>天涯墨客 + 冥魂大帝</b> vs <b>幻影长矛手/马格纳斯</b></div></div>
-                  <div class="sc-kv"><span>出门与鞋</span><div>铁树枝干、铁树枝干、树之祭祀(吃树)、血腥榴弹、岗哨守卫(真眼) · 草鞋 <b>01:23</b> · <b>奥术鞋(秘法) (08:26)</b></div></div>
-                  <div class="sc-kv"><span>控线动作</span><div>封/反野真眼 <b>有</b> · 拉野 <b>0</b> · 勾兵 <b>7</b> · 莲花 <b>2颗</b></div></div>
-                  <div class="sc-kv"><span>热区驻留</span><div>下路大小野封拉区 <b>41.6%</b> · 下路兵线与树林带 <b>37.6%</b> · 下路莲花/双生门角 <b>8.3%</b></div></div>
-                  <div class="sc-kv"><span>换血结果</span><div>打伤(幻影长矛手 <b>2275</b>、马格纳斯 <b>1600</b>) / 承伤(幻影长矛手 <b>3308</b>、马格纳斯 <b>2548</b>) · 10m核心差 <b>-1312</b> · <b>Lv.6</b> (死3次)</div></div>
-                </div>
-                
-              
-                <div class="stage-card">
-                  <div class="sc-num">STAGE 02 · 04:00–14:00</div>
-                  <h4>游走与资源节点</h4>
-                  <div class="sc-kv"><span>河道控符</span><div>06:02 恢复神符</div></div>
-                  <div class="sc-kv"><span>智慧神符</span><div>个人 <b>07:48、14:20、21:50</b> · 团队7m <b>拿下</b> · 14m <b>拿下</b></div></div>
-                  <div class="sc-kv"><span>跨路机动</span><div>双生门 <b>0次</b> · 占领灯台 <b>2次</b> · 全场TP <b>10次</b></div></div>
-                  <div class="sc-kv"><span>顺路囤野</span><div>共囤野 <b>0 组</b>（分钟：无）</div></div>
-                </div>
-                
-              
-            <div class="stage-card">
-              <div class="sc-num">STAGE 03 · 10:00–25:00</div>
-              <h4>中期时间分配与成型节奏</h4>
-              <div class="sc-kv"><span>交火参战</span><div>活跃交战 <b>3 分钟</b> · 参战率 <b>64.0%</b> · 伤害占比 <b>9.7%</b></div></div>
-              <div class="sc-kv"><span>收线补发育</span><div>安全抠钱 <b>0 分钟</b> · 全场 GPM/XPM <b>253 / 513</b></div></div>
-              <div class="sc-kv"><span>空窗与开雾</span><div>闲逛空窗 <b class="good">1 分钟</b> · 个人主动买雾施放 <b>2 次</b></div></div>
-              <div class="sc-kv"><span>总财产/控制</span><div>净资产 <b>6260</b> · 控制时长 <b>21.2 秒</b></div></div>
-            </div>
             
+  
+        <section id="ch2-timeline" class="surface-card chapter-section">
+          <div class="ch-eyebrow">CHAPTER 02 · CHRONOLOGICAL TIMELINE</div>
+          <h2 class="ch-heading">全时段「应做 vs 实做」时间轴复盘</h2>
+          <p class="ch-lead">按比赛实际进程切分为 5 个战术时段，逐段对照本局阵容标准剧本与你的 `.dem` 真实行动轨迹：</p>
+          <div class="timeline-stepper">
+            
+                <div class="tl-node">
+                  <div class="tl-rail"><span class="tl-dot tl-dot-mid"></span></div>
+                  <div class="tl-card">
+                    <div class="tl-card-head">
+                      <div class="tl-head-left">
+                        <span class="tl-clock">00:00–03:00</span>
+                        <h4>阶段 01 · 开局抢线与封拉野期</h4>
+                        <span class="state-pill state-even">EVEN (+0 → -72)</span>
+                      </div>
+                      <span class="verdict-pill vp-mid">中规中矩</span>
+                    </div>
+
+                    <div class="tl-3col">
+                      <div class="tl-box tl-should">
+                        <div class="tl-box-lbl">本时段应该干什么（标准剧本）</div>
+                        <p>按【远程消耗压制线】执行：00:45 前封死敌方优势路小野（或抢开己方大野），站侧翼树林用技能+普攻压敌方1号位补刀血线，02:50 提前推线抢下 3:00 第一颗疗伤莲花且自身绝不送一血。</p>
+                      </div>
+                      <div class="tl-box tl-actual">
+                        <div class="tl-box-lbl">你实际在干什么（.dem 轨迹还原）</div>
+                        <p class="tl-act-sum">主要活动区域：下路大小野封拉区 (35%)、下路兵线与树林带 (25%)；期间战绩 1杀/1死（团战参战 1/1 波）。</p>
+                        <div class="tl-action-list"><div class="tl-action-item">00:48 爆发 5v5 团战（参战存活，交换 2:3，经济 +222）</div><div class="tl-action-item">01:13 绕敌方一塔后断兵/勾兵带线</div><div class="tl-action-item">01:34 绕敌方一塔后断兵/勾兵带线</div><div class="tl-action-item">01:52 团战外被【幻影长矛手】单抓阵亡·1800码孤立</div><div class="tl-action-item">02:08 交出 TP 传送（起点：夜魇高地/基地）</div><div class="tl-action-item">02:34 绕敌方一塔后断兵/勾兵带线</div></div>
+                        
+                      </div>
+                      <div class="tl-box tl-critique">
+                        <div class="tl-box-lbl">是否合理有用（教练评判）</div>
+                        <p>前 3 分钟阵亡 1 次，已执行野区封反真眼。</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                
+                <div class="tl-node">
+                  <div class="tl-rail"><span class="tl-dot tl-dot-good"></span></div>
+                  <div class="tl-card">
+                    <div class="tl-card-head">
+                      <div class="tl-head-left">
+                        <span class="tl-clock">03:00–07:30</span>
+                        <h4>阶段 02 · 首夜游走、控符与7m经验符期</h4>
+                        <span class="state-pill state-even">EVEN (-72 → -1002)</span>
+                      </div>
+                      <span class="verdict-pill vp-good">节点精准</span>
+                    </div>
+
+                    <div class="tl-3col">
+                      <div class="tl-box tl-should">
+                        <div class="tl-box-lbl">本时段应该干什么（标准剧本）</div>
+                        <p>04:00 / 06:00 提前靠向河道帮中单控水符/第一波功能符（若边路劣势借双生门或首夜视野游走破局），06:45 必须准时落位经验神龛抢下 07:00 首颗智慧神符确保第一时间升 6 级。</p>
+                      </div>
+                      <div class="tl-box tl-actual">
+                        <div class="tl-box-lbl">你实际在干什么（.dem 轨迹还原）</div>
+                        <p class="tl-act-sum">主要活动区域：下路大小野封拉区 (60%)、下路兵线与树林带 (22%)；期间战绩 1杀/0死（团战参战 2/2 波）。</p>
+                        <div class="tl-action-list"><div class="tl-action-item">03:43 爆发 5v5 团战（参战存活，交换 2:1，经济 -358）</div><div class="tl-action-item">04:32 爆发 5v5 团战（参战存活，交换 1:2，经济 -527）</div><div class="tl-action-item">04:44 绕敌方一塔后断兵/勾兵带线</div><div class="tl-action-item">06:02 控下河道【恢复神符】</div><div class="tl-action-item">06:38 绕敌方一塔后断兵/勾兵带线</div><div class="tl-action-item">07:01 绕敌方一塔后断兵/勾兵带线</div></div>
+                        
+                      </div>
+                      <div class="tl-box tl-critique">
+                        <div class="tl-box-lbl">是否合理有用（教练评判）</div>
+                        <p>7 分钟核心智慧神符稳稳收入囊中，同时兼顾了边路莲花/控符，完美保障了你 7~8 分钟到 6 级学大招的关键节奏点。</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                
+                <div class="tl-node">
+                  <div class="tl-rail"><span class="tl-dot tl-dot-bad"></span></div>
+                  <div class="tl-card">
+                    <div class="tl-card-head">
+                      <div class="tl-head-left">
+                        <span class="tl-clock">07:30–14:00</span>
+                        <h4>阶段 03 · 到6大招起节奏与外一塔攻防期</h4>
+                        <span class="state-pill state-deficit">DEFICIT (-1002 → -5413)</span>
+                      </div>
+                      <span class="verdict-pill vp-bad">阵亡断存款</span>
+                    </div>
+
+                    <div class="tl-3col">
+                      <div class="tl-box tl-should">
+                        <div class="tl-box-lbl">本时段应该干什么（标准剧本）</div>
+                        <p>利用刚到 6 级的大招强势期配合中单/3号位开第一波雾，优先拔掉敌方优势路或中路一塔打开视野缺口；转场途经三角区顺手点亮灯台并在 xx:53 囤远古/大野，加速自己第一件救人装存款。</p>
+                      </div>
+                      <div class="tl-box tl-actual">
+                        <div class="tl-box-lbl">你实际在干什么（.dem 轨迹还原）</div>
+                        <p class="tl-act-sum">主要活动区域：下路兵线与树林带 (58%)、夜魇高地/基地 (13%)；期间战绩 2杀/3死（团战参战 3/3 波）；布下假眼 1 颗、真眼 1 颗、开雾 1 次。</p>
+                        <div class="tl-action-list"><div class="tl-action-item">07:48 亲自夺取【智慧神符】跳经验</div><div class="tl-action-item">08:03 爆发 5v5 团战（⚠️ 己方首死，交换 3:1，经济 -534）</div><div class="tl-action-item">08:08 借雾于【下路大小野封拉区】布下假眼(存活360s)</div><div class="tl-action-item">08:15 绕敌方一塔后断兵/勾兵带线</div><div class="tl-action-item">08:26 做出关键装【奥术鞋(秘法)】</div><div class="tl-action-item">08:52 交出 TP 传送（起点：夜魇高地/基地）</div><div class="tl-action-item">09:20 团战外被【石鳞剑士】单抓阵亡</div><div class="tl-action-item">11:03 爆发 5v5 团战（参战存活，交换 1:2，经济 +394）</div></div>
+                        <div class="tl-objs">地图塔盾变化：08:55 摧毁己方上路一塔 · 12:39 摧毁己方中路一塔</div>
+                      </div>
+                      <div class="tl-box tl-critique">
+                        <div class="tl-box-lbl">是否合理有用（教练评判）</div>
+                        <p>在 7:30–14:00 攒首件核心装最关键的窗口连死 3 次，不仅拖慢了首件功能装时间，也亏掉了到 6 第一波压制力。</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                
+                <div class="tl-node">
+                  <div class="tl-rail"><span class="tl-dot tl-dot-bad"></span></div>
+                  <div class="tl-card">
+                    <div class="tl-card-head">
+                      <div class="tl-head-left">
+                        <span class="tl-clock">14:00–22:00</span>
+                        <h4>阶段 04 · 中期核心首件关键装破局期</h4>
+                        <span class="state-pill state-deficit">DEFICIT (-5413 → -11012)</span>
+                      </div>
+                      <span class="verdict-pill vp-bad">中期空转/掉点</span>
+                    </div>
+
+                    <div class="tl-3col">
+                      <div class="tl-box tl-should">
+                        <div class="tl-box-lbl">本时段应该干什么（标准剧本）</div>
+                        <p>盯紧己方核心第一把跳刀/BKB 到手瞬间第一时间买雾抓信息差；不开雾的 1~2 分钟空窗期主动去收没人吃的塔前危险线（放完远程技能即退），杜绝无目的来回逛街。</p>
+                      </div>
+                      <div class="tl-box tl-actual">
+                        <div class="tl-box-lbl">你实际在干什么（.dem 轨迹还原）</div>
+                        <p class="tl-act-sum">主要活动区域：下路兵线与树林带 (39%)、己方主野区 (24%)；期间战绩 0杀/5死（团战参战 4/4 波）；补刀 +3（有效收线 0m / 闲逛空窗 1m）；布下假眼 0 颗、真眼 1 颗、开雾 1 次。</p>
+                        <div class="tl-action-list"><div class="tl-action-item">14:20 亲自夺取【智慧神符】跳经验</div><div class="tl-action-item">14:32 爆发 5v5 团战（阵亡，交换 4:0，经济 -3156）</div><div class="tl-action-item">14:56 交出 TP 传送（起点：己方三角区）</div><div class="tl-action-item">16:08 爆发 5v5 团战（阵亡，交换 3:0，经济 -1675）</div><div class="tl-action-item">17:52 交出 TP 传送（起点：下路兵线与树林带）</div><div class="tl-action-item">18:24 团战外被【石鳞剑士】单抓阵亡·刚插排眼≤20s·1800码孤立</div><div class="tl-action-item">18:36 爆发 5v5 团战（阵亡，交换 5:2，经济 -1012）</div><div class="tl-action-item">19:18 做出关键装【微光披风】</div></div>
+                        <div class="tl-objs">地图塔盾变化：15:45 摧毁己方下路一塔 · 17:05 摧毁己方中路二塔 · 17:55 摧毁己方上路二塔 · 18:00 摧毁敌方下路一塔 · 19:34 摧毁己方下路二塔</div>
+                      </div>
+                      <div class="tl-box tl-critique">
+                        <div class="tl-box-lbl">是否合理有用（教练评判）</div>
+                        <p>此阶段出现 1 分钟无效逛街空窗、阵亡 5 次（经济差变动 -5599），未能把你的行动转化为有效推塔或补经济。</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                
+                <div class="tl-node">
+                  <div class="tl-rail"><span class="tl-dot tl-dot-bad"></span></div>
+                  <div class="tl-card">
+                    <div class="tl-card-head">
+                      <div class="tl-head-left">
+                        <span class="tl-clock">22:00–29:47</span>
+                        <h4>阶段 05 · 中后期控盾占图与暗图视野博弈期</h4>
+                        <span class="state-pill state-deficit">DEFICIT (-11012 → -24284)</span>
+                      </div>
+                      <span class="verdict-pill vp-bad">视野掉点亏节奏</span>
+                    </div>
+
+                    <div class="tl-3col">
+                      <div class="tl-box tl-should">
+                        <div class="tl-box-lbl">本时段应该干什么（标准剧本）</div>
+                        <p>逆风暗图抗压阶段：外塔已失，严禁独自过河道做深眼或盲排真眼！只做高地外沿防绕后路灯眼，蹲在己方刷钱大哥侧后 900 码破雾保人，或去无敌人半区断兵线拖时间。</p>
+                      </div>
+                      <div class="tl-box tl-actual">
+                        <div class="tl-box-lbl">你实际在干什么（.dem 轨迹还原）</div>
+                        <p class="tl-act-sum">主要活动区域：夜魇高地/基地 (58%)、上路兵线与树林带 (19%)；期间战绩 1杀/3死（团战参战 3/4 波）；补刀 +4（有效收线 0m / 闲逛空窗 1m）；布下假眼 1 颗、真眼 2 颗、开雾 1 次。</p>
+                        <div class="tl-action-list"><div class="tl-action-item">22:13 交出 TP 传送（起点：下路兵线与树林带）</div><div class="tl-action-item">23:20 借雾于【上路兵线与树林带】布下假眼(存活360s)</div><div class="tl-action-item">23:34 交出 TP 传送（起点：上路兵线与树林带）</div><div class="tl-action-item">23:35 爆发 5v5 团战（参战存活，交换 2:2，经济 -309）</div><div class="tl-action-item">24:05 吃下边路【疗伤莲花】回血回蓝</div><div class="tl-action-item">24:12 吃下边路【疗伤莲花】回血回蓝</div><div class="tl-action-item">24:32 团战外被【齐天大圣】单抓阵亡</div><div class="tl-action-item">25:04 爆发 4v5 团战（缺席，交换 3:1，经济 -2445）</div></div>
+                        <div class="tl-objs">地图塔盾变化：23:17 击杀肉山 · 25:53 摧毁己方中路高地塔 · 26:01 摧毁己方中路远程兵营 · 27:18 摧毁己方中路近战兵营 · 27:35 摧毁己方上路高地塔</div>
+                      </div>
+                      <div class="tl-box tl-critique">
+                        <div class="tl-box-lbl">是否合理有用（教练评判）</div>
+                        <p>本阶段阵亡 3 次，团队经济差在 10 分钟内滑落 -13272；中期外塔掉光后一旦辅助先死读秒 50 秒，敌方就能毫无顾忌直接控盾或破路。</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                
+          </div>
+        </section>
+        
+  
+        <section id="ch3-micro" class="surface-card chapter-section">
+          <div class="ch-eyebrow">CHAPTER 03 · SECOND-BY-SECOND MICROSCOPE</div>
+          <h2 class="ch-heading">重点时段逐秒（MM:SS）操作显微镜</h2>
+          <p class="ch-lead">聚焦对线期生死交锋回合与决定全场比赛走向的 Top 关键大团战，基于 `.dem` 战斗日志逐秒还原你的走位距离、技能目标、物品按键与拉扯选择：</p>
+          <div class="micro-stack">
+            
+        <div class="micro-card">
+          <div class="mc-header">
+            <div class="mc-title-wrap">
+              <span class="tier-tag">对线交锋显微镜</span>
+              <h4>对线期击杀回合（01:21 击杀幻影长矛手）</h4>
+              <span class="mc-outcome">对线换血/击杀博弈</span>
+            </div>
+            <span class="verdict-pill vp-good">微操执行出色</span>
+          </div>
+
+          <div class="mc-pos-bar">
+            <span class="pos-lbl">开战前站位审计</span>
+            <div>交火前位于【下路大小野封拉区】（HP 680/710 (96%) · MP 359/399）；距最近队友 426 码；距最近敌方 858 码。</div>
+          </div>
+
+          <div class="mc-split">
+            <div class="mc-feed-col">
+              <div class="mc-subhead">逐秒操作与交互序列（共 18 帧关键事件）</div>
+              <div class="ms-feed"><div class="ms-row"><span class="ms-time">01:10</span><span class="ms-badge msb-other">击杀</span><div class="ms-desc"><b>幻影刺客</b> 集火击杀敌方【暗影萨满】！ </div></div><div class="ms-row ms-self"><span class="ms-time">01:13</span><span class="ms-badge msb-self">施法</span><div class="ms-desc"><b>你</b> 释放【墨涌(E)】 → 目标【冥魂大帝】 <span class="ms-vit">HP 679/710 · MP 366</span></div></div><div class="ms-row ms-self"><span class="ms-time">01:13</span><span class="ms-badge msb-self">输出</span><div class="ms-desc"><b>你</b> 对【马格纳斯】打出 35 点伤害（墨涌(E)） </div></div><div class="ms-row ms-self"><span class="ms-time">01:13</span><span class="ms-badge msb-self">输出</span><div class="ms-desc"><b>你</b> 对【幻影长矛手】打出 30 点伤害（墨涌(E)） </div></div><div class="ms-row ms-self"><span class="ms-time">01:13</span><span class="ms-badge msb-self">输出</span><div class="ms-desc"><b>你</b> 对【幻影长矛手】打出 57 点伤害（普攻） </div></div><div class="ms-row ms-self"><span class="ms-time">01:15</span><span class="ms-badge msb-self">输出</span><div class="ms-desc"><b>你</b> 对【幻影长矛手】打出 116 点伤害（墨涌(E)） </div></div><div class="ms-row ms-self"><span class="ms-time">01:15</span><span class="ms-badge msb-self">输出</span><div class="ms-desc"><b>你</b> 对【马格纳斯】打出 20 点伤害（墨涌(E)） </div></div><div class="ms-row ms-self"><span class="ms-time">01:16</span><span class="ms-badge msb-self">输出</span><div class="ms-desc"><b>你</b> 对【幻影长矛手】打出 25 点伤害（普攻） </div></div><div class="ms-row ms-self"><span class="ms-time">01:18</span><span class="ms-badge msb-self">物品</span><div class="ms-desc"><b>你</b> 按下物品【血腥榴弹】 <span class="ms-vit">HP 577/710 · MP 253</span></div></div><div class="ms-row ms-self"><span class="ms-time">01:18</span><span class="ms-badge msb-self">输出</span><div class="ms-desc"><b>你</b> 对【幻影长矛手】打出 70 点伤害（普攻） </div></div><div class="ms-row ms-self"><span class="ms-time">01:18</span><span class="ms-badge msb-self">输出</span><div class="ms-desc"><b>你</b> 对【幻影长矛手】打出 58 点伤害（blood_grenade） </div></div><div class="ms-row ms-self"><span class="ms-time">01:18</span><span class="ms-badge msb-self">输出</span><div class="ms-desc"><b>你</b> 对【马格纳斯】打出 59 点伤害（blood_grenade） </div></div><div class="ms-row ms-self"><span class="ms-time">01:21</span><span class="ms-badge msb-self">输出</span><div class="ms-desc"><b>你</b> 对【幻影长矛手】打出 35 点伤害（普攻） </div></div><div class="ms-row ms-self"><span class="ms-time">01:21</span><span class="ms-badge msb-self">输出</span><div class="ms-desc"><b>你</b> 对【幻影长矛手】打出 6 点伤害（blood_grenade） </div></div><div class="ms-row ms-self"><span class="ms-time">01:21</span><span class="ms-badge msb-self">击杀</span><div class="ms-desc"><b>你</b> 集火击杀敌方【幻影长矛手】！ </div></div><div class="ms-row ms-self"><span class="ms-time">01:21</span><span class="ms-badge msb-self">输出</span><div class="ms-desc"><b>你</b> 对【马格纳斯】打出 22 点伤害（blood_grenade） </div></div><div class="ms-row ms-self"><span class="ms-time">01:23</span><span class="ms-badge msb-self">输出</span><div class="ms-desc"><b>你</b> 对【马格纳斯】打出 11 点伤害（普攻） </div></div><div class="ms-row"><span class="ms-time">01:25</span><span class="ms-badge msb-other">友军阵亡</span><div class="ms-desc"><b>敌方防御塔</b> 队友【冥魂大帝】被【敌方防御塔】击杀 </div></div></div>
             </div>
 
-            <section class="surface-card">
+            <div class="mc-coach-col">
+              <div class="mc-kpi-strip">
+                <div><span>放技能</span><strong>1 次</strong></div>
+                <div><span>按物品</span><strong>1 次</strong></div>
+                <div><span>输出/承伤</span><strong>544 / 61</strong></div>
+                <div><span>首轮后拉扯</span><strong class="bad">未拉开 (-402码)</strong></div>
+                <div style="grid-column:span 2;"><span>未按出的保命/魔杖</span><strong class="good">无遗漏</strong></div>
+              </div>
+
+              <div class="mc-critique-box">
+                <h5>本波操作亮点</h5>
+                <div class="mc-bullet"><i class="dot dot-emerald"></i><div>对线技能衔接果断：交出 墨涌(E) 压制敌方血线且自身安全退回。</div></div><div class="mc-bullet"><i class="dot dot-emerald"></i><div>主动装备响应积极：交火中按出了【血腥榴弹】参与救人/续航。</div></div>
+              </div>
+              <div class="mc-critique-box" style="margin-top:10px;">
+                <h5>微操败笔与正确操作推演</h5>
+                <div class="mc-bullet"><i class="dot dot-emerald"></i><div>本波操作干净利落，无明显微操失误！</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="micro-card">
+          <div class="mc-header">
+            <div class="mc-title-wrap">
+              <span class="tier-tag">对线交锋显微镜</span>
+              <h4>对线期阵亡复盘（01:52 被幻影长矛手击杀）</h4>
+              <span class="mc-outcome">对线换血/击杀博弈</span>
+            </div>
+            <span class="verdict-pill vp-mid">操作有亮有瑕</span>
+          </div>
+
+          <div class="mc-pos-bar">
+            <span class="pos-lbl">开战前站位审计</span>
+            <div>交火前位于【下路莲花/双生门角】（HP 349/700 (50%) · MP 308/435）；距最近队友 7950 码；距最近敌方 440 码。</div>
+          </div>
+
+          <div class="mc-split">
+            <div class="mc-feed-col">
+              <div class="mc-subhead">逐秒操作与交互序列（共 6 帧关键事件）</div>
+              <div class="ms-feed"><div class="ms-row ms-self"><span class="ms-time">01:44</span><span class="ms-badge msb-self">施法</span><div class="ms-desc"><b>你</b> 释放【墨涌(E)】 → 目标【天涯墨客】 <span class="ms-vit">HP 338/700 · MP 314</span></div></div><div class="ms-row ms-self"><span class="ms-time">01:44</span><span class="ms-badge msb-self">输出</span><div class="ms-desc"><b>你</b> 对【马格纳斯】打出 20 点伤害（墨涌(E)） </div></div><div class="ms-row ms-self"><span class="ms-time">01:45</span><span class="ms-badge msb-self">输出</span><div class="ms-desc"><b>你</b> 对【马格纳斯】打出 10 点伤害（墨涌(E)） </div></div><div class="ms-row ms-warn"><span class="ms-time">01:48</span><span class="ms-badge msb-warn">敌方指向</span><div class="ms-desc"><b>幻影长矛手</b> 敌方【幻影长矛手】对你施放【灵魂之矛】 </div></div><div class="ms-row"><span class="ms-time">01:50</span><span class="ms-badge msb-other">承伤</span><div class="ms-desc"><b>马格纳斯</b> 承受【马格纳斯】85 点爆发伤害（巨角冲撞(拱)） </div></div><div class="ms-row ms-warn"><span class="ms-time">01:52</span><span class="ms-badge msb-warn">阵亡</span><div class="ms-desc"><b>幻影长矛手</b> 你遭到【幻影长矛手】击杀阵亡！ </div></div></div>
+            </div>
+
+            <div class="mc-coach-col">
+              <div class="mc-kpi-strip">
+                <div><span>放技能</span><strong>1 次</strong></div>
+                <div><span>按物品</span><strong>0 次</strong></div>
+                <div><span>输出/承伤</span><strong>30 / 478</strong></div>
+                <div><span>首轮后拉扯</span><strong class="good">后撤拉开 (+185码)</strong></div>
+                <div style="grid-column:span 2;"><span>未按出的保命/魔杖</span><strong class="good">无遗漏</strong></div>
+              </div>
+
+              <div class="mc-critique-box">
+                <h5>本波操作亮点</h5>
+                <div class="mc-bullet"><i class="dot dot-emerald"></i><div>首轮施法后拉扯纪律优秀：放完第一套技能 4 秒内迅速后撤进安全距离（拉开 +185 码）等第二套 CD，没有站在原地贪平 A。</div></div>
+              </div>
+              <div class="mc-critique-box" style="margin-top:10px;">
+                <h5>微操败笔与正确操作推演</h5>
+                <div class="mc-bullet"><i class="dot dot-amber"></i><div>对线换血严重亏损（打出 30 vs 承受 478）：吸引过多小兵仇恨或脱离了己方 3 号位集火距离以一敌二。</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="micro-card">
+          <div class="mc-header">
+            <div class="mc-title-wrap">
+              <span class="neutral-pill">关键胜负团显微镜</span>
+              <h4>关键大团战 #6（12:56–13:31）</h4>
+              <span class="mc-outcome">打赢团战 (5v5 · 阵亡比 我1:敌2 · 经济 +624)</span>
+            </div>
+            <span class="verdict-pill vp-bad">存在关键微操失误</span>
+          </div>
+
+          <div class="mc-pos-bar">
+            <span class="pos-lbl">开战前站位审计</span>
+            <div>交火前位于【下路兵线与树林带】（HP 920/920 (100%) · MP 708/789）；距最近队友 3970 码；距最近敌方 2292 码；⚠️ 本波你是己方第一个阵亡的英雄，开团初期侧翼藏匿深度不够。</div>
+          </div>
+
+          <div class="mc-split">
+            <div class="mc-feed-col">
+              <div class="mc-subhead">逐秒操作与交互序列（共 13 帧关键事件）</div>
+              <div class="ms-feed"><div class="ms-row ms-self"><span class="ms-time">12:54</span><span class="ms-badge msb-self">物品</span><div class="ms-desc"><b>你</b> 按下物品【回城卷轴(TP)】 <span class="ms-vit">HP 920/920 · MP 711</span></div></div><div class="ms-row ms-self"><span class="ms-time">12:59</span><span class="ms-badge msb-self">物品</span><div class="ms-desc"><b>你</b> 按下物品【奥术鞋(秘法)】 <span class="ms-vit">HP 920/920 · MP 654</span></div></div><div class="ms-row ms-self"><span class="ms-time">13:05</span><span class="ms-badge msb-self">施法</span><div class="ms-desc"><b>你</b> 释放【缚魂(R)】 → 目标【石鳞剑士】 <span class="ms-vit">HP 874/920 · MP 789</span></div></div><div class="ms-row ms-self"><span class="ms-time">13:05</span><span class="ms-badge msb-self">施法</span><div class="ms-desc"><b>你</b> 释放【幻影之拥(W)】 → 目标【石鳞剑士】 <span class="ms-vit">HP 874/920 · MP 789</span></div></div><div class="ms-row ms-self"><span class="ms-time">13:06</span><span class="ms-badge msb-self">施法</span><div class="ms-desc"><b>你</b> 释放【命运之笔(Q)】 <span class="ms-vit">HP 877/920 · MP 562</span></div></div><div class="ms-row"><span class="ms-time">13:07</span><span class="ms-badge msb-other">队友大招</span><div class="ms-desc"><b>沙王</b> 队友【沙王】释放关键先手【地震(沙王大)】 </div></div><div class="ms-row ms-self"><span class="ms-time">13:07</span><span class="ms-badge msb-self">施法</span><div class="ms-desc"><b>你</b> 释放【墨涌(E)】 → 目标【沙王】 <span class="ms-vit">HP 881/920 · MP 465</span></div></div><div class="ms-row"><span class="ms-time">13:11</span><span class="ms-badge msb-other">击杀</span><div class="ms-desc"><b>沙王</b> 集火击杀敌方【暗影萨满】！ </div></div><div class="ms-row ms-warn"><span class="ms-time">13:12</span><span class="ms-badge msb-warn">承伤</span><div class="ms-desc"><b>石鳞剑士</b> 承受【石鳞剑士】317 点爆发伤害（虚张声势） </div></div><div class="ms-row ms-warn"><span class="ms-time">13:12</span><span class="ms-badge msb-warn">承伤</span><div class="ms-desc"><b>齐天大圣</b> 承受【齐天大圣】350 点爆发伤害（普攻） </div></div><div class="ms-row"><span class="ms-time">13:15</span><span class="ms-badge msb-other">击杀</span><div class="ms-desc"><b>沙王</b> 集火击杀敌方【石鳞剑士】！ </div></div><div class="ms-row ms-warn"><span class="ms-time">13:16</span><span class="ms-badge msb-warn">受控</span><div class="ms-desc"><b>齐天大圣</b> 被【齐天大圣】控制/沉默命中（棒击大地眩晕） <span class="ms-vit">HP 64/960 · MP 278</span></div></div><div class="ms-row ms-warn"><span class="ms-time">13:16</span><span class="ms-badge msb-warn">阵亡</span><div class="ms-desc"><b>齐天大圣</b> 你遭到【齐天大圣】击杀阵亡！ </div></div></div>
+            </div>
+
+            <div class="mc-coach-col">
+              <div class="mc-kpi-strip">
+                <div><span>放技能</span><strong>4 次</strong></div>
+                <div><span>按物品</span><strong>2 次</strong></div>
+                <div><span>输出/承伤</span><strong>359 / 954</strong></div>
+                <div><span>首轮后拉扯</span><strong class="bad">未拉开 (-291码)</strong></div>
+                <div style="grid-column:span 2;"><span>未按出的保命/魔杖</span><strong class="bad">魔杖</strong></div>
+              </div>
+
+              <div class="mc-critique-box">
+                <h5>本波操作亮点</h5>
+                <div class="mc-bullet"><i class="dot dot-emerald"></i><div>主动装备响应积极：交火中按出了【回城卷轴(TP)、奥术鞋(秘法)】参与救人/续航。</div></div>
+              </div>
+              <div class="mc-critique-box" style="margin-top:10px;">
+                <h5>微操败笔与正确操作推演</h5>
+                <div class="mc-bullet"><i class="dot dot-amber"></i><div>放完首轮技能未及时后撤拉扯：施法后 4 秒内与敌方距离未拉开（距离变化 -291 码），停留在危险近战/先手圈内导致被集火击杀。</div></div><div class="mc-bullet"><i class="dot dot-amber"></i><div>开团站位越界导致首死减员：4 号位在敌方关键跳刀/先手未露头前绝不能站兵线正面，应藏在侧翼树林比 3 号位靠后一个身位（700~900码）。</div></div><div class="mc-bullet"><i class="dot dot-amber"></i><div>保命/回复装死在包里：阵亡时背包已拥有的【魔杖】在本波交火中为 0 释放；挨打第一帧先双击保命装/魔杖往往能多活 4 秒等来队友反救！</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="micro-card">
+          <div class="mc-header">
+            <div class="mc-title-wrap">
+              <span class="neutral-pill">关键胜负团显微镜</span>
+              <h4>关键大团战 #10（20:25–21:28）</h4>
+              <span class="mc-outcome">打赢团战 (5v5 · 阵亡比 我1:敌5 · 经济 +5696)</span>
+            </div>
+            <span class="verdict-pill vp-bad">存在关键微操失误</span>
+          </div>
+
+          <div class="mc-pos-bar">
+            <span class="pos-lbl">开战前站位审计</span>
+            <div>交火前位于【下路兵线与树林带】（HP 1100/1100 (100%) · MP 928/969）；距最近队友 973 码；距最近敌方 2341 码；✅ 开战前与队友保持了标准 450–1150 码交叉掩护距离。</div>
+          </div>
+
+          <div class="mc-split">
+            <div class="mc-feed-col">
+              <div class="mc-subhead">逐秒操作与交互序列（共 24 帧关键事件）</div>
+              <div class="ms-feed"><div class="ms-row ms-self"><span class="ms-time">20:22</span><span class="ms-badge msb-self">物品</span><div class="ms-desc"><b>你</b> 按下物品【回城卷轴(TP)】 <span class="ms-vit">HP 1100/1100 · MP 928</span></div></div><div class="ms-row ms-self"><span class="ms-time">20:30</span><span class="ms-badge msb-self">物品</span><div class="ms-desc"><b>你</b> 按下物品【诡计之雾】 <span class="ms-vit">HP 1100/1100 · MP 888</span></div></div><div class="ms-row ms-warn"><span class="ms-time">20:30</span><span class="ms-badge msb-warn">受控</span><div class="ms-desc"><b>齐天大圣</b> 被【齐天大圣】控制/沉默命中（棒击大地眩晕） <span class="ms-vit">HP 1100/1100 · MP 888</span></div></div><div class="ms-row ms-warn"><span class="ms-time">20:30</span><span class="ms-badge msb-warn">承伤</span><div class="ms-desc"><b>齐天大圣</b> 承受【齐天大圣】533 点爆发伤害（棒击大地(板)） </div></div><div class="ms-row ms-warn"><span class="ms-time">20:33</span><span class="ms-badge msb-self">破雾</span><div class="ms-desc"><b>你</b> 你身上的诡计之雾在此刻破雾显形！ <span class="ms-vit">HP 582/1100 · MP 901</span></div></div><div class="ms-row ms-self"><span class="ms-time">20:34</span><span class="ms-badge msb-self">施法</span><div class="ms-desc"><b>你</b> 释放【幻影之拥(W)】 → 目标【齐天大圣】 <span class="ms-vit">HP 588/1100 · MP 905</span></div></div><div class="ms-row ms-self"><span class="ms-time">20:35</span><span class="ms-badge msb-self">施法</span><div class="ms-desc"><b>你</b> 释放【墨涌(E)】 → 目标【沙王】 <span class="ms-vit">HP 596/1100 · MP 769</span></div></div><div class="ms-row ms-self"><span class="ms-time">20:36</span><span class="ms-badge msb-self">输出</span><div class="ms-desc"><b>你</b> 对【齐天大圣】打出 398 点伤害（墨涌(E)） </div></div><div class="ms-row"><span class="ms-time">20:36</span><span class="ms-badge msb-other">队友大招</span><div class="ms-desc"><b>沙王</b> 队友【沙王】释放关键先手【地震(沙王大)】 </div></div><div class="ms-row ms-self"><span class="ms-time">20:37</span><span class="ms-badge msb-self">施法</span><div class="ms-desc"><b>你</b> 释放【命运之笔(Q)】 <span class="ms-vit">HP 582/1100 · MP 628</span></div></div><div class="ms-row"><span class="ms-time">20:40</span><span class="ms-badge msb-other">击杀</span><div class="ms-desc"><b>沙王</b> 集火击杀敌方【齐天大圣】！ </div></div><div class="ms-row ms-self"><span class="ms-time">20:43</span><span class="ms-badge msb-self">施法</span><div class="ms-desc"><b>你</b> 释放【缚魂(R)】 → 目标【马格纳斯】 <span class="ms-vit">HP 531/1160 · MP 582</span></div></div><div class="ms-row ms-warn"><span class="ms-time">20:44</span><span class="ms-badge msb-warn">受控</span><div class="ms-desc"><b>马格纳斯</b> 被【马格纳斯】控制/沉默命中（polarity_stun） <span class="ms-vit">HP 531/1160 · MP 582</span></div></div><div class="ms-row ms-warn"><span class="ms-time">20:46</span><span class="ms-badge msb-warn">承伤</span><div class="ms-desc"><b>马格纳斯</b> 承受【马格纳斯】269 点爆发伤害（巨角冲撞(拱)） </div></div><div class="ms-row ms-self"><span class="ms-time">20:48</span><span class="ms-badge msb-self">物品</span><div class="ms-desc"><b>你</b> 按下物品【微光披风】（自救/自身） <span class="ms-vit">HP 167/1160 · MP 455</span></div></div><div class="ms-row"><span class="ms-time">20:48</span><span class="ms-badge msb-other">击杀</span><div class="ms-desc"><b>沙王</b> 集火击杀敌方【马格纳斯】！ </div></div><div class="ms-row"><span class="ms-time">20:48</span><span class="ms-badge msb-other">击杀</span><div class="ms-desc"><b>沙王</b> 集火击杀敌方【暗影萨满】！ </div></div><div class="ms-row ms-warn"><span class="ms-time">20:49</span><span class="ms-badge msb-warn">阵亡</span><div class="ms-desc"><b>石鳞剑士</b> 你遭到【石鳞剑士】击杀阵亡！ </div></div><div class="ms-row ms-self"><span class="ms-time">20:53</span><span class="ms-badge msb-self">物品</span><div class="ms-desc"><b>你</b> 按下物品【狗头人酒杯】 <span class="ms-vit">HP 1160/1160 · MP 1017</span></div></div><div class="ms-row"><span class="ms-time">21:03</span><span class="ms-badge msb-other">击杀</span><div class="ms-desc"><b>宙斯</b> 集火击杀敌方【石鳞剑士】！ </div></div><div class="ms-row ms-self"><span class="ms-time">21:06</span><span class="ms-badge msb-self">施法</span><div class="ms-desc"><b>你</b> 释放【命运之笔(Q)】 <span class="ms-vit">HP 1160/1160 · MP 1017</span></div></div><div class="ms-row ms-self"><span class="ms-time">21:11</span><span class="ms-badge msb-self">施法</span><div class="ms-desc"><b>你</b> 释放【幻影之拥(W)】 → 目标【幻影长矛手】 <span class="ms-vit">HP 1160/1160 · MP 1017</span></div></div><div class="ms-row ms-self"><span class="ms-time">21:13</span><span class="ms-badge msb-self">施法</span><div class="ms-desc"><b>你</b> 释放【墨涌(E)】 → 目标【冥魂大帝】 <span class="ms-vit">HP 1097/1160 · MP 886</span></div></div><div class="ms-row"><span class="ms-time">21:13</span><span class="ms-badge msb-other">击杀</span><div class="ms-desc"><b>宙斯</b> 集火击杀敌方【幻影长矛手】！ </div></div></div>
+            </div>
+
+            <div class="mc-coach-col">
+              <div class="mc-kpi-strip">
+                <div><span>放技能</span><strong>7 次</strong></div>
+                <div><span>按物品</span><strong>5 次</strong></div>
+                <div><span>输出/承伤</span><strong>613 / 1264</strong></div>
+                <div><span>首轮后拉扯</span><strong class="bad">未拉开 (-545码)</strong></div>
+                <div style="grid-column:span 2;"><span>未按出的保命/魔杖</span><strong class="bad">魔杖</strong></div>
+              </div>
+
+              <div class="mc-critique-box">
+                <h5>本波操作亮点</h5>
+                <div class="mc-bullet"><i class="dot dot-emerald"></i><div>技能打满多轮循环：共完整交出 7 次技能（幻影之拥(W)、墨涌(E)、命运之笔(Q)、缚魂(R)），打出 613 点英雄伤害。</div></div><div class="mc-bullet"><i class="dot dot-emerald"></i><div>主动装备响应积极：交火中按出了【回城卷轴(TP)、诡计之雾、微光披风、狗头人酒杯】参与救人/续航。</div></div>
+              </div>
+              <div class="mc-critique-box" style="margin-top:10px;">
+                <h5>微操败笔与正确操作推演</h5>
+                <div class="mc-bullet"><i class="dot dot-amber"></i><div>放完首轮技能未及时后撤拉扯：施法后 4 秒内与敌方距离未拉开（距离变化 -545 码），停留在危险近战/先手圈内导致被集火击杀。</div></div><div class="mc-bullet"><i class="dot dot-amber"></i><div>保命/回复装死在包里：阵亡时背包已拥有的【魔杖】在本波交火中为 0 释放；挨打第一帧先双击保命装/魔杖往往能多活 4 秒等来队友反救！</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="micro-card">
+          <div class="mc-header">
+            <div class="mc-title-wrap">
+              <span class="neutral-pill">关键胜负团显微镜</span>
+              <h4>关键大团战 #14（27:25–28:10）</h4>
+              <span class="mc-outcome">团战失利 (5v5 · 阵亡比 我2:敌1 · 经济 -3320)</span>
+            </div>
+            <span class="verdict-pill vp-good">微操执行出色</span>
+          </div>
+
+          <div class="mc-pos-bar">
+            <span class="pos-lbl">开战前站位审计</span>
+            <div>交火前位于【己方主野区】（HP 0/1380 (0%) · MP 677/1351）；距最近队友 2628 码；距最近敌方 1154 码。</div>
+          </div>
+
+          <div class="mc-split">
+            <div class="mc-feed-col">
+              <div class="mc-subhead">逐秒操作与交互序列（共 12 帧关键事件）</div>
+              <div class="ms-feed"><div class="ms-row ms-self"><span class="ms-time">27:38</span><span class="ms-badge msb-self">物品</span><div class="ms-desc"><b>你</b> 按下物品【回城卷轴(TP)】 <span class="ms-vit">HP 1380/1380 · MP 1351</span></div></div><div class="ms-row"><span class="ms-time">27:40</span><span class="ms-badge msb-other">友军阵亡</span><div class="ms-desc"><b>齐天大圣</b> 队友【沙王】被【齐天大圣】击杀 </div></div><div class="ms-row"><span class="ms-time">27:42</span><span class="ms-badge msb-other">友军阵亡</span><div class="ms-desc"><b>齐天大圣</b> 队友【幻影刺客】被【齐天大圣】击杀 </div></div><div class="ms-row ms-self"><span class="ms-time">27:43</span><span class="ms-badge msb-self">物品</span><div class="ms-desc"><b>你</b> 按下物品【微光披风】（自救/自身） <span class="ms-vit">HP 1380/1380 · MP 1351</span></div></div><div class="ms-row"><span class="ms-time">27:55</span><span class="ms-badge msb-other">击杀</span><div class="ms-desc"><b>宙斯</b> 集火击杀敌方【马格纳斯】！ </div></div><div class="ms-row ms-self"><span class="ms-time">27:59</span><span class="ms-badge msb-self">物品</span><div class="ms-desc"><b>你</b> 按下物品【微光披风】（自救/自身） <span class="ms-vit">HP 1129/1380 · MP 1351</span></div></div><div class="ms-row"><span class="ms-time">28:03</span><span class="ms-badge msb-other">友军阵亡</span><div class="ms-desc"><b>齐天大圣</b> 队友【冥魂大帝】被【齐天大圣】击杀 </div></div><div class="ms-row"><span class="ms-time">28:07</span><span class="ms-badge msb-other">承伤</span><div class="ms-desc"><b>石鳞剑士</b> 承受【石鳞剑士】237 点爆发伤害（甲盾冲击） </div></div><div class="ms-row"><span class="ms-time">28:07</span><span class="ms-badge msb-other">承伤</span><div class="ms-desc"><b>石鳞剑士</b> 承受【石鳞剑士】221 点爆发伤害（普攻） </div></div><div class="ms-row ms-self"><span class="ms-time">28:09</span><span class="ms-badge msb-self">施法</span><div class="ms-desc"><b>你</b> 释放【幻影之拥(W)】 → 目标【暗影萨满】 <span class="ms-vit">HP 621/1380 · MP 1192</span></div></div><div class="ms-row ms-self"><span class="ms-time">28:11</span><span class="ms-badge msb-self">物品</span><div class="ms-desc"><b>你</b> 按下物品【魔杖】 <span class="ms-vit">HP 602/1380 · MP 1063</span></div></div><div class="ms-row ms-self"><span class="ms-time">28:12</span><span class="ms-badge msb-self">施法</span><div class="ms-desc"><b>你</b> 释放【墨涌(E)】 → 目标【冥魂大帝】 <span class="ms-vit">HP 833/1380 · MP 1294</span></div></div></div>
+            </div>
+
+            <div class="mc-coach-col">
+              <div class="mc-kpi-strip">
+                <div><span>放技能</span><strong>2 次</strong></div>
+                <div><span>按物品</span><strong>4 次</strong></div>
+                <div><span>输出/承伤</span><strong>42 / 1057</strong></div>
+                <div><span>首轮后拉扯</span><strong class="good">后撤拉开 (+483码)</strong></div>
+                <div style="grid-column:span 2;"><span>未按出的保命/魔杖</span><strong class="good">无遗漏</strong></div>
+              </div>
+
+              <div class="mc-critique-box">
+                <h5>本波操作亮点</h5>
+                <div class="mc-bullet"><i class="dot dot-emerald"></i><div>首轮施法后拉扯纪律优秀：放完第一套技能 4 秒内迅速后撤进安全距离（拉开 +483 码）等第二套 CD，没有站在原地贪平 A。</div></div><div class="mc-bullet"><i class="dot dot-emerald"></i><div>主动装备响应积极：交火中按出了【回城卷轴(TP)、微光披风、魔杖】参与救人/续航。</div></div>
+              </div>
+              <div class="mc-critique-box" style="margin-top:10px;">
+                <h5>微操败笔与正确操作推演</h5>
+                <div class="mc-bullet"><i class="dot dot-emerald"></i><div>本波操作干净利落，无明显微操失误！</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+          </div>
+        </section>
+        
+  
+        <section id="ch4-summary" class="surface-card chapter-section closing-panel">
+          <div class="ch-eyebrow">CHAPTER 04 · EXECUTIVE SUMMARY</div>
+          <h2 class="ch-heading">本局终极复盘总结与下把指令</h2>
+
+          <div class="closing-top-banner">
+            <div class="grade-crest gc-mid">
+              <span>综合评级</span>
+              <strong>B+</strong>
+              <small>72 / 100</small>
+            </div>
+            <div class="closing-verdict-body">
+              <div class="cv-main">本局（29.8分钟惜败 · 综合评级 B+）你前期基础动作（如对线/经验符/开雾响应）底子很好，但比赛胜负拐点主要折损在【团战站位防首死与保命装释放】与【外塔掉光后的暗图安全做眼】两个环节——中期关键掉点直接打断了我方阵容原本的强势推进时间窗。</div>
+              <div class="cv-dev"><b>全场「剧本 vs 实况」最大转折/偏差点：</b>【07:30–14:00 到6大招起节奏与外一塔攻防期】（经济走势 -1002 → -5413）：在 7:30–14:00 攒首件核心装最关键的窗口连死 3 次，不仅拖慢了首件功能装时间，也亏掉了到 6 第一波压制力。</div>
+            </div>
+          </div>
+
+          <div class="dual-findings-grid" style="margin-top:16px;">
+            <div class="closing-list-box keep-box">
+              <h4>本局必须固化的 Top 2 正向肌肉记忆</h4>
+              <ul><li>【7 分钟首颗智慧神符（经验节点）精准拿下】第一波 7:00 智慧神符成功收入囊中（由你在 07:48 亲自控下）；14 分钟智慧神符状态：已拿下。</li><li>【假眼点位隐蔽性高，平均存活长达 360 秒（满分 360 秒）】本局共插假眼 2 颗，平均存活 360 秒，90秒内被秒反仅 0 颗。</li></ul>
+            </div>
+            <div class="closing-list-box mandate-box">
+              <h4>带入下一把的 Top 2 刚性执行指令</h4>
+              <ul><li>针对【【暗图做眼送头】外塔失守后孤身进黑区插/排眼并在 20 秒内被抓死（1 次）】→ 下把铁律：外塔掉光后想去插眼时，先看小地图：敌方超过 3 人黑头像且我没开雾？立刻停步退回二塔线插路灯眼！</li><li>针对【【团战站位越界】在 3 波大团战中成为己方第一个暴毙的人】→ 下把铁律：团战开打前默念：看不见敌方跳刀位绝不露头站在兵线上，永远让3号位走在我前面一个身位。</li></ul>
+            </div>
+          </div>
+        </section>
+        
+  
+            <section id="ch5-appendix" class="surface-card chapter-section">
               <div class="section-head-flex">
                 <div>
-                  <h3 style="margin:0;">逐帧过程审计明细表</h3>
-                  <p class="sec-sub">按团战波次、每次阵亡五维环境与假眼全生命周期拆解</p>
+                  <div class="ch-eyebrow">APPENDIX · RAW AUDIT ARCHIVE</div>
+                  <h2 class="ch-heading" style="margin-bottom:2px;">附录：全量专项优缺点与逐波统计全表</h2>
                 </div>
                 <div class="seg-control">
-                  <button type="button" class="seg-btn active" onclick="switchAuditTab('all', this)">全部视图</button>
-                  <button type="button" class="seg-btn" onclick="switchAuditTab('tf', this)">大团战 (14)</button>
-                  <button type="button" class="seg-btn" onclick="switchAuditTab('deaths', this)">阵亡审计 (12)</button>
-                  <button type="button" class="seg-btn" onclick="switchAuditTab('wards', this)">假眼寿命 (2)</button>
+                  <button type="button" class="seg-btn active" onclick="switchAuditTab('findings', this)">专项优缺点 (6+6)</button>
+                  <button type="button" class="seg-btn" onclick="switchAuditTab('tf', this)">大团战总表 (14)</button>
+                  <button type="button" class="seg-btn" onclick="switchAuditTab('deaths', this)">阵亡五维表 (12)</button>
+                  <button type="button" class="seg-btn" onclick="switchAuditTab('wards', this)">假眼寿命表 (2)</button>
+                  <button type="button" class="seg-btn" onclick="switchAuditTab('all', this)">全部展开</button>
                 </div>
               </div>
 
-              <div id="audit-tf" class="audit-pane">
-                <h4 class="table-sec-title">04 · 逐波大团战审计（参战人数比 · 首死 · 技能物品 · 战后65s地图转化）</h4>
-                <div class="table-scroll">
-                  <table>
-                    <thead><tr><th>波次</th><th>时间窗</th><th>开团局势</th><th>人数比</th><th>你的存活</th><th>技能 / 物品 / 输出</th><th>交换结果</th><th>战后65s拿塔控盾</th></tr></thead>
-                    <tbody><tr><td><b>#1</b></td><td>00:48–01:40</td><td><span class='state-pill state-even'>EVEN</span> <small>+0</small></td><td><b>5v5</b></td><td class='good'>存活</td><td>技能 1 次 · 树之祭祀(吃树)×1、血腥榴弹×1 · 伤害 687</td><td class='good'>2:3 (+222)</td><td>—</td></tr><tr><td><b>#2</b></td><td>03:43–04:19</td><td><span class='state-pill state-even'>EVEN</span> <small>-72</small></td><td><b>5v5</b></td><td class='good'>存活</td><td>技能 3 次 · 无主动装 · 伤害 393</td><td class='bad'>2:1 (-358)</td><td>—</td></tr><tr><td><b>#3</b></td><td>04:32–05:11</td><td><span class='state-pill state-even'>EVEN</span> <small>-128</small></td><td><b>5v5</b></td><td class='good'>存活</td><td>技能 3 次 · 无主动装 · 伤害 401</td><td class='good'>1:2 (-527)</td><td>—</td></tr><tr><td><b>#4</b></td><td>08:03–08:52</td><td><span class='state-pill state-even'>EVEN</span> <small>-2688</small></td><td><b>5v5</b></td><td class='bad'>己方首死</td><td>技能 3 次 · 回城卷轴(TP)×1、魔杖×1、真假眼合装×1 · 伤害 274</td><td class='bad'>3:1 (-534)</td><td>—</td></tr><tr><td><b>#5</b></td><td>11:03–11:44</td><td><span class='state-pill state-deficit'>DEFICIT</span> <small>-4644</small></td><td><b>5v5</b></td><td class='good'>存活</td><td>技能 4 次 · 回城卷轴(TP)×1、魔杖×1 · 伤害 642</td><td class='good'>1:2 (+394)</td><td>—</td></tr><tr><td><b>#6</b></td><td>12:56–13:31</td><td><span class='state-pill state-deficit'>DEFICIT</span> <small>-4172</small></td><td><b>5v5</b></td><td class='bad'>己方首死</td><td>技能 4 次 · 奥术鞋(秘法)×1 · 伤害 359</td><td class='good'>1:2 (+624)</td><td>—</td></tr><tr><td><b>#7</b></td><td>14:32–15:28</td><td><span class='state-pill state-deficit'>DEFICIT</span> <small>-5413</small></td><td><b>5v5</b></td><td class=''>阵亡</td><td>技能 3 次 · 奥术鞋(秘法)×1、回城卷轴(TP)×1、魔杖×1 · 伤害 22</td><td class='bad'>4:0 (-3156)</td><td>—</td></tr><tr><td><b>#8</b></td><td>16:08–16:57</td><td><span class='state-pill state-deficit'>DEFICIT</span> <small>-9791</small></td><td><b>5v5</b></td><td class=''>阵亡</td><td>技能 3 次 · 无主动装 · 伤害 232</td><td class='bad'>3:0 (-1675)</td><td>推掉敌方下路一塔</td></tr><tr><td><b>#9</b></td><td>18:36–19:33</td><td><span class='state-pill state-deficit'>DEFICIT</span> <small>-12262</small></td><td><b>5v5</b></td><td class=''>阵亡</td><td>技能 3 次 · 奥术鞋(秘法)×1、暗影护符×1、魔杖×1 · 伤害 576</td><td class='bad'>5:2 (-1012)</td><td>—</td></tr><tr><td><b>#10</b></td><td>20:25–21:28</td><td><span class='state-pill state-deficit'>DEFICIT</span> <small>-14970</small></td><td><b>5v5</b></td><td class=''>阵亡</td><td>技能 7 次 · 奥术鞋(秘法)×1、狗头人酒杯×1、微光披风×1 · 伤害 613</td><td class='good'>1:5 (+5696)</td><td>—</td></tr><tr><td><b>#11</b></td><td>23:35–24:13</td><td><span class='state-pill state-deficit'>DEFICIT</span> <small>-12212</small></td><td><b>5v5</b></td><td class='good'>存活</td><td>技能 4 次 · 蜕变下颚×1、疗伤莲花×2、奥术鞋(秘法)×1 · 伤害 130</td><td class='bad'>2:2 (-309)</td><td>—</td></tr><tr><td><b>#12</b></td><td>25:04–25:51</td><td><span class='state-pill state-deficit'>DEFICIT</span> <small>-14407</small></td><td><b>4v5</b></td><td class='good'>存活</td><td>技能 0 次 · 无主动装 · 伤害 0</td><td class='bad'>3:1 (-2445)</td><td>—</td></tr><tr><td><b>#13</b></td><td>26:26–27:16</td><td><span class='state-pill state-deficit'>DEFICIT</span> <small>-17151</small></td><td><b>5v5</b></td><td class='bad'>己方首死</td><td>技能 3 次 · 诡计之雾×1 · 伤害 230</td><td class='good'>3:3 (+1254)</td><td>—</td></tr><tr><td><b>#14</b></td><td>27:25–28:10</td><td><span class='state-pill state-deficit'>DEFICIT</span> <small>-16795</small></td><td><b>5v5</b></td><td class='good'>存活</td><td>技能 1 次 · 回城卷轴(TP)×1、微光披风×2 · 伤害 42</td><td class='bad'>2:1 (-3320)</td><td>—</td></tr></tbody>
-                  </table>
-                </div>
-              </div>
-
-              <div id="audit-deaths" class="audit-pane">
-                <h4 class="table-sec-title">05 · 每次阵亡五维环境审计（暗图做眼 · 未按保命装 · 1800码孤立度 · ±12s换命）</h4>
-                <div class="table-scroll">
-                  <table>
-                    <thead><tr><th>时间</th><th>击杀者</th><th>局势</th><th>场景归类</th><th>死前20s做眼</th><th>未按出保命装</th><th>.dem友军距离</th><th>±12s换命</th></tr></thead>
-                    <tbody><tr><td><b>01:52</b></td><td>幻影长矛手</td><td><span class='state-pill state-even'>EVEN</span></td><td>团战外单抓</td><td class=''>否</td><td class=''>—</td><td class='bad'>1800码孤立</td><td class='bad'>白给</td></tr><tr><td><b>08:26</b></td><td>幻影长矛手</td><td><span class='state-pill state-even'>EVEN</span></td><td>团战己方首死</td><td class='bad'>是 (≤20s刚插眼)</td><td class=''>—</td><td class=''>有友军</td><td class='good'>有交换</td></tr><tr><td><b>09:20</b></td><td>石鳞剑士</td><td><span class='state-pill state-deficit'>DEFICIT</span></td><td>团战外单抓</td><td class=''>否</td><td class=''>—</td><td class=''>有友军</td><td class='bad'>白给</td></tr><tr><td><b>13:16</b></td><td>齐天大圣</td><td><span class='state-pill state-deficit'>DEFICIT</span> <small>暗图</small></td><td>团战己方首死</td><td class=''>否</td><td class=''>—</td><td class=''>有友军</td><td class='good'>有交换</td></tr><tr><td><b>15:13</b></td><td>石鳞剑士</td><td><span class='state-pill state-deficit'>DEFICIT</span> <small>暗图</small></td><td>大团战阵亡</td><td class=''>否</td><td class=''>—</td><td class='bad'>1800码孤立</td><td class='bad'>白给</td></tr><tr><td><b>16:42</b></td><td>幻影长矛手</td><td><span class='state-pill state-deficit'>DEFICIT</span> <small>暗图</small></td><td>大团战阵亡</td><td class=''>否</td><td class=''>—</td><td class='bad'>1800码孤立</td><td class='bad'>白给</td></tr><tr><td><b>18:24</b></td><td>石鳞剑士</td><td><span class='state-pill state-deficit'>DEFICIT</span> <small>暗图</small></td><td>团战外单抓</td><td class='bad'>是 (≤20s刚插眼)</td><td class=''>—</td><td class='bad'>1800码孤立</td><td class='bad'>白给</td></tr><tr><td><b>19:18</b></td><td>石鳞剑士</td><td><span class='state-pill state-deficit'>DEFICIT</span> <small>暗图</small></td><td>大团战阵亡</td><td class=''>否</td><td class=''>—</td><td class='bad'>1800码孤立</td><td class='bad'>白给</td></tr><tr><td><b>20:49</b></td><td>石鳞剑士</td><td><span class='state-pill state-deficit'>DEFICIT</span> <small>暗图</small></td><td>大团战阵亡</td><td class=''>否</td><td class=''>—</td><td class=''>有友军</td><td class='good'>有交换</td></tr><tr><td><b>24:32</b></td><td>齐天大圣</td><td><span class='state-pill state-deficit'>DEFICIT</span> <small>暗图</small></td><td>团战外单抓</td><td class=''>否</td><td class=''>—</td><td class=''>有友军</td><td class='bad'>白给</td></tr><tr><td><b>26:47</b></td><td>幻影长矛手</td><td><span class='state-pill state-deficit'>DEFICIT</span> <small>暗图</small></td><td>团战己方首死</td><td class=''>否</td><td class='bad'>微光披风</td><td class=''>有友军</td><td class='good'>有交换</td></tr><tr><td><b>29:28</b></td><td>马格纳斯</td><td><span class='state-pill state-deficit'>DEFICIT</span> <small>暗图</small></td><td>团战外单抓</td><td class=''>否</td><td class=''>—</td><td class=''>有友军</td><td class='good'>有交换</td></tr></tbody>
-                  </table>
-                </div>
-              </div>
-
-              <div id="audit-wards" class="audit-pane">
-                <h4 class="table-sec-title">06 · 假眼全生命周期追踪（假眼 2 颗 · 真眼 4 颗 · 反眼 2 颗）</h4>
-                <div class="table-scroll">
-                  <table>
-                    <thead><tr><th>插眼时间</th><th>地图区域</th><th>点位类型</th><th>局势</th><th>开雾掩护</th><th>存活时长</th><th>结局</th></tr></thead>
-                    <tbody><tr><td><b>08:08</b></td><td>下路大小野封拉区</td><td>非标草丛/路灯</td><td><span class='state-pill state-even'>EVEN</span></td><td>借雾落眼</td><td><b>360s</b> / 360s</td><td class='good'>高存活/自然到期</td></tr><tr><td><b>23:20</b></td><td>上路兵线与树林带</td><td>非标草丛/路灯</td><td><span class='state-pill state-deficit'>DEFICIT</span> <small>暗图</small></td><td>借雾落眼</td><td><b>360s</b> / 360s</td><td class='good'>高存活/自然到期</td></tr></tbody>
-                  </table>
-                </div>
-              </div>
-            </section>
-            
-
-  <section class="surface-card">
-    <div class="section-head-flex">
-      <div>
-        <h3 style="margin:0;">全量战术优缺点与反事实推演</h3>
-        <p class="sec-sub">共识别 6 项高光保持项与 6 项因果改进项</p>
-      </div>
-    </div>
-    <div class="dual-findings-grid">
-      <div>
-        <div class="col-section-head"><i class="dot dot-emerald"></i>做得好的地方（继续保持 · 6）</div>
-        
+              <div id="audit-findings" class="audit-pane">
+                <div class="dual-findings-grid" style="margin-top:14px;">
+                  <div>
+                    <div class="col-section-head"><i class="dot dot-emerald"></i>全量高光保持项（6）</div>
+                    
                     <div class="finding-card is-strength">
                       <div class="fc-head">
                         <span class="fc-tag tag-emerald">游走节点</span>
@@ -583,10 +1147,10 @@
                       </div>
                     </div>
                     
-      </div>
-      <div>
-        <div class="col-section-head"><i class="dot dot-amber"></i>需要重点改进的不足（因果链 + 微习惯 · 6）</div>
-        
+                  </div>
+                  <div>
+                    <div class="col-section-head"><i class="dot dot-amber"></i>全量因果改进项（6）</div>
+                    
                     <div class="finding-card is-weakness">
                       <div class="fc-head">
                         <span class="fc-tag tag-amber">暗图视野</span>
@@ -668,9 +1232,41 @@
                       <div class="fc-drill"><span>下把微习惯</span>每局前 15 分钟强制自己至少在三角区顺路囤 2 组远古/大野。</div>
                     </div>
                     
-      </div>
-    </div>
-  </section>
+                  </div>
+                </div>
+              </div>
+
+              <div id="audit-tf" class="audit-pane" style="display:none;">
+                <h4 class="table-sec-title">逐波大团战完整过程审计（共 14 波）</h4>
+                <div class="table-scroll">
+                  <table>
+                    <thead><tr><th>波次</th><th>时间窗</th><th>开团局势</th><th>人数比</th><th>你的存活</th><th>技能 / 物品 / 输出</th><th>交换结果</th><th>战后65s拿塔控盾</th></tr></thead>
+                    <tbody><tr><td><b>#1</b></td><td>00:48–01:40</td><td><span class='state-pill state-even'>EVEN</span> <small>+0</small></td><td><b>5v5</b></td><td class='good'>存活</td><td>技能 1 次 · 树之祭祀(吃树)×1、血腥榴弹×1 · 伤害 687</td><td class='good'>2:3 (+222)</td><td>—</td></tr><tr><td><b>#2</b></td><td>03:43–04:19</td><td><span class='state-pill state-even'>EVEN</span> <small>-72</small></td><td><b>5v5</b></td><td class='good'>存活</td><td>技能 3 次 · 无主动装 · 伤害 393</td><td class='bad'>2:1 (-358)</td><td>—</td></tr><tr><td><b>#3</b></td><td>04:32–05:11</td><td><span class='state-pill state-even'>EVEN</span> <small>-128</small></td><td><b>5v5</b></td><td class='good'>存活</td><td>技能 3 次 · 无主动装 · 伤害 401</td><td class='good'>1:2 (-527)</td><td>—</td></tr><tr><td><b>#4</b></td><td>08:03–08:52</td><td><span class='state-pill state-even'>EVEN</span> <small>-2688</small></td><td><b>5v5</b></td><td class='bad'>己方首死</td><td>技能 3 次 · 回城卷轴(TP)×1、魔杖×1、真假眼合装×1 · 伤害 274</td><td class='bad'>3:1 (-534)</td><td>—</td></tr><tr><td><b>#5</b></td><td>11:03–11:44</td><td><span class='state-pill state-deficit'>DEFICIT</span> <small>-4644</small></td><td><b>5v5</b></td><td class='good'>存活</td><td>技能 4 次 · 回城卷轴(TP)×1、魔杖×1 · 伤害 642</td><td class='good'>1:2 (+394)</td><td>—</td></tr><tr><td><b>#6</b></td><td>12:56–13:31</td><td><span class='state-pill state-deficit'>DEFICIT</span> <small>-4172</small></td><td><b>5v5</b></td><td class='bad'>己方首死</td><td>技能 4 次 · 奥术鞋(秘法)×1 · 伤害 359</td><td class='good'>1:2 (+624)</td><td>—</td></tr><tr><td><b>#7</b></td><td>14:32–15:28</td><td><span class='state-pill state-deficit'>DEFICIT</span> <small>-5413</small></td><td><b>5v5</b></td><td class=''>阵亡</td><td>技能 3 次 · 奥术鞋(秘法)×1、回城卷轴(TP)×1、魔杖×1 · 伤害 22</td><td class='bad'>4:0 (-3156)</td><td>—</td></tr><tr><td><b>#8</b></td><td>16:08–16:57</td><td><span class='state-pill state-deficit'>DEFICIT</span> <small>-9791</small></td><td><b>5v5</b></td><td class=''>阵亡</td><td>技能 3 次 · 无主动装 · 伤害 232</td><td class='bad'>3:0 (-1675)</td><td>推掉敌方下路一塔</td></tr><tr><td><b>#9</b></td><td>18:36–19:33</td><td><span class='state-pill state-deficit'>DEFICIT</span> <small>-12262</small></td><td><b>5v5</b></td><td class=''>阵亡</td><td>技能 3 次 · 奥术鞋(秘法)×1、暗影护符×1、魔杖×1 · 伤害 576</td><td class='bad'>5:2 (-1012)</td><td>—</td></tr><tr><td><b>#10</b></td><td>20:25–21:28</td><td><span class='state-pill state-deficit'>DEFICIT</span> <small>-14970</small></td><td><b>5v5</b></td><td class=''>阵亡</td><td>技能 7 次 · 奥术鞋(秘法)×1、狗头人酒杯×1、微光披风×1 · 伤害 613</td><td class='good'>1:5 (+5696)</td><td>—</td></tr><tr><td><b>#11</b></td><td>23:35–24:13</td><td><span class='state-pill state-deficit'>DEFICIT</span> <small>-12212</small></td><td><b>5v5</b></td><td class='good'>存活</td><td>技能 4 次 · 蜕变下颚×1、疗伤莲花×2、奥术鞋(秘法)×1 · 伤害 130</td><td class='bad'>2:2 (-309)</td><td>—</td></tr><tr><td><b>#12</b></td><td>25:04–25:51</td><td><span class='state-pill state-deficit'>DEFICIT</span> <small>-14407</small></td><td><b>4v5</b></td><td class='good'>存活</td><td>技能 0 次 · 无主动装 · 伤害 0</td><td class='bad'>3:1 (-2445)</td><td>—</td></tr><tr><td><b>#13</b></td><td>26:26–27:16</td><td><span class='state-pill state-deficit'>DEFICIT</span> <small>-17151</small></td><td><b>5v5</b></td><td class='bad'>己方首死</td><td>技能 3 次 · 诡计之雾×1 · 伤害 230</td><td class='good'>3:3 (+1254)</td><td>—</td></tr><tr><td><b>#14</b></td><td>27:25–28:10</td><td><span class='state-pill state-deficit'>DEFICIT</span> <small>-16795</small></td><td><b>5v5</b></td><td class='good'>存活</td><td>技能 1 次 · 回城卷轴(TP)×1、微光披风×2 · 伤害 42</td><td class='bad'>2:1 (-3320)</td><td>—</td></tr></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div id="audit-deaths" class="audit-pane" style="display:none;">
+                <h4 class="table-sec-title">每次阵亡五维环境审计（共 12 次）</h4>
+                <div class="table-scroll">
+                  <table>
+                    <thead><tr><th>时间</th><th>击杀者</th><th>局势</th><th>场景归类</th><th>死前20s做眼</th><th>未按出保命装</th><th>.dem友军距离</th><th>±12s换命</th></tr></thead>
+                    <tbody><tr><td><b>01:52</b></td><td>幻影长矛手</td><td><span class='state-pill state-even'>EVEN</span></td><td>团战外单抓</td><td class=''>否</td><td class=''>—</td><td class='bad'>1800码孤立</td><td class='bad'>白给</td></tr><tr><td><b>08:26</b></td><td>幻影长矛手</td><td><span class='state-pill state-even'>EVEN</span></td><td>团战己方首死</td><td class='bad'>是 (≤20s刚插眼)</td><td class=''>—</td><td class=''>有友军</td><td class='good'>有交换</td></tr><tr><td><b>09:20</b></td><td>石鳞剑士</td><td><span class='state-pill state-deficit'>DEFICIT</span></td><td>团战外单抓</td><td class=''>否</td><td class=''>—</td><td class=''>有友军</td><td class='bad'>白给</td></tr><tr><td><b>13:16</b></td><td>齐天大圣</td><td><span class='state-pill state-deficit'>DEFICIT</span> <small>暗图</small></td><td>团战己方首死</td><td class=''>否</td><td class=''>—</td><td class=''>有友军</td><td class='good'>有交换</td></tr><tr><td><b>15:13</b></td><td>石鳞剑士</td><td><span class='state-pill state-deficit'>DEFICIT</span> <small>暗图</small></td><td>大团战阵亡</td><td class=''>否</td><td class=''>—</td><td class='bad'>1800码孤立</td><td class='bad'>白给</td></tr><tr><td><b>16:42</b></td><td>幻影长矛手</td><td><span class='state-pill state-deficit'>DEFICIT</span> <small>暗图</small></td><td>大团战阵亡</td><td class=''>否</td><td class=''>—</td><td class='bad'>1800码孤立</td><td class='bad'>白给</td></tr><tr><td><b>18:24</b></td><td>石鳞剑士</td><td><span class='state-pill state-deficit'>DEFICIT</span> <small>暗图</small></td><td>团战外单抓</td><td class='bad'>是 (≤20s刚插眼)</td><td class=''>—</td><td class='bad'>1800码孤立</td><td class='bad'>白给</td></tr><tr><td><b>19:18</b></td><td>石鳞剑士</td><td><span class='state-pill state-deficit'>DEFICIT</span> <small>暗图</small></td><td>大团战阵亡</td><td class=''>否</td><td class=''>—</td><td class='bad'>1800码孤立</td><td class='bad'>白给</td></tr><tr><td><b>20:49</b></td><td>石鳞剑士</td><td><span class='state-pill state-deficit'>DEFICIT</span> <small>暗图</small></td><td>大团战阵亡</td><td class=''>否</td><td class=''>—</td><td class=''>有友军</td><td class='good'>有交换</td></tr><tr><td><b>24:32</b></td><td>齐天大圣</td><td><span class='state-pill state-deficit'>DEFICIT</span> <small>暗图</small></td><td>团战外单抓</td><td class=''>否</td><td class=''>—</td><td class=''>有友军</td><td class='bad'>白给</td></tr><tr><td><b>26:47</b></td><td>幻影长矛手</td><td><span class='state-pill state-deficit'>DEFICIT</span> <small>暗图</small></td><td>团战己方首死</td><td class=''>否</td><td class='bad'>微光披风</td><td class=''>有友军</td><td class='good'>有交换</td></tr><tr><td><b>29:28</b></td><td>马格纳斯</td><td><span class='state-pill state-deficit'>DEFICIT</span> <small>暗图</small></td><td>团战外单抓</td><td class=''>否</td><td class=''>—</td><td class=''>有友军</td><td class='good'>有交换</td></tr></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div id="audit-wards" class="audit-pane" style="display:none;">
+                <h4 class="table-sec-title">假眼全生命周期追踪（假眼 2 颗 · 真眼 4 颗 · 反眼 2 颗）</h4>
+                <div class="table-scroll">
+                  <table>
+                    <thead><tr><th>插眼时间</th><th>地图区域</th><th>点位类型</th><th>局势</th><th>开雾掩护</th><th>存活时长</th><th>结局</th></tr></thead>
+                    <tbody><tr><td><b>08:08</b></td><td>下路大小野封拉区</td><td>非标草丛/路灯</td><td><span class='state-pill state-even'>EVEN</span></td><td>借雾落眼</td><td><b>360s</b> / 360s</td><td class='good'>高存活/自然到期</td></tr><tr><td><b>23:20</b></td><td>上路兵线与树林带</td><td>非标草丛/路灯</td><td><span class='state-pill state-deficit'>DEFICIT</span> <small>暗图</small></td><td>借雾落眼</td><td><b>360s</b> / 360s</td><td class='good'>高存活/自然到期</td></tr></tbody>
+                  </table>
+                </div>
+              </div>
+            </section>
+            
 </div>
 <script>
 
@@ -689,9 +1285,14 @@ function filterMapLayer(matchId, layer, btn) {
 }
 
 function switchAuditTab(mode, btn) {
-  document.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+  btn.parentElement.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
-  const panes = { tf: document.getElementById('audit-tf'), deaths: document.getElementById('audit-deaths'), wards: document.getElementById('audit-wards') };
+  const panes = {
+    findings: document.getElementById('audit-findings'),
+    tf: document.getElementById('audit-tf'),
+    deaths: document.getElementById('audit-deaths'),
+    wards: document.getElementById('audit-wards')
+  };
   Object.keys(panes).forEach(k => {
     if (panes[k]) panes[k].style.display = (mode === 'all' || mode === k) ? 'block' : 'none';
   });

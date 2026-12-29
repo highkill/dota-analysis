@@ -188,7 +188,9 @@ class TestModule2Features(unittest.TestCase):
         real_path = Path("data/raw/matches/9159817415.json")
         if not real_path.exists():
             return
+        from src.ingestion import DemIngestor
         bundle = OpenDotaIngestor().normalize_match_json(json.loads(real_path.read_text(encoding="utf-8")))
+        DemIngestor().enrich_bundle(bundle, auto_download=False)
         fb = FeatureBuilder().build_features(bundle, account_id=173389887)
         self.assertIsNotNone(fb)
         self.assertEqual(fb.laning.lotus_used_count, 2)
@@ -196,6 +198,22 @@ class TestModule2Features(unittest.TestCase):
         self.assertTrue(fb.rotation.team_secured_7m_wisdom)
         self.assertGreaterEqual(len(fb.teamfights), 8)
         self.assertGreaterEqual(len(fb.wards), 20)
+
+        # V3 Draft Profile, Chronological Chapters & Micro Play-by-Play Windows
+        self.assertIsNotNone(fb.draft_profile)
+        self.assertEqual(fb.draft_profile.tempo_urgency, "MUST_SNOWBALL_EARLY")
+        self.assertGreaterEqual(len(fb.timeline_chapters), 5)
+        self.assertGreaterEqual(len(fb.micro_windows), 3)
+        if bundle.dem_combat_events:
+            tf_windows = [w for w in fb.micro_windows if w.window_type == "KEY_TEAMFIGHT"]
+            self.assertGreaterEqual(len(tf_windows), 2)
+            self.assertTrue(any(len(w.steps) >= 3 for w in tf_windows))
+
+        # Verify round-trip dict serialization with new V3 entities
+        roundtrip = MatchFeatureBundle.from_dict(fb.to_dict())
+        self.assertIsNotNone(roundtrip.draft_profile)
+        self.assertEqual(len(roundtrip.timeline_chapters), len(fb.timeline_chapters))
+        self.assertEqual(len(roundtrip.micro_windows), len(fb.micro_windows))
 
 
 if __name__ == "__main__":

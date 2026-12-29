@@ -188,6 +188,101 @@ class TurningPointEpisode:
 
 
 @dataclass
+class DraftAnalysisProfile:
+    """Chapter 1 feature entity: 5v5 draft capabilities, timing curves, 2v2 lane matchup & Pos 4 item/target rules."""
+    ally_heroes_meta: List[Dict[str, Any]] = field(default_factory=list)
+    enemy_heroes_meta: List[Dict[str, Any]] = field(default_factory=list)
+    our_scores: Dict[str, int] = field(default_factory=dict)     # 0..100 across 6 axes
+    enemy_scores: Dict[str, int] = field(default_factory=dict)
+    our_peak_window: str = ""
+    enemy_peak_window: str = ""
+    tempo_urgency: str = "BALANCED_MIDGAME"                      # MUST_SNOWBALL_EARLY / BALANCED_MIDGAME / CAN_OUTSCALE_LATE
+    lane_2v2_archetype: str = ""
+    lane_2v2_notes: str = ""
+    enemy_key_threats_cn: List[str] = field(default_factory=list)
+    recommended_pos4_items_cn: List[str] = field(default_factory=list)
+    bought_recommended_items_cn: List[str] = field(default_factory=list)
+    priority_control_targets_cn: List[str] = field(default_factory=list)
+    avoid_first_targets_cn: List[str] = field(default_factory=list)
+
+
+@dataclass
+class TimelineChapter:
+    """Chapter 2 feature entity: Macro chronological segment ('What player actually did' across 5~6 match phases)."""
+    chapter_index: int
+    phase_key: str
+    label: str
+    start_sec: int
+    end_sec: int
+    macro_state: str
+    gold_adv_start: int
+    gold_adv_end: int
+    primary_zones_cn: List[str] = field(default_factory=list)
+    enemy_half_pct: Optional[float] = None
+    babysit_core_pct: Optional[float] = None
+    kills: int = 0
+    deaths: int = 0
+    assists: int = 0
+    teamfights_in_window: int = 0
+    teamfights_attended: int = 0
+    lh_gained: int = 0
+    gold_gained: int = 0
+    xp_gained: int = 0
+    idle_minutes: int = 0
+    farm_minutes: int = 0
+    fight_minutes: int = 0
+    obs_placed: int = 0
+    sen_placed: int = 0
+    smokes_used: int = 0
+    tps_used: int = 0
+    key_actions_chronological: List[str] = field(default_factory=list)
+    objectives_summary: List[str] = field(default_factory=list)
+
+
+@dataclass
+class MicroActionStep:
+    """Single second-stamped event inside a Laning Skirmish or Key Teamfight microscope."""
+    time_sec: int
+    actor_is_self: bool
+    actor_cn: str
+    badge: str                          # 施法 / 物品 / 控制 / 承伤 / 击杀 / 破雾 / 阵亡
+    description_cn: str
+    vitals_note: str = ""               # e.g. "HP 480/670 · MP 210"
+    is_warning: bool = False
+    is_highlight: bool = False
+
+
+@dataclass
+class MicroSequenceWindow:
+    """Chapter 3 feature entity: Second-by-second play-by-play reconstruction for laning skirmishes & top 3 teamfights."""
+    window_type: str                    # LANING_EXCHANGE / KEY_TEAMFIGHT
+    title: str
+    start_sec: int
+    end_sec: int
+    macro_state: str
+    gold_adv_before: int
+    gold_swing: int
+    outcome_label: str
+    pre_zone_cn: str = ""
+    pre_vitals: str = ""
+    dist_to_ally_core_units: Optional[int] = None
+    dist_to_nearest_enemy_units: Optional[int] = None
+    stood_ahead_of_frontline: bool = False
+    kited_after_first_rotation: Optional[bool] = None
+    kite_delta_units: Optional[int] = None
+    my_spells_cast_cn: List[str] = field(default_factory=list)
+    my_items_used_cn: List[str] = field(default_factory=list)
+    unused_available_saves_cn: List[str] = field(default_factory=list)
+    cast_on_illusion_count: int = 0
+    cast_on_immune_or_bad_frontline: List[str] = field(default_factory=list)
+    player_died: bool = False
+    died_first: bool = False
+    damage_dealt: int = 0
+    damage_taken: int = 0
+    steps: List[MicroActionStep] = field(default_factory=list)
+
+
+@dataclass
 class MatchFeatureBundle:
     match_id: int
     account_id: int
@@ -257,6 +352,11 @@ class MatchFeatureBundle:
     power_spikes: List[PowerSpikeWindow] = field(default_factory=list)
     turning_points: List[TurningPointEpisode] = field(default_factory=list)
 
+    # V3 Narrative Deep-Review Feature Entities
+    draft_profile: Optional[DraftAnalysisProfile] = None
+    timeline_chapters: List[TimelineChapter] = field(default_factory=list)
+    micro_windows: List[MicroSequenceWindow] = field(default_factory=list)
+
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
 
@@ -267,6 +367,8 @@ class MatchFeatureBundle:
             copy_d["laning"] = LaningProcess(**copy_d["laning"])
         if copy_d.get("rotation") and isinstance(copy_d["rotation"], dict):
             copy_d["rotation"] = RotationTimeline(**copy_d["rotation"])
+        if copy_d.get("draft_profile") and isinstance(copy_d["draft_profile"], dict):
+            copy_d["draft_profile"] = DraftAnalysisProfile(**copy_d["draft_profile"])
         copy_d["minute_slices"] = [
             x if isinstance(x, MinuteMacroSlice) else MinuteMacroSlice(**x)
             for x in (copy_d.get("minute_slices") or [])
@@ -291,4 +393,21 @@ class MatchFeatureBundle:
             x if isinstance(x, TurningPointEpisode) else TurningPointEpisode(**x)
             for x in (copy_d.get("turning_points") or [])
         ]
+        copy_d["timeline_chapters"] = [
+            x if isinstance(x, TimelineChapter) else TimelineChapter(**x)
+            for x in (copy_d.get("timeline_chapters") or [])
+        ]
+        raw_mws = copy_d.get("micro_windows") or []
+        parsed_mws: List[MicroSequenceWindow] = []
+        for mw in raw_mws:
+            if isinstance(mw, MicroSequenceWindow):
+                parsed_mws.append(mw)
+            elif isinstance(mw, dict):
+                mw_copy = dict(mw)
+                mw_copy["steps"] = [
+                    s if isinstance(s, MicroActionStep) else MicroActionStep(**s)
+                    for s in (mw_copy.get("steps") or [])
+                ]
+                parsed_mws.append(MicroSequenceWindow(**mw_copy))
+        copy_d["micro_windows"] = parsed_mws
         return cls(**copy_d)

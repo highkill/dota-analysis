@@ -1,0 +1,948 @@
+"""V3 Narrative Feature Builder (Module 2 `src/features/narrative_builder.py`).
+Transforms `RawMatchBundle` + base `MatchFeatureBundle` into:
+  1) `DraftAnalysisProfile` (5v5 capability comparison, timing curves, 2v2 lane matchup, Pos 4 counter-items & targets)
+  2) `List[TimelineChapter]` (5~6 chronological match segments with `.dem` movement & action timelines)
+  3) `List[MicroSequenceWindow]` (second-by-second play-by-play reconstruction for laning skirmishes & top 3 teamfights)
+"""
+
+from __future__ import annotations
+
+from collections import Counter
+from typing import Any, Callable, Dict, List, Optional, Set, Tuple
+
+from src.constants_zh import get_hero_cn, get_item_cn
+from src.features.entities import (
+    DraftAnalysisProfile,
+    MacroState,
+    MatchFeatureBundle,
+    MicroActionStep,
+    MicroSequenceWindow,
+    TeamfightEpisode,
+    TimelineChapter,
+)
+from src.features.hero_tactical_db import HeroTacticalDB, get_ability_cn
+from src.features.map_geometry import classify_map_zone, grid_distance
+from src.ingestion.models import RawMatchBundle, RawPlayerRecord
+
+MAJOR_ALLY_ULTS = {
+    "magnataur_reverse_polarity",
+    "earthshaker_echo_slam",
+    "faceless_void_chronosphere",
+    "faceless_void_time_zone",
+    "tidehunter_ravage",
+    "sandking_epicenter",
+    "nevermore_requiem",
+    "puck_dream_coil",
+    "enigma_black_hole",
+    "mars_arena_of_blood",
+    "monkey_king_wukongs_command",
+}
+
+IMMUNE_OR_BAD_TARGET_MODS = (
+    "black_king_bar",
+    "bkb",
+    "repel",
+    "martyr",
+    "heavenly_grace",
+    "guardian_angel",
+    "borrowed_time",
+    "cold_embrace",
+)
+
+SAVE_AND_WAND_ITEMS = {
+    "glimmer_cape",
+    "force_staff",
+    "hurricane_pike",
+    "ghost",
+    "cyclone",
+    "wind_waker",
+    "lotus_orb",
+    "consecrated_wraps",
+    "pavise",
+    "solar_crest",
+    "magic_wand",
+    "magic_stick",
+    "essence_distiller",
+    "urn_of_shadows",
+    "spirit_vessel",
+}
+
+
+def _fmt_mmss(sec: int) -> str:
+    neg = sec < 0
+    s = abs(int(sec))
+    return f"{'-' if neg else ''}{s // 60:02d}:{s % 60:02d}"
+
+
+def _unit_name_cn(raw_name: str, npc_to_cn: Dict[str, str]) -> str:
+    if not raw_name or raw_name == "dota_unknown":
+        return ""
+    if raw_name in npc_to_cn:
+        return npc_to_cn[raw_name]
+    low = raw_name.lower()
+    if "flagbearer" in low:
+        return "夜魇旗手小兵" if "badguys" in low else "天辉旗手小兵"
+    if "creep_badguys" in low:
+        return "夜魇线上小兵"
+    if "creep_goodguys" in low:
+        return "天辉线上小兵"
+    if "neutral_" in low:
+        return "中立野怪"
+    if "tower" in low:
+        return "敌方防御塔" if "badguys" in low or "goodguys" in low else "防御塔"
+    if "roshan" in low:
+        return "肉山"
+    if "tormentor" in low or "miniboss" in low:
+        return "痛苦魔方"
+    return raw_name.replace("npc_dota_hero_", "").replace("npc_dota_", "")
+
+
+class NarrativeFeatureExtractor:
+    def __init__(self) -> None:
+        self.hero_db = HeroTacticalDB()
+
+    def build_draft_profile(
+        self,
+        bundle: RawMatchBundle,
+        me: RawPlayerRecord,
+        teammates: List[RawPlayerRecord],
+        enemies: List[RawPlayerRecord],
+        fb: MatchFeatureBundle,
+    ) -> DraftAnalysisProfile:
+        ally_profs = [self.hero_db.get_hero_profile(p.hero_id) for p in teammates]
+        enemy_profs = [self.hero_db.get_hero_profile(p.hero_id) for p in enemies]
+
+        axes = ("initiation", "counter_save", "aoe_waveclear", "tower_push", "pickoff_mobility", "late_scaling")
+
+        def _team_axis_score(profs: List[Dict[str, Any]], axis: str) -> int:
+            vals = sorted([int(p[axis]) for p in profs], reverse=True)
+            if not vals:
+                return 50
+            # Weighted top-3 + team average so standout specialists register accurately
+            top_w = (vals[0] * 0.42) + (vals[min(1, len(vals) - 1)] * 0.28) + (sum(vals) / len(vals) * 0.30)
+            return max(25, min(98, int(round(top_w * 10.2))))
+
+        our_scores = {ax: _team_axis_score(ally_profs, ax) for ax in axes}
+        enemy_scores = {ax: _team_axis_score(enemy_profs, ax) for ax in axes}
+
+        enemy_tags: Set[str] = set()
+        for ep in enemy_profs:
+            enemy_tags.update(ep["tags"])
+
+        late_diff = our_scores["late_scaling"] - enemy_scores["late_scaling"]
+        if late_diff <= -7 or ("illusion_swarm" in enemy_tags and our_scores["aoe_waveclear"] < 82):
+            urgency = "MUST_SNOWBALL_EARLY"
+            our_win_window = "前中期强节奏推进窗（14–27分钟双关键装强势期，忌拖35分钟以后）"
+            enemy_win_window = "32分钟后大核/幻象成型接管期（拖入慢节奏刷钱即敌方占优）"
+        elif late_diff >= 8:
+            urgency = "CAN_OUTSCALE_LATE"
+            our_win_window = "中后期大核正面团战窗（稳住前18分钟外塔视野，25分钟后团战兜底更强）"
+            enemy_win_window = "前22分钟提速冲脸抓崩期（敌方必须靠前期滚雪球破塔）"
+        else:
+            urgency = "BALANCED_MIDGAME"
+            our_win_window = "中期信息差与一代肉山决胜窗（15–28分钟谁先开雾破外塔控盾谁掌握主动）"
+            enemy_win_window = "中期抓单与反手团战博弈窗（双方后期曲线接近，比拼先手视野与失误率）"
+
+        # 2v2 Lane Matchup evaluation
+        my_prof = self.hero_db.get_hero_profile(me.hero_id)
+        ln = fb.laning
+        if ln and (ln.ally_heroes_cn or ln.enemy_heroes_cn):
+            ally_lane_ids = [p.hero_id for p in teammates if get_hero_cn(p.hero_id) in ln.ally_heroes_cn]
+            enemy_lane_ids = [p.hero_id for p in enemies if get_hero_cn(p.hero_id) in ln.enemy_heroes_cn]
+        else:
+            ally_lane_ids = [p.hero_id for p in teammates if p.player_slot != me.player_slot and p.lane == me.lane][:1]
+            enemy_lane_ids = [p.hero_id for p in enemies if p.lane == me.lane][:2]
+
+        ally_lane_p = [my_prof] + [self.hero_db.get_hero_profile(hid) for hid in ally_lane_ids]
+        enemy_lane_p = [self.hero_db.get_hero_profile(hid) for hid in enemy_lane_ids]
+
+        our_lane_str = sum(p["lane_strength"] for p in ally_lane_p) / max(1, len(ally_lane_p))
+        en_lane_str = sum(p["lane_strength"] for p in enemy_lane_p) / max(1, len(enemy_lane_p))
+        en_lane_tags: Set[str] = set().union(*(p["tags"] for p in enemy_lane_p)) if enemy_lane_p else set()
+
+        if "melee_lane_dominator" in en_lane_tags:
+            lane_arch = "防叠被动/防冲脸拉扯线（严禁贴脸硬拼，控线保3号位并4/6分钟积极游走）"
+            lane_note = "敌方边路具备极强近身斩杀/叠层能力（如大圣/拍拍/小鱼），你必须卡侧翼树林极限距离消耗，用封小野+拉大野把兵线拽回己方塔前。"
+        elif our_lane_str - en_lane_str >= 0.7 or (my_prof["is_ranged"] and len(enemy_lane_p) > 0 and not any(p["is_ranged"] for p in enemy_lane_p)):
+            lane_arch = "远程消耗压制线（高频平A+技能压血线，抢3分钟莲花与经验压制）"
+            lane_note = "我方手长与前3级换血占优，出门带足补给+真眼封死敌方5号位小野，不让敌方消兵，即可持续压低敌方1号位补刀状态。"
+        elif en_lane_str - our_lane_str >= 0.8:
+            lane_arch = "高压抗压混线（拉大野勾兵止损，到4/6分钟果断游中控符破局）"
+            lane_note = "敌方2v2线上消耗或强留更凶，硬拼易连续送头养肥敌方大哥；优先勾兵/拉大野破坏兵线平衡，卡4/6分钟控符辐射中路。"
+        else:
+            lane_arch = "均势封拉野与莲花博弈线（谁赢野区封拉与3/6分钟莲花谁拿线权）"
+            lane_note = "双方2v2正面对拼强度接近，胜负手在于0:45封敌方小野、1:15/2:15拉大野重置兵线，以及2:50提前推线抢莲花。"
+
+        # Threats, Counter-Items & Target Priority
+        threats: List[str] = []
+        rec_items_keys: List[str] = []
+        priority_targets: List[str] = []
+        avoid_targets: List[str] = []
+
+        for ep in enemy_profs:
+            ecn = ep["hero_cn"]
+            etags = ep["tags"]
+            if "physical_burst_jumper" in etags:
+                threats.append(f"【{ecn}】突脸物理爆发切后排")
+                if "ghost" not in rec_items_keys:
+                    rec_items_keys.append("ghost")
+                if "force_staff" not in rec_items_keys:
+                    rec_items_keys.append("force_staff")
+            if "blink_aoe_initiator" in etags:
+                threats.append(f"【{ecn}】跳刀/远距离先手团控秒后排")
+                if "glimmer_cape" not in rec_items_keys:
+                    rec_items_keys.append("glimmer_cape")
+                priority_targets.append(f"【{ecn}】（卡视野断其跳刀/反手留住）")
+            if "hard_dispel_save" in etags:
+                threats.append(f"【{ecn}】强驱散/冰箱救人化解我方第一波先手")
+                priority_targets.append(f"【{ecn}】（团战优先沉默/控住敌方救人位）")
+                if ep["hero_id"] in (57, 102):
+                    avoid_targets.append(f"【{ecn}】（勿把首轮单点控制砸在回光返照/魔免盾上）")
+            if "high_healing_sustain" in etags:
+                if "spirit_vessel" not in rec_items_keys and "essence_distiller" not in rec_items_keys:
+                    rec_items_keys.append("essence_distiller")
+            if "illusion_swarm" in etags:
+                threats.append(f"【{ecn}】中期幻象海冲散阵型并耗光单点技能")
+                avoid_targets.append(f"【{ecn}未辨明真身前的幻象】（保留AOE技能清幻象后再交单点控制）")
+                if "glimmer_cape" not in rec_items_keys:
+                    rec_items_keys.append("glimmer_cape")
+            if "skillshot_hook_pickoff" in etags or "global_vision_deward" in etags:
+                threats.append(f"【{ecn}】阴影抓单/高坡破雾威胁")
+                if "force_staff" not in rec_items_keys:
+                    rec_items_keys.append("force_staff")
+            if "spell_steal_threat" in etags or "instant_hex_catch" in etags or "pickoff_elusive" in etags:
+                priority_targets.append(f"【{ecn}】（高机动/关键反手核心，需留硬控限制）")
+            if "frontline_reincarnation" in etags or "frontline_tank" in etags:
+                avoid_targets.append(f"【{ecn}】（肉盾前排，忌全队把第一套爆发全交其身上）")
+
+        if not rec_items_keys:
+            rec_items_keys = ["force_staff", "glimmer_cape", "essence_distiller"]
+        if not priority_targets:
+            # Default to enemy supports / elusive mid
+            priority_targets = [f"【{ep['hero_cn']}】" for ep in enemy_profs[:2]]
+
+        rec_items_cn = [get_item_cn(k) for k in rec_items_keys[:4]]
+        owned_all_keys = set(fb.final_items) | {str(e.get("key", "")) for e in me.purchase_log}
+        # Match spirit_vessel / urn / essence_distiller family flexibly
+        bought_rec: List[str] = []
+        for rk in rec_items_keys[:4]:
+            if rk in owned_all_keys:
+                bought_rec.append(get_item_cn(rk))
+            elif rk == "essence_distiller" and ("spirit_vessel" in owned_all_keys or "urn_of_shadows" in owned_all_keys):
+                bought_rec.append(get_item_cn("spirit_vessel" if "spirit_vessel" in owned_all_keys else "urn_of_shadows"))
+            elif rk == "force_staff" and "hurricane_pike" in owned_all_keys:
+                bought_rec.append(get_item_cn("hurricane_pike"))
+            elif rk == "ghost" and "ethereal_blade" in owned_all_keys:
+                bought_rec.append(get_item_cn("ethereal_blade"))
+
+        return DraftAnalysisProfile(
+            ally_heroes_meta=[
+                {
+                    "hero_id": p.hero_id,
+                    "hero_cn": get_hero_cn(p.hero_id),
+                    "is_me": p.player_slot == me.player_slot,
+                }
+                for p in teammates
+            ],
+            enemy_heroes_meta=[
+                {
+                    "hero_id": p.hero_id,
+                    "hero_cn": get_hero_cn(p.hero_id),
+                    "is_me": False,
+                }
+                for p in enemies
+            ],
+            our_scores=our_scores,
+            enemy_scores=enemy_scores,
+            our_peak_window=our_win_window,
+            enemy_peak_window=enemy_win_window,
+            tempo_urgency=urgency,
+            lane_2v2_archetype=lane_arch,
+            lane_2v2_notes=lane_note,
+            enemy_key_threats_cn=list(dict.fromkeys(threats))[:4],
+            recommended_pos4_items_cn=rec_items_cn,
+            bought_recommended_items_cn=bought_rec,
+            priority_control_targets_cn=list(dict.fromkeys(priority_targets))[:3],
+            avoid_first_targets_cn=list(dict.fromkeys(avoid_targets))[:3],
+        )
+
+    def build_timeline_chapters(
+        self,
+        bundle: RawMatchBundle,
+        me: RawPlayerRecord,
+        teammates: List[RawPlayerRecord],
+        fb: MatchFeatureBundle,
+        get_adv_at_sec: Callable[[int], int],
+        format_building_cn_fn: Callable[[str, bool], str],
+    ) -> List[TimelineChapter]:
+        dur = max(600, bundle.duration)
+        raw_defs = [
+            ("early_lane", "开局抢线与封拉野期", 0, min(dur, 180)),
+            ("first_night_wisdom", "首夜游走、控符与7m经验符期", 180, min(dur, 450)),
+            ("ult_and_t1", "到6大招起节奏与外一塔攻防期", 450, min(dur, 840)),
+            ("midgame_spike", "中期核心首件关键装破局期", 840, min(dur, 1320)),
+            ("roshan_map_control", "中后期控盾占图与暗图视野博弈期", 1320, min(dur, 1920)),
+            ("high_ground_endgame", "后期高地决胜与买活终局期", 1920, dur),
+        ]
+        chapter_specs = [(pk, lbl, s, e) for (pk, lbl, s, e) in raw_defs if e - s >= 90]
+
+        # Pre-index player combat events for TP / Smoke / Ability counts
+        my_combat_evs = [
+            ev for ev in bundle.dem_combat_events
+            if ev.get("slot") == me.slot or ev.get("attacker") == me.hero_npc
+        ]
+
+        chapters: List[TimelineChapter] = []
+        for idx, (pkey, label, s_sec, e_sec) in enumerate(chapter_specs, start=1):
+            s_min = max(0, s_sec // 60)
+            e_min = min(len(fb.minute_slices), max(s_min + 1, (e_sec + 59) // 60))
+            sub_slices = [sl for sl in fb.minute_slices if s_min < sl.minute <= e_min]
+
+            adv_s = get_adv_at_sec(s_sec)
+            adv_e = get_adv_at_sec(min(dur, e_sec))
+            avg_adv = (adv_s + adv_e) // 2
+            m_state = MacroState.AHEAD if avg_adv >= 3000 else (MacroState.DEFICIT if avg_adv <= -3000 else MacroState.EVEN)
+
+            # Zone dwell from L3 `.dem` tick_positions (sampled every 3s for speed)
+            zone_counts: Counter[str] = Counter()
+            eh_vals = [sl.enemy_half_pct for sl in sub_slices if sl.enemy_half_pct is not None]
+            bs_vals = [sl.babysit_core_pct for sl in sub_slices if sl.babysit_core_pct is not None]
+
+            if bundle.tick_positions:
+                for t in range(max(0, s_sec), e_sec, 3):
+                    snaps = bundle.tick_positions.get(str(t))
+                    if not snaps:
+                        continue
+                    me_snap = next((x for x in snaps if x.get("slot") == me.slot), None)
+                    if me_snap and me_snap.get("alive", True):
+                        _, z_cn, _, _ = classify_map_zone(float(me_snap["x"]), float(me_snap["y"]), me.is_radiant)
+                        zone_counts[z_cn] += 1
+            elif s_sec < 600 and fb.laning and fb.laning.zone_dwell_pct:
+                for zk, zv in list(fb.laning.zone_dwell_pct.items())[:3]:
+                    zone_counts[zk] = int(zv * 10)
+
+            tot_z = max(1, sum(zone_counts.values()))
+            top_zones = [f"{zn} ({round(cnt / tot_z * 100)}%)" for zn, cnt in zone_counts.most_common(3)]
+
+            # K / D / A & Teamfights in window
+            kills_in = sum(1 for k in me.kills_log if s_sec <= int(k.get("time", -999)) < e_sec)
+            deaths_in_objs = [d for d in fb.deaths_list if s_sec <= d.time_sec < e_sec]
+            deaths_in = len(deaths_in_objs)
+            tfs_in = [tf for tf in fb.teamfights if s_sec <= tf.start_sec < e_sec]
+            tfs_att = [tf for tf in tfs_in if tf.player_participated]
+            assists_est = sum(max(0, tf.enemy_deaths - 1) for tf in tfs_att) if tfs_att else 0
+
+            def _arr_delta(arr: List[int]) -> int:
+                if not arr:
+                    return 0
+                i0 = min(len(arr) - 1, s_min)
+                i1 = min(len(arr) - 1, max(i0, e_sec // 60))
+                return max(0, int(arr[i1]) - int(arr[i0]))
+
+            lh_g = _arr_delta(me.lh_t)
+            gold_g = _arr_delta(me.gold_t)
+            xp_g = _arr_delta(me.xp_t)
+
+            idle_m = sum(1 for sl in sub_slices if sl.activity == "IDLE_WANDER")
+            farm_m = sum(1 for sl in sub_slices if sl.activity == "FARM_WAVE")
+            fight_m = sum(1 for sl in sub_slices if sl.activity == "FIGHT")
+
+            wards_in = [w for w in fb.wards if (s_sec if idx > 1 else -80) <= w.placed_sec < e_sec]
+            obs_in = [w for w in wards_in if w.ward_type == "observer"]
+            sen_in = [w for w in wards_in if w.ward_type == "sentry"]
+
+            smokes_ev = [
+                ev for ev in my_combat_evs
+                if s_sec <= int(ev.get("time_sec", -999)) < e_sec
+                and ev.get("kind") == "item"
+                and "smoke_of_deceit" in str(ev.get("item", ""))
+            ]
+            if not smokes_ev:
+                smokes_cnt = sum(1 for st in fb.smoke_purchase_secs if s_sec <= st < e_sec)
+            else:
+                smokes_cnt = len(smokes_ev)
+
+            tps_ev = [
+                ev for ev in my_combat_evs
+                if s_sec <= int(ev.get("time_sec", -999)) < e_sec
+                and ev.get("kind") == "item"
+                and ("tpscroll" in str(ev.get("item", "")) or "travel_boots" in str(ev.get("item", "")))
+            ]
+
+            # Build concise chronological action trail (`MM:SS action`)
+            trail: List[Tuple[int, str]] = []
+            for w in obs_in:
+                smoke_tag = "借雾" if w.placed_near_smoke else ""
+                deward_tag = f"(仅活{w.lifespan_sec}s被反)" if w.was_dewarded_early else f"(存活{w.lifespan_sec or 360}s)"
+                trail.append((w.placed_sec, f"{_fmt_mmss(w.placed_sec)} {smoke_tag}于【{w.zone_cn}】布下假眼{deward_tag}"))
+            if idx == 1 and sen_in:
+                w0 = sen_in[0]
+                trail.append((w0.placed_sec, f"{_fmt_mmss(w0.placed_sec)} 于【{w0.zone_cn}】落真眼封/反野"))
+
+            for lev in bundle.dem_lane_events:
+                lt = int(lev.get("time_sec", -999))
+                if s_sec <= lt < e_sec:
+                    et = lev.get("event_type")
+                    if et == "neutral_pull":
+                        trail.append((lt, f"{_fmt_mmss(lt)} 触发野怪拉兵消线重置兵线"))
+                    elif et == "wave_cut_or_drag" and lev.get("slot") == me.slot:
+                        trail.append((lt, f"{_fmt_mmss(lt)} 绕敌方一塔后断兵/勾兵带线"))
+                    elif et == "stack_pull_hit" and lev.get("slot") == me.slot:
+                        trail.append((lt, f"{_fmt_mmss(lt)} 卡秒拉野/顺路囤野"))
+
+            if fb.rotation:
+                for rn in fb.rotation.river_runes_12m:
+                    rt = int(rn["time_sec"])
+                    if s_sec <= rt < e_sec:
+                        trail.append((rt, f"{_fmt_mmss(rt)} 控下河道【{rn['rune_cn']}】"))
+                for wt in fb.rotation.wisdom_runes_claimed_sec:
+                    if s_sec <= wt < e_sec:
+                        trail.append((wt, f"{_fmt_mmss(wt)} 亲自夺取【智慧神符】跳经验"))
+
+            for ev in my_combat_evs:
+                et = int(ev.get("time_sec", -999))
+                if not (s_sec <= et < e_sec):
+                    continue
+                if ev.get("kind") == "item":
+                    iname = str(ev.get("item", ""))
+                    if "famango" in iname:
+                        trail.append((et, f"{_fmt_mmss(et)} 吃下边路【疗伤莲花】回血回蓝"))
+                    elif "smoke_of_deceit" in iname:
+                        trail.append((et, f"{_fmt_mmss(et)} 主动开启【诡计之雾】组织进攻"))
+                    elif "tpscroll" in iname:
+                        z_tp = ""
+                        if ev.get("x") is not None and ev.get("y") is not None:
+                            _, z_tp, _, _ = classify_map_zone(float(ev["x"]), float(ev["y"]), me.is_radiant)
+                        trail.append((et, f"{_fmt_mmss(et)} 交出 TP 传送（起点：{z_tp or '泉水/边路'}）"))
+
+            for kt in fb.key_item_timings:
+                it_t = int(kt["time_sec"])
+                if s_sec <= it_t < e_sec:
+                    trail.append((it_t, f"{_fmt_mmss(it_t)} 做出关键装【{kt['item_cn']}】"))
+
+            for tf in tfs_in:
+                status_s = (
+                    "⚠️ 己方首死" if tf.player_died_first_on_team
+                    else ("阵亡" if tf.player_died else ("参战存活" if tf.player_participated else "缺席"))
+                )
+                trail.append(
+                    (
+                        tf.start_sec,
+                        f"{_fmt_mmss(tf.start_sec)} 爆发 {tf.our_participants}v{tf.enemy_participants} 团战（{status_s}，交换 {tf.our_deaths}:{tf.enemy_deaths}，经济 {tf.our_gold_swing:+d}）",
+                    )
+                )
+
+            for d in deaths_in_objs:
+                if not d.in_teamfight:
+                    w_note = "·刚插排眼≤20s" if d.warding_within_20s_before else ""
+                    iso_note = "·1800码孤立" if d.isolated_no_ally_1800 else ""
+                    trail.append((d.time_sec, f"{_fmt_mmss(d.time_sec)} 团战外被【{d.killer_cn}】单抓阵亡{w_note}{iso_note}"))
+
+            trail.sort(key=lambda x: x[0])
+            # Deduplicate near-identical timestamps cleanly, capping at 9 rich chronological entries
+            dedup_trail: List[str] = []
+            for _, desc in trail:
+                if desc not in dedup_trail:
+                    dedup_trail.append(desc)
+
+            objs: List[str] = []
+            for obj in bundle.objectives:
+                ot = int(obj.get("time") or 0)
+                if s_sec <= ot < e_sec:
+                    otype = str(obj.get("type") or "")
+                    okey = str(obj.get("key") or "")
+                    if otype == "building_kill":
+                        objs.append(f"{_fmt_mmss(ot)} 摧毁{format_building_cn_fn(okey, me.is_radiant)}")
+                    elif "ROSHAN_KILL" in otype:
+                        objs.append(f"{_fmt_mmss(ot)} 击杀肉山")
+                    elif "MINIBOSS" in otype:
+                        objs.append(f"{_fmt_mmss(ot)} 击杀魔方")
+
+            chapters.append(
+                TimelineChapter(
+                    chapter_index=idx,
+                    phase_key=pkey,
+                    label=label,
+                    start_sec=s_sec,
+                    end_sec=e_sec,
+                    macro_state=m_state,
+                    gold_adv_start=adv_s,
+                    gold_adv_end=adv_e,
+                    primary_zones_cn=top_zones,
+                    enemy_half_pct=round(sum(eh_vals) / len(eh_vals), 1) if eh_vals else None,
+                    babysit_core_pct=round(sum(bs_vals) / len(bs_vals), 1) if bs_vals else None,
+                    kills=kills_in,
+                    deaths=deaths_in,
+                    assists=assists_est,
+                    teamfights_in_window=len(tfs_in),
+                    teamfights_attended=len(tfs_att),
+                    lh_gained=lh_g,
+                    gold_gained=gold_g,
+                    xp_gained=xp_g,
+                    idle_minutes=idle_m,
+                    farm_minutes=farm_m,
+                    fight_minutes=fight_m,
+                    obs_placed=len(obs_in),
+                    sen_placed=len(sen_in),
+                    smokes_used=smokes_cnt,
+                    tps_used=len(tps_ev),
+                    key_actions_chronological=dedup_trail[:10],
+                    objectives_summary=objs[:5],
+                )
+            )
+        return chapters
+
+    def build_micro_windows(
+        self,
+        bundle: RawMatchBundle,
+        me: RawPlayerRecord,
+        teammates: List[RawPlayerRecord],
+        enemies: List[RawPlayerRecord],
+        fb: MatchFeatureBundle,
+        get_adv_at_sec: Callable[[int], int],
+    ) -> List[MicroSequenceWindow]:
+        npc_to_cn = {p.hero_npc: get_hero_cn(p.hero_id) for p in bundle.players if p.hero_npc}
+        slot_to_cn = {p.slot: get_hero_cn(p.hero_id) for p in bundle.players}
+        ally_slots = {p.slot for p in teammates}
+        enemy_slots = {p.slot for p in enemies}
+
+        windows: List[MicroSequenceWindow] = []
+
+        # 1. Early Laning Key Skirmish Windows (00:00 .. 10:00)
+        lane_anchors: List[Tuple[int, str]] = []
+        for d in fb.deaths_list:
+            if 0 <= d.time_sec <= 600:
+                lane_anchors.append((d.time_sec, f"对线期阵亡复盘（{_fmt_mmss(d.time_sec)} 被{d.killer_cn}击杀）"))
+        for kl in me.kills_log:
+            kt = int(kl.get("time", -999))
+            victim_cn = npc_to_cn.get(str(kl.get("key", "")), "敌方英雄")
+            if 0 <= kt <= 600:
+                lane_anchors.append((kt, f"对线期击杀回合（{_fmt_mmss(kt)} 击杀{victim_cn}）"))
+        # Also check dem_combat_events kills in our lane where we assisted before 10m
+        if len(lane_anchors) < 2 and bundle.dem_combat_events:
+            for ev in bundle.dem_combat_events:
+                if ev.get("kind") == "kill" and 0 <= int(ev.get("time_sec", -1)) <= 600:
+                    tslot = ev.get("target_slot")
+                    if tslot in enemy_slots:
+                        et = int(ev["time_sec"])
+                        # Check if we were within 16 cells (~2000 units)
+                        snaps = bundle.tick_positions.get(str(et)) or []
+                        me_s = next((s for s in snaps if s.get("slot") == me.slot), None)
+                        en_s = next((s for s in snaps if s.get("slot") == tslot), None)
+                        if me_s and en_s and grid_distance(float(me_s["x"]), float(me_s["y"]), float(en_s["x"]), float(en_s["y"])) <= 16.0:
+                            lane_anchors.append((et, f"对线期协同击杀回合（{_fmt_mmss(et)} 参与击杀{slot_to_cn.get(tslot, '敌方')}）"))
+
+        lane_anchors.sort(key=lambda x: x[0])
+        merged_lane: List[Tuple[int, int, str]] = []
+        for at, albl in lane_anchors:
+            ws, we = max(0, at - 15), min(620, at + 8)
+            if merged_lane and ws <= merged_lane[-1][1] + 6:
+                prev_s, prev_e, prev_lbl = merged_lane[-1]
+                merged_lane[-1] = (prev_s, max(prev_e, we), prev_lbl)
+            else:
+                merged_lane.append((ws, we, albl))
+
+        for ws, we, albl in merged_lane[:2]:
+            adv_b = get_adv_at_sec(ws)
+            mw = self._reconstruct_single_window(
+                bundle=bundle,
+                me=me,
+                teammates=teammates,
+                enemies=enemies,
+                fb=fb,
+                npc_to_cn=npc_to_cn,
+                slot_to_cn=slot_to_cn,
+                ally_slots=ally_slots,
+                enemy_slots=enemy_slots,
+                window_type="LANING_EXCHANGE",
+                title=albl,
+                start_sec=ws,
+                end_sec=we,
+                macro_state=MacroState.EVEN,
+                gold_adv_before=adv_b,
+                gold_swing=0,
+                outcome_label="对线换血/击杀博弈",
+                tf_obj=None,
+            )
+            windows.append(mw)
+
+        # 2. Top 3 Decisive Teamfights across the Match
+        selected_tfs = self._select_top_teamfights(fb.teamfights, max_k=3)
+        for tf in selected_tfs:
+            out_lbl = (
+                f"{'打赢团战' if tf.won_fight else '团战失利'} "
+                f"({tf.our_participants}v{tf.enemy_participants} · 阵亡比 我{tf.our_deaths}:敌{tf.enemy_deaths} · 经济 {tf.our_gold_swing:+d})"
+            )
+            mw = self._reconstruct_single_window(
+                bundle=bundle,
+                me=me,
+                teammates=teammates,
+                enemies=enemies,
+                fb=fb,
+                npc_to_cn=npc_to_cn,
+                slot_to_cn=slot_to_cn,
+                ally_slots=ally_slots,
+                enemy_slots=enemy_slots,
+                window_type="KEY_TEAMFIGHT",
+                title=f"关键大团战 #{tf.index}（{_fmt_mmss(tf.start_sec)}–{_fmt_mmss(tf.end_sec)}）",
+                start_sec=max(0, tf.start_sec - 4),
+                end_sec=tf.end_sec + 3,
+                macro_state=tf.macro_state,
+                gold_adv_before=tf.our_gold_adv_before,
+                gold_swing=tf.our_gold_swing,
+                outcome_label=out_lbl,
+                tf_obj=tf,
+            )
+            windows.append(mw)
+
+        return windows
+
+    def _select_top_teamfights(self, tfs: List[TeamfightEpisode], max_k: int = 3) -> List[TeamfightEpisode]:
+        if len(tfs) <= max_k:
+            return list(tfs)
+        chosen: List[TeamfightEpisode] = []
+        used_idx: Set[int] = set()
+
+        # 1) Biggest absolute gold swing fight (the match-defining turning point!)
+        by_swing = sorted(tfs, key=lambda t: abs(t.our_gold_swing), reverse=True)
+        if by_swing:
+            chosen.append(by_swing[0])
+            used_idx.add(by_swing[0].index)
+
+        # 2) First major midgame fight (8m..23m) where player participated (or died first)
+        mid_tfs = [t for t in tfs if t.index not in used_idx and 480 <= t.start_sec <= 1400 and t.player_participated]
+        mid_tfs.sort(key=lambda t: (1 if t.player_died_first_on_team else 0, abs(t.our_gold_swing)), reverse=True)
+        if mid_tfs:
+            chosen.append(mid_tfs[0])
+            used_idx.add(mid_tfs[0].index)
+
+        # 3) Late-game decisive fight or another high-swing fight
+        rem = [t for t in tfs if t.index not in used_idx]
+        rem.sort(key=lambda t: (1 if t.start_sec >= 1400 else 0, abs(t.our_gold_swing)), reverse=True)
+        for r in rem:
+            if len(chosen) >= max_k:
+                break
+            chosen.append(r)
+            used_idx.add(r.index)
+
+        chosen.sort(key=lambda t: t.start_sec)
+        return chosen
+
+    def _reconstruct_single_window(
+        self,
+        bundle: RawMatchBundle,
+        me: RawPlayerRecord,
+        teammates: List[RawPlayerRecord],
+        enemies: List[RawPlayerRecord],
+        fb: MatchFeatureBundle,
+        npc_to_cn: Dict[str, str],
+        slot_to_cn: Dict[int, str],
+        ally_slots: Set[int],
+        enemy_slots: Set[int],
+        window_type: str,
+        title: str,
+        start_sec: int,
+        end_sec: int,
+        macro_state: str,
+        gold_adv_before: int,
+        gold_swing: int,
+        outcome_label: str,
+        tf_obj: Optional[TeamfightEpisode],
+    ) -> MicroSequenceWindow:
+        # 1. Pre-engagement snapshot (`start_sec + 1` or `tf.start_sec - 3`)
+        probe_sec = (tf_obj.start_sec - 3) if tf_obj else (start_sec + 2)
+        pre_zone = ""
+        pre_vitals = ""
+        dist_ally: Optional[int] = None
+        dist_enemy: Optional[int] = None
+        ahead_of_front = False
+
+        if bundle.tick_positions:
+            snaps = None
+            for offset in (0, -1, 1, -2, 2):
+                snaps = bundle.tick_positions.get(str(max(0, probe_sec + offset)))
+                if snaps:
+                    break
+            if snaps:
+                me_s = next((s for s in snaps if s.get("slot") == me.slot), None)
+                if me_s:
+                    mx, my = float(me_s["x"]), float(me_s["y"])
+                    _, pre_zone, _, _ = classify_map_zone(mx, my, me.is_radiant)
+                    hp, mhp = int(me_s.get("hp", 0)), max(1, int(me_s.get("max_hp", 1)))
+                    mp, mmp = int(me_s.get("mana", 0)), max(1, int(me_s.get("max_mana", 1)))
+                    pre_vitals = f"HP {hp}/{mhp} ({round(hp/mhp*100)}%) · MP {mp}/{mmp}"
+
+                    ally_snaps = [s for s in snaps if s.get("slot") in ally_slots and s.get("slot") != me.slot and s.get("alive", True)]
+                    enemy_snaps = [s for s in snaps if s.get("slot") in enemy_slots and s.get("alive", True)]
+
+                    if ally_snaps:
+                        min_a = min(grid_distance(mx, my, float(a["x"]), float(a["y"])) for a in ally_snaps)
+                        dist_ally = int(round(min_a * 128))
+                    if enemy_snaps:
+                        my_min_e = min(grid_distance(mx, my, float(e["x"]), float(e["y"])) for e in enemy_snaps)
+                        dist_enemy = int(round(my_min_e * 128))
+                        # Frontline check: were we closer to the enemy pack than ALL nearby allied heroes (within 2200 units)?
+                        nearby_allies = [
+                            a for a in ally_snaps
+                            if grid_distance(mx, my, float(a["x"]), float(a["y"])) <= 17.5
+                        ]
+                        if nearby_allies and my_min_e <= 12.0:
+                            ally_min_dists = [
+                                min(grid_distance(float(a["x"]), float(a["y"]), float(e["x"]), float(e["y"])) for e in enemy_snaps)
+                                for a in nearby_allies
+                            ]
+                            if my_min_e + 1.2 < min(ally_min_dists):
+                                ahead_of_front = True
+
+        # 2. Parse second-by-second combat events in [start_sec, end_sec]
+        steps: List[MicroActionStep] = []
+        my_spells_cn: List[str] = []
+        my_items_cn: List[str] = []
+        my_items_keys_used: Set[str] = set()
+        cast_illusion_cnt = 0
+        bad_frontline_casts: List[str] = []
+        dmg_dealt = tf_obj.player_damage if tf_obj else 0
+        dmg_taken = 0
+        player_died = tf_obj.player_died if tf_obj else False
+        died_first = tf_obj.player_died_first_on_team if tf_obj else False
+        first_my_cast_sec: Optional[int] = None
+
+        enemy_immune_until: Dict[str, Tuple[int, str]] = {}
+
+        if bundle.dem_combat_events:
+            dmg_dealt_calc = 0
+            window_evs = [
+                ev for ev in bundle.dem_combat_events
+                if start_sec <= int(ev.get("time_sec", -999)) <= end_sec
+            ]
+            for ev in window_evs:
+                t = int(ev.get("time_sec", 0))
+                kind = ev.get("kind")
+                atk = str(ev.get("attacker", ""))
+                tgt = str(ev.get("target", ""))
+                atk_cn = _unit_name_cn(atk, npc_to_cn)
+                tgt_cn = _unit_name_cn(tgt, npc_to_cn)
+                is_me_actor = (ev.get("slot") == me.slot or atk == me.hero_npc)
+                is_me_target = (ev.get("target_slot") == me.slot or tgt == me.hero_npc)
+
+                vit_s = ""
+                if is_me_actor and ev.get("hp") is not None and ev.get("max_hp"):
+                    vit_s = f"HP {ev['hp']}/{ev['max_hp']} · MP {ev.get('mana', 0)}"
+
+                # Track enemy immunity / repel / cold embrace windows (~6s)
+                if kind == "modifier_add" and ev.get("slot") in enemy_slots:
+                    mod_name = str(ev.get("modifier", "")).lower()
+                    for im_kw in IMMUNE_OR_BAD_TARGET_MODS:
+                        if im_kw in mod_name:
+                            enemy_immune_until[tgt] = (t + 6, get_ability_cn(mod_name))
+                            break
+
+                if kind == "ability":
+                    ab_key = str(ev.get("ability", ""))
+                    if ab_key in ("ability_lamp_use", "ability_capture"):
+                        continue
+                    ab_cn = get_ability_cn(ab_key)
+                    if is_me_actor:
+                        if first_my_cast_sec is None:
+                            first_my_cast_sec = t
+                        my_spells_cn.append(ab_cn)
+                        is_ill = bool(ev.get("target_illusion"))
+                        warn = False
+                        extra_note = ""
+                        if is_ill and tgt_cn:
+                            cast_illusion_cnt += 1
+                            warn = True
+                            extra_note = " ⚠️ 砸在幻象上!"
+                        elif tgt in enemy_immune_until and enemy_immune_until[tgt][0] >= t:
+                            warn = True
+                            im_lbl = enemy_immune_until[tgt][1]
+                            bad_frontline_casts.append(f"{_fmt_mmss(t)} 将【{ab_cn}】交给处于({im_lbl})保护下的【{tgt_cn}】")
+                            extra_note = f" ⚠️ 目标正处于{im_lbl}状态!"
+                        desc = f"释放【{ab_cn}】" + (f" → 目标【{tgt_cn}】{extra_note}" if tgt_cn else "")
+                        steps.append(MicroActionStep(t, True, fb.hero_cn, "施法", desc, vit_s, is_warning=warn, is_highlight=not warn))
+                    elif ev.get("slot") in ally_slots and ab_key in MAJOR_ALLY_ULTS:
+                        steps.append(MicroActionStep(t, False, atk_cn, "队友大招", f"队友【{atk_cn}】释放关键先手【{ab_cn}】", "", False, True))
+                    elif is_me_target and ev.get("slot") in enemy_slots:
+                        steps.append(MicroActionStep(t, False, atk_cn, "敌方指向", f"敌方【{atk_cn}】对你施放【{ab_cn}】", "", True, False))
+
+                elif kind == "item" and is_me_actor:
+                    it_raw = str(ev.get("item", "")).replace("item_", "")
+                    if it_raw in ("ward_observer", "ward_sentry", "ward_dispenser"):
+                        it_cn = "侦查/岗哨守卫"
+                    else:
+                        it_cn = get_item_cn(it_raw)
+                    my_items_cn.append(it_cn)
+                    my_items_keys_used.add(it_raw)
+                    tgt_part = f" → 作用于【{tgt_cn}】" if (tgt_cn and tgt != me.hero_npc) else ("（自救/自身）" if tgt == me.hero_npc else "")
+                    steps.append(
+                        MicroActionStep(
+                            t,
+                            True,
+                            fb.hero_cn,
+                            "物品",
+                            f"按下物品【{it_cn}】{tgt_part}",
+                            vit_s,
+                            is_warning=False,
+                            is_highlight=(it_raw in SAVE_AND_WAND_ITEMS or "blood_grenade" in it_raw or "famango" in it_raw),
+                        )
+                    )
+
+                elif kind == "modifier_add" and is_me_target and ev.get("attacker_slot") in enemy_slots:
+                    mod_raw = str(ev.get("modifier", ""))
+                    if any(k in mod_raw.lower() for k in ("stun", "root", "silence", "hex", "burrowstrike", "telekinesis", "winters_curse", "shackle", "dismember")):
+                        steps.append(
+                            MicroActionStep(
+                                t,
+                                False,
+                                atk_cn or "敌方",
+                                "受控",
+                                f"被【{atk_cn or '敌方'}】控制/沉默命中（{get_ability_cn(mod_raw)}）",
+                                vit_s,
+                                is_warning=True,
+                            )
+                        )
+
+                elif kind == "smoke_break" and is_me_target:
+                    steps.append(MicroActionStep(t, True, fb.hero_cn, "破雾", "你身上的诡计之雾在此刻破雾显形！", vit_s, is_warning=True))
+
+                elif kind == "damage":
+                    val = int(ev.get("value", 0))
+                    inf_cn = get_ability_cn(str(ev.get("inflictor", "attack")))
+                    if is_me_actor and ev.get("target_slot") in enemy_slots:
+                        dmg_dealt_calc += val
+                        if val >= 140 or window_type == "LANING_EXCHANGE":
+                            steps.append(
+                                MicroActionStep(
+                                    t, True, fb.hero_cn, "输出", f"对【{tgt_cn}】打出 {val} 点伤害（{inf_cn}）", ""
+                                )
+                            )
+                    elif is_me_target and ev.get("slot") in enemy_slots:
+                        dmg_taken += val
+                        if val >= 150 or (window_type == "LANING_EXCHANGE" and val >= 75):
+                            steps.append(
+                                MicroActionStep(
+                                    t, False, atk_cn, "承伤", f"承受【{atk_cn}】{val} 点爆发伤害（{inf_cn}）", "", is_warning=(val >= 240)
+                                )
+                            )
+
+                elif kind == "kill":
+                    if is_me_target:
+                        player_died = True
+                        steps.append(
+                            MicroActionStep(
+                                t, False, atk_cn or "敌方", "阵亡", f"你遭到【{atk_cn or '敌方'}】击杀阵亡！", "", is_warning=True
+                            )
+                        )
+                    elif ev.get("target_slot") in enemy_slots:
+                        steps.append(
+                            MicroActionStep(
+                                t, is_me_actor, atk_cn or "己方", "击杀", f"集火击杀敌方【{tgt_cn}】！", "", is_highlight=True
+                            )
+                        )
+                    elif ev.get("target_slot") in ally_slots:
+                        steps.append(
+                            MicroActionStep(
+                                t, False, atk_cn or "敌方", "友军阵亡", f"队友【{tgt_cn}】被【{atk_cn or '敌方'}】击杀", ""
+                            )
+                        )
+
+            if dmg_dealt_calc > 0 and dmg_dealt == 0:
+                dmg_dealt = dmg_dealt_calc
+        else:
+            # L2 fallback summary steps when `.dem` combat log is unavailable
+            if tf_obj:
+                for sk, sv in tf_obj.player_spells_cast.items():
+                    ab_cn = get_ability_cn(sk)
+                    my_spells_cn.extend([ab_cn] * int(sv))
+                for ik, iv in tf_obj.player_items_used.items():
+                    my_items_cn.extend([get_item_cn(ik)] * int(iv))
+                    my_items_keys_used.add(ik)
+                steps.append(
+                    MicroActionStep(
+                        tf_obj.start_sec,
+                        True,
+                        fb.hero_cn,
+                        "L2汇总",
+                        f"本波团战共释放技能 {len(my_spells_cn)} 次（{'、'.join(dict.fromkeys(my_spells_cn)) or '无'}），"
+                        f"使用物品（{'、'.join(dict.fromkeys(my_items_cn)) or '无'}），打出 {tf_obj.player_damage} 伤害。",
+                        "",
+                    )
+                )
+
+        # 3. Post-first-rotation kiting check (`first_my_cast_sec` -> `+4s`)
+        kited: Optional[bool] = None
+        kite_delta: Optional[int] = None
+        if first_my_cast_sec is not None and bundle.tick_positions:
+            s0 = bundle.tick_positions.get(str(first_my_cast_sec))
+            s1 = bundle.tick_positions.get(str(first_my_cast_sec + 4))
+            if s0 and s1:
+                m0 = next((x for x in s0 if x.get("slot") == me.slot), None)
+                m1 = next((x for x in s1 if x.get("slot") == me.slot and x.get("alive", True)), None)
+                e0 = [x for x in s0 if x.get("slot") in enemy_slots and x.get("alive", True)]
+                e1 = [x for x in s1 if x.get("slot") in enemy_slots and x.get("alive", True)]
+                if m0 and m1 and e0 and e1:
+                    # Ignore kiting delta if player TP-teleported across map (>18 cells in 4s)
+                    moved_cells = grid_distance(float(m0["x"]), float(m0["y"]), float(m1["x"]), float(m1["y"]))
+                    if moved_cells <= 18.0:
+                        d0 = min(grid_distance(float(m0["x"]), float(m0["y"]), float(e["x"]), float(e["y"])) for e in e0) * 128.0
+                        d1 = min(grid_distance(float(m1["x"]), float(m1["y"]), float(e["x"]), float(e["y"])) for e in e1) * 128.0
+                        kite_delta = int(round(d1 - d0))
+                        if kite_delta >= 130 or d1 >= 780:
+                            kited = True
+                        elif kite_delta <= -80 or d1 < 460:
+                            kited = False
+
+        # 4. Check owned save items & Magic Wand unused when dying!
+        unused_saves: List[str] = []
+        if player_died:
+            owned_up_to_now = {
+                str(pl.get("key", ""))
+                for pl in me.purchase_log
+                if int(pl.get("time", 99999)) <= end_sec - 12
+            }
+            # Exclude upgraded components if upgraded item is also owned
+            if "magic_wand" in owned_up_to_now:
+                owned_up_to_now.discard("magic_stick")
+            if "essence_distiller" in owned_up_to_now or "spirit_vessel" in owned_up_to_now:
+                owned_up_to_now.discard("urn_of_shadows")
+            if "hurricane_pike" in owned_up_to_now:
+                owned_up_to_now.discard("force_staff")
+
+            for skey in sorted(owned_up_to_now & SAVE_AND_WAND_ITEMS):
+                if skey not in my_items_keys_used:
+                    unused_saves.append(get_item_cn(skey))
+
+        # Keep steps chronologically sorted and bounded to top 22 most informative steps
+        steps.sort(key=lambda s: s.time_sec)
+        if len(steps) > 24:
+            # Always keep self actions, kills, deaths, and warnings
+            prioritized = [s for s in steps if s.actor_is_self or s.is_warning or s.is_highlight or s.badge in ("击杀", "阵亡")]
+            steps = prioritized[:24]
+
+        return MicroSequenceWindow(
+            window_type=window_type,
+            title=title,
+            start_sec=start_sec,
+            end_sec=end_sec,
+            macro_state=macro_state,
+            gold_adv_before=gold_adv_before,
+            gold_swing=gold_swing,
+            outcome_label=outcome_label,
+            pre_zone_cn=pre_zone,
+            pre_vitals=pre_vitals,
+            dist_to_ally_core_units=dist_ally,
+            dist_to_nearest_enemy_units=dist_enemy,
+            stood_ahead_of_frontline=ahead_of_front,
+            kited_after_first_rotation=kited,
+            kite_delta_units=kite_delta,
+            my_spells_cast_cn=my_spells_cn,
+            my_items_used_cn=my_items_cn,
+            unused_available_saves_cn=unused_saves[:4],
+            cast_on_illusion_count=cast_illusion_cnt,
+            cast_on_immune_or_bad_frontline=bad_frontline_casts[:3],
+            player_died=player_died,
+            died_first=died_first,
+            damage_dealt=dmg_dealt,
+            damage_taken=dmg_taken,
+            steps=steps,
+        )

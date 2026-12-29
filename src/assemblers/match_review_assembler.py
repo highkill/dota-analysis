@@ -1,8 +1,10 @@
 """Single-Match Deep Tactical Review Assembler (Module 4 `src/assemblers/match_review_assembler.py`).
-Editorial Daylight Studio Edition (Linear / Stratz Pro inspired):
-  - Authentic Dota 2 hero portraits, 5v5 mini-avatar lineups, and visual item progression timelines
-  - Clean 4-column aligned Swiss-grid collapsible Match Rows (zero rainbow pill clutter)
-  - Interactive layer-toggleable real-terrain 7.42 minimap + dual-clipped smooth spline economy curve
+V3 Four-Chapter Narrative Edition (Editorial Daylight Studio):
+  - Chapter 1: Draft Matchup, 6-Axis Capability Comparison & Team/Pos-4 Win Conditions
+  - Chapter 2: Full-Match Chronological Timeline (Should-Do vs Actually-Did vs Rationality Critique)
+  - Chapter 3: Second-by-Second (`MM:SS`) Micro-Operation Microscope (Laning Exchanges & Top 3 Teamfights)
+  - Chapter 4: Executive Closing Summary, Grade & Next-Game Commandments
+  - Appendix: Complete Strengths/Weaknesses Archive & Frame-Level Statistical Audit Tables
 """
 
 from __future__ import annotations
@@ -17,14 +19,23 @@ from src.assemblers.asset_manager import AssetManager, MASTER_ASSETS_DIR
 from src.assemblers.svg_minimap import render_gold_macro_curve_svg, render_tactical_minimap_svg
 from src.assemblers.verifier import ReviewFactVerifier
 from src.constants_zh import get_item_cn
-from src.features.entities import MacroState, MatchFeatureBundle
-from src.strategies.base import MatchStrategyReport, fmt_clock
+from src.features.entities import MacroState, MatchFeatureBundle, MicroSequenceWindow
+from src.strategies.base import MatchStrategyReport, MicroCoachEvaluation, fmt_clock
 
 TIER_BADGE_CN = {
-    "L3_DEM": "L3 原生.dem帧级解析 (含逐秒坐标/拉野勾兵/蹲核距离)",
+    "L3_DEM": "L3 原生.dem帧级解析 (含全场秒级技能目标/物品/受控/破雾/血蓝坐标)",
     "L2_PARSED": "L2 录像事件级解析 (含0-10m热区/逐波团战/眼位寿命/神符莲花)",
     "L1_BASIC": "L1 基础结算面板 (超过14天未解析老局，不强编过程细节)",
 }
+
+AXIS_LABELS = [
+    ("initiation", "先手开团"),
+    ("counter_save", "反手救人"),
+    ("aoe_waveclear", "AOE清场"),
+    ("tower_push", "推塔控盾"),
+    ("pickoff_mobility", "抓单机动"),
+    ("late_scaling", "后期上限"),
+]
 
 
 def ensure_minimap_asset(reports_root: Path) -> Optional[Path]:
@@ -75,6 +86,22 @@ def _score_bar_cls(val: Optional[int]) -> str:
     return "sb-lo"
 
 
+def _tier_pill_cls(tier: str) -> str:
+    if tier == "EFFECTIVE":
+        return "verdict-pill vp-good"
+    if tier == "DEVIATED":
+        return "verdict-pill vp-bad"
+    return "verdict-pill vp-mid"
+
+
+def _grade_cls(grade: str) -> str:
+    if grade.startswith("S") or grade.startswith("A"):
+        return "grade-crest gc-high"
+    if grade.startswith("B"):
+        return "grade-crest gc-mid"
+    return "grade-crest gc-low"
+
+
 def _render_phase_mini_bars(phase_scores: Dict[str, Optional[int]]) -> str:
     specs = [
         ("对线", phase_scores.get("laning")),
@@ -116,98 +143,128 @@ class DeepMatchReviewAssembler:
         res_cn = "胜利" if fb.win else "失利"
         dur_min = round(fb.duration_sec / 60.0, 1)
         tier_desc = TIER_BADGE_CN.get(fb.data_tier, fb.data_tier)
+        cs = report.closing_summary
+        grade_str = f" | **综合战术评级**: `{cs.overall_grade} ({cs.grade_score}分)`" if cs else ""
 
         lines: List[str] = [
             f"# [{archetype_tag}] Match `{fb.match_id}` — {fb.hero_cn} ({res_cn}, {dur_min}分钟, {fb.queue_label})",
             "",
             f"- **数据解析等级**: `{tier_desc}` | **时间**: `{fb.match_date}` | **版本**: `{fb.patch_name}`"
-            + (f" | **联赛**: `{fb.league_name}`" if fb.league_name else ""),
+            + (f" | **联赛**: `{fb.league_name}`" if fb.league_name else "")
+            + grade_str,
             f"- **双方阵容**: 己方（{'、'.join(fb.ally_lineup_cn)}） vs 敌方（{'、'.join(fb.enemy_lineup_cn)}）",
             f"- **个人总览**: `{fb.detected_role}号位` | KDA `{fb.kills}/{fb.deaths}/{fb.assists}` (`{fb.kda_ratio}`) | 参战率 `{fb.kill_participation*100:.1f}%` | GPM/XPM `{fb.gold_per_min}/{fb.xp_per_min}` | 伤害占比 `{fb.damage_share*100:.1f}%`",
             f"- **分阶段战术评分**: 对线与弃线 `{report.phase_scores.get('laning') or '-'}` | 游走与节点 `{report.phase_scores.get('rotation') or '-'}` | 顺风压制 `{report.phase_scores.get('ahead') or '无顺风期'}` | 均势破局 `{report.phase_scores.get('even') or '-'}` | 逆风转型 `{report.phase_scores.get('deficit') or '无逆风期'}` | 视野与暗图 `{report.phase_scores.get('dark_vision') or '-'}` | 团战与生存 `{report.phase_scores.get('teamfight') or '-'}`",
             "",
             "---",
             "",
-            "## 一、 本局高光优势（继续保持） vs 核心改进项（两层因果 + 下把微习惯）",
-            "",
-            "### ✅ 做得好的地方（Strengths to Keep）",
         ]
-        if report.strengths:
-            for idx, s in enumerate(report.strengths, start=1):
-                lines.extend([
-                    f"{idx}. **[{s.phase}] {s.title}** *(归因: {s.attribution})*",
-                    f"   - **实锤证据**: {s.fact_evidence}",
-                    f"   - **战术价值**: {s.why_chain}",
-                    f"   - **巩固要点**: {s.counterfactual_or_advice}",
-                ])
-        else:
-            lines.append("- 本局为未深度解析或高压全面受制局，详见下方过程数据。")
 
-        lines.extend(["", "### 🔧 需要重点改进的不足（Weaknesses & Counterfactual Drills）"])
-        if report.weaknesses:
-            for idx, w in enumerate(report.weaknesses, start=1):
-                lines.extend([
-                    f"{idx}. **[{w.phase}] {w.title}** *(归因: {w.attribution})*",
-                    f"   - **实锤证据**: {w.fact_evidence}",
-                    f"   - **两层因果链**: {w.why_chain}",
-                    f"   - **反事实推演与正确解法**: {w.counterfactual_or_advice}",
-                    f"   - **🎯 下把必练微习惯**: **{w.next_game_drill or '盯紧上述关键节点执行'}**",
-                ])
-        else:
-            lines.append("- 本局各阶段执行均在标杆线以上，无明显失误项！")
+        # CHAPTER 1: DRAFT & WIN CONDITIONS
+        dp_eval = report.draft_plan
+        if dp_eval:
+            lines.extend([
+                "## 第一章：双方阵容博弈与我方制胜纲领",
+                "",
+                f"- **阵容优劣与强势期对比**: {dp_eval.draft_advantage_summary}",
+                "",
+                "### 1.1 我方阵容要赢的 3 条铁律",
+            ])
+            for idx, wc in enumerate(dp_eval.team_win_conditions, start=1):
+                lines.append(f"{idx}. {wc}")
+            lines.extend(["", f"### 1.2 你（{fb.detected_role}号位·{fb.hero_cn}）的本局专属考纲"])
+            for idx, md in enumerate(dp_eval.pos4_match_mandates, start=1):
+                lines.append(f"{idx}. {md}")
+            lines.extend(["", f"- **本局剧本兑现度评判**: {dp_eval.script_execution_verdict}", "", "---", ""])
 
         if fb.data_tier == "L1_BASIC":
-            lines.extend(["", "> 注：本局录像早于14天且未被OpenDota解析，按防幻觉原则不输出逐秒团战/眼位过程表。"])
+            lines.extend(["> 注：本局录像早于14天且未被OpenDota解析，按防幻觉原则不输出逐秒时间轴与操作显微镜。"])
             return "\n".join(lines)
 
-        ln = fb.laning
-        rot = fb.rotation
-        lines.extend(["", "---", "", "## 二、 六大阶段完整过程还原"])
+        # CHAPTER 2: FULL CHRONOLOGICAL TIMELINE
+        if report.chapter_evaluations:
+            lines.extend(["## 第二章：全时段「应做 vs 实做」时间轴复盘", ""])
+            for cev in report.chapter_evaluations:
+                icon = "🟢" if cev.rating_tier == "EFFECTIVE" else ("🔴" if cev.rating_tier == "DEVIATED" else "🟡")
+                lines.extend([
+                    f"### 阶段 {cev.chapter_index} · {cev.label} (`{cev.time_range_str}` | 经济差 `{cev.gold_delta_str}` | {icon} {cev.rating_label})",
+                    f"- **🎯 本段应该干什么**: {cev.should_do}",
+                    f"- **📍 你实际在干什么**: {cev.actually_did_summary}",
+                ])
+                if cev.key_actions:
+                    lines.append("  - *关键行动轨迹*: " + " → ".join(cev.key_actions[:7]))
+                if cev.objectives_summary:
+                    lines.append("  - *地图目标事件*: " + "；".join(cev.objectives_summary))
+                lines.extend([f"- **⚖️ 合理性与价值评判**: {cev.coach_critique}", ""])
+            lines.extend(["---", ""])
 
-        if ln:
-            dwell_s = "、".join(f"{k} `{v}%`" for k, v in list(ln.zone_dwell_pct.items())[:4])
-            dmg_out = "、".join(f"{k}: `{v}`" for k, v in ln.damage_dealt_to_lane_enemies.items()) or "无细分"
-            dmg_in = "、".join(f"{k}: `{v}`" for k, v in ln.damage_taken_from_lane_enemies.items()) or "无细分"
+        # CHAPTER 3: SECOND-BY-SECOND MICRO-OPERATION MICROSCOPE
+        if fb.micro_windows and report.micro_evaluations:
+            lines.extend(["## 第三章：重点时段逐秒（MM:SS）操作显微镜", ""])
+            for mw, mev in zip(fb.micro_windows, report.micro_evaluations):
+                icon = "🟢" if mev.verdict_tier == "EFFECTIVE" else ("🔴" if mev.verdict_tier == "DEVIATED" else "🟡")
+                lines.extend([
+                    f"### 🔍 {mev.title} — {mev.outcome_label} ({icon} {mev.verdict_badge})",
+                    f"- **开战前站位与状态检查**: {mev.positioning_audit}",
+                ])
+                if mw.steps:
+                    lines.append("- **逐秒操作流还原**:")
+                    for st in mw.steps[:18]:
+                        actor_tag = "【你】" if st.actor_is_self else f"【{st.actor_cn}】"
+                        vit_part = f" *({st.vitals_note})*" if st.vitals_note else ""
+                        lines.append(f"  - `{fmt_clock(st.time_sec)}` `[{st.badge}]` {actor_tag} {st.description_cn}{vit_part}")
+                if mev.operation_highlights:
+                    lines.append("- **✅ 本波操作亮点**: " + "；".join(mev.operation_highlights))
+                if mev.operation_flaws_and_fixes:
+                    lines.append("- **🔧 微操败笔与正确解法**: " + "；".join(mev.operation_flaws_and_fixes))
+                lines.append("")
+            lines.extend(["---", ""])
+
+        # CHAPTER 4: EXECUTIVE CLOSING SUMMARY
+        if cs:
             lines.extend([
-                "### 1. 对线期全细节 (00:00–10:00)",
-                f"- **2v2 对线组合**: `{fb.hero_cn} + {'/'.join(ln.ally_heroes_cn)}` vs `{'/'.join(ln.enemy_heroes_cn)}`",
-                f"- **出门装与前8分钟补给**: {'、'.join(ln.starting_items_cn) or '常规'} | 前8分钟补给品 `{ln.regen_items_bought_8m}` 件 | 草鞋 `{fmt_clock(ln.boots_time_sec) if ln.boots_time_sec else '-'}` | 升级鞋 `{ln.upgraded_boots_cn}({fmt_clock(ln.upgraded_boots_sec)})`" if ln.upgraded_boots_sec else f"- **出门装与前8分钟补给**: {'、'.join(ln.starting_items_cn) or '常规'} | 前8分钟补给品 `{ln.regen_items_bought_8m}` 件",
-                f"- **控线/封拉野/莲花**: 前3分半野区封反真眼 `{'有' if ln.camp_block_or_unblock_sentry_3m else '无'}` | 拉野交互 `{ln.pull_events_count}` 次 | 断兵/勾兵 `{ln.wave_drag_events_count}` 次 | 夺取使用疗伤莲花 `{ln.lotus_used_count}` 颗",
-                f"- **走位热区分布**: {dwell_s}",
-                f"- **换血与双方核心发育结果**: 对敌方英雄总伤害（{dmg_out}）| 承受伤害（{dmg_in}）| 6分钟核心经济差 `{ln.core_gold_diff_6m}` / 10分钟核心经济差 `{ln.core_gold_diff_10m}` | 你10分钟等级 `{ln.level_at_10m}` 级（正反补 `{ln.lh_at_10}/{ln.dn_at_10}`，前10分钟死 `{ln.deaths_before_10m}` 次）",
+                f"## 第四章：本局终极复盘总结（综合评级：`{cs.overall_grade}`）",
                 "",
+                f"- **一句话胜负总定性**: {cs.one_line_verdict}",
+                f"- **「剧本 vs 实况」最大偏差时段**: {cs.biggest_script_deviation}",
+                "- **✅ 本局必须保留的 Top 2 高光肌肉记忆**:",
             ])
+            for kh in cs.top_2_keep_highlights:
+                lines.append(f"  - {kh}")
+            lines.append("- **🎯 带入下一把的 Top 2 刚性执行指令**:")
+            for nm in cs.top_2_next_game_mandates:
+                lines.append(f"  - **{nm}**")
+            lines.extend(["", "---", ""])
 
-        if rot:
-            runes_s = "、".join(f"`{fmt_clock(r['time_sec'])}`{r['rune_cn']}" for r in rot.river_runes_12m) or "无河道符拾取"
-            wis_s = "、".join(f"`{fmt_clock(t)}`" for t in rot.wisdom_runes_claimed_sec) or ("队友已控下" if rot.team_secured_7m_wisdom else "7分钟未控下")
-            lines.extend([
-                "### 2. 游走期节点明细 (04:00–14:00)",
-                f"- **河道控符 (≤12m)**: {runes_s}",
-                f"- **智慧神符 (7m/14m)**: 个人拾取 {wis_s} | 团队7m经验符 `{'✅拿下' if rot.team_secured_7m_wisdom else '❌丢失'}` | 团队14m经验符 `{'✅拿下' if rot.team_secured_14m_wisdom else '❌未记录'}`",
-                f"- **跨路机动与地图控制**: 双生门传送 `{rot.twin_gate_uses}` 次 | 占领侦查灯台 `{rot.watcher_captures}` 次 | 全场 TP `{rot.tp_uses_total}` 次 | 顺路囤野 `{rot.total_stacks}` 组（分钟：{rot.stack_minutes or '无'}）",
-                "",
-            ])
-
-        mid_s = [s for s in fb.minute_slices if 10 <= s.minute <= 25]
-        ahead_m = sum(1 for s in fb.minute_slices if s.minute >= 10 and s.macro_state == MacroState.AHEAD)
-        even_m = sum(1 for s in fb.minute_slices if s.minute >= 10 and s.macro_state == MacroState.EVEN)
-        def_m = sum(1 for s in fb.minute_slices if s.minute >= 10 and s.macro_state == MacroState.DEFICIT)
-        fight_m = sum(1 for s in mid_s if s.activity == "FIGHT")
-        farm_m = sum(1 for s in mid_s if s.activity == "FARM_WAVE")
-        idle_m = sum(1 for s in mid_s if s.activity == "IDLE_WANDER")
-        timings_s = " → ".join(f"{kt['item_cn']}(`{fmt_clock(kt['time_sec'])}`)" for kt in fb.key_item_timings) or "无核心大件记录"
-
+        # APPENDIX: COMPLETE STRENGTHS / WEAKNESSES & STATISTICAL TABLES (backwards-compatible)
         lines.extend([
-            "### 3. 中期局势切片（顺风 / 均势 / 逆风）与装备节奏",
-            f"- **10分钟后局势时长分布**: 顺风期(≥+3k) `{ahead_m}` 分钟 | 均势僵持期 `{even_m}` 分钟 | 逆风抗压期(≤-3k) `{def_m}` 分钟",
-            f"- **10–25分钟个人时间分配**: 团战交火 `{fight_m}` 分钟 | 安全收线抠钱 `{farm_m}` 分钟 | 无效闲逛空窗 `{idle_m}` 分钟 | 个人开雾 `{fb.smoke_uses}` 次",
-            f"- **关键装备成型时间轴**: {timings_s}",
+            "## 附录一：本局全量优缺点双向清单",
             "",
+            "### ✅ 做得好的地方（Strengths to Keep）",
         ])
+        for idx, s in enumerate(report.strengths, start=1):
+            lines.extend([
+                f"{idx}. **[{s.phase}] {s.title}** *(归因: {s.attribution})*",
+                f"   - **实锤证据**: {s.fact_evidence}",
+                f"   - **战术价值**: {s.why_chain}",
+            ])
+        lines.extend(["", "### 🔧 需要重点改进的不足（Weaknesses & Counterfactual Drills）"])
+        for idx, w in enumerate(report.weaknesses, start=1):
+            lines.extend([
+                f"{idx}. **[{w.phase}] {w.title}** *(归因: {w.attribution})*",
+                f"   - **实锤证据**: {w.fact_evidence}",
+                f"   - **两层因果链**: {w.why_chain}",
+                f"   - **反事实推演与正确解法**: {w.counterfactual_or_advice}",
+                f"   - **🎯 下把必练微习惯**: **{w.next_game_drill or '盯紧上述关键节点执行'}**",
+            ])
 
         lines.extend([
-            f"### 4. 逐波大团战完整过程审计（共 {len(fb.teamfights)} 波）",
+            "",
+            "---",
+            "",
+            "## 附录二：全量逐波统计审计表",
+            "",
+            f"### 1. 逐波大团战完整过程审计（共 {len(fb.teamfights)} 波）",
             "| 团战 | 时间窗 | 开团局势 | 参战人数(我:敌) | 你是否参战 | 己方首死? | 技能/物品释放 | 双方阵亡 | 经济得失 | 战后65s地图转化 |",
             "| :---: | :---: | :---: | :---: | :---: | :---: | :--- | :---: | :---: | :--- |",
         ])
@@ -224,7 +281,7 @@ class DeepMatchReviewAssembler:
 
         lines.extend([
             "",
-            f"### 5. 每次阵亡五维环境审计（共 {len(fb.deaths_list)} 次）",
+            f"### 2. 每次阵亡五维环境审计（共 {len(fb.deaths_list)} 次）",
             "| 死亡时间 | 击杀者 | 当时局势 | 场景归类 | 死前20s在插排眼? | 未按出的已购保命装 | 1800码孤立? | ±12s换命? |",
             "| :---: | :---: | :---: | :--- | :---: | :--- | :---: | :---: |",
         ])
@@ -240,7 +297,7 @@ class DeepMatchReviewAssembler:
         obs_w = [w for w in fb.wards if w.ward_type == "observer"]
         lines.extend([
             "",
-            f"### 6. 视野全生命周期审计（假眼 {len(obs_w)} 颗 / 真眼 {fb.sen_placed or 0} 颗 / 反眼 {fb.obs_killed or 0} 颗）",
+            f"### 3. 视野全生命周期审计（假眼 {len(obs_w)} 颗 / 真眼 {fb.sen_placed or 0} 颗 / 反眼 {fb.obs_killed or 0} 颗）",
             "| 插眼时间 | 地图区域 | 点位属性 | 当时局势 | 借雾落眼? | 存活秒数(满360s) | 结局状态 |",
             "| :---: | :--- | :---: | :---: | :---: | :---: | :--- |",
         ])
@@ -388,7 +445,7 @@ class DeepMatchReviewAssembler:
         map_image_href: str = "./assets/dota_map_740.webp",
         asset_mgr: Optional[AssetManager] = None,
     ) -> str:
-        """Render an editorial 4-column Swiss-grid collapsible Match Row for the Dashboard."""
+        """Render an editorial 4-column Swiss-grid collapsible Match Row for Dashboard Tab 1."""
         ok, errs = self.verifier.verify_report(fb, report)
         if not ok:
             raise ValueError(f"Match {fb.match_id} 防幻觉事实校验未通过: {errs}")
@@ -401,6 +458,8 @@ class DeepMatchReviewAssembler:
         tier_short = "L3 .dem" if fb.data_tier == "L3_DEM" else ("L2 录像" if fb.data_tier == "L2_PARSED" else "L1 面板")
         queue_disp = fb.league_name if fb.league_name else fb.queue_label
         short_date = fb.match_date[5:16] if len(fb.match_date) >= 16 else fb.match_date
+        grade_str = report.closing_summary.overall_grade if report.closing_summary else ""
+        grade_pill = f'<span class="tier-tag">评级 {_esc(grade_str)}</span>' if grade_str else ""
 
         hero_img = am.hero_portrait_href(hero_id=fb.hero_id, hero_cn=fb.hero_cn, rel_prefix="./assets")
         portrait_html = (
@@ -413,6 +472,15 @@ class DeepMatchReviewAssembler:
         top_weakness = _clean_title(report.weaknesses[0].title) if report.weaknesses else "无显著短板失误"
         phase_bars_html = _render_phase_mini_bars(report.phase_scores)
         lineup_avatars_html = self._render_lineup_mini_avatars(fb, am, rel_prefix="./assets")
+
+        exec_digest_banner = ""
+        if report.draft_plan and report.closing_summary:
+            exec_digest_banner = f"""
+            <div class="exec-narrative-preview">
+              <div><span class="enp-lbl">阵容剧本兑现</span> {_esc(report.draft_plan.script_execution_verdict)}</div>
+              <div><span class="enp-lbl">终局总结定性</span> {_esc(report.closing_summary.one_line_verdict)}</div>
+            </div>
+            """
 
         visuals_html = ""
         if fb.data_tier != "L1_BASIC":
@@ -432,8 +500,8 @@ class DeepMatchReviewAssembler:
             </div>
             """
 
-        strengths_digest = self._render_findings_list_html(report.strengths, is_strength=True, max_items=3)
-        weaknesses_digest = self._render_findings_list_html(report.weaknesses, is_strength=False, max_items=3)
+        strengths_digest = self._render_findings_list_html(report.strengths, is_strength=True, max_items=2)
+        weaknesses_digest = self._render_findings_list_html(report.weaknesses, is_strength=False, max_items=2)
 
         jump_btn_top = (
             f'<a href="{_esc(standalone_link)}" class="btn-jump" onclick="event.stopPropagation()">完整复盘 ↗</a>'
@@ -441,13 +509,12 @@ class DeepMatchReviewAssembler:
             else ""
         )
 
-        obs_cnt = sum(1 for w in fb.wards if w.ward_type == "observer")
         footer_cta = ""
         if standalone_link:
             footer_cta = f"""
             <div class="dossier-footer-bar">
-              <span>本局完整档案含 <b>{len(report.strengths)}</b> 项优势 · <b>{len(report.weaknesses)}</b> 项因果复盘 · <b>{len(fb.teamfights)}</b> 波团战 · <b>{len(fb.deaths_list)}</b> 次阵亡五维审计 · <b>{obs_cnt}</b> 颗假眼追踪</span>
-              <a href="{_esc(standalone_link)}" class="footer-jump-link">阅读完整六阶段单局报告 →</a>
+              <span>独立精讲报告含：<b>① 双方阵容博弈与取胜纲领</b> · <b>② 全场 {len(report.chapter_evaluations)} 阶段「应做 vs 实做」时间轴</b> · <b>③ {len(report.micro_evaluations)} 段逐秒（MM:SS）操作显微镜</b> · <b>④ 终局总结面板</b></span>
+              <a href="{_esc(standalone_link)}" class="footer-jump-link">进入四章完整深度复盘页 →</a>
             </div>
             """
 
@@ -458,7 +525,6 @@ class DeepMatchReviewAssembler:
         return f"""
         <article class="match-dossier-card {res_cls} {exp_cls}" data-result="{'win' if fb.win else 'loss'}">
           <div class="md-summary-grid" onclick="toggleMatchCard(this)" role="button" tabindex="0">
-            <!-- Col 1: Hero Portrait & Match Identity -->
             <div class="md-col-hero">
               <div class="portrait-wrap">
                 {portrait_html}
@@ -468,6 +534,7 @@ class DeepMatchReviewAssembler:
                 <div class="hm-row1">
                   <strong class="hm-name">{_esc(fb.hero_cn)}</strong>
                   <span class="{badge_cls}">{badge_txt}</span>
+                  {grade_pill}
                   <span class="hm-dur">{dur_min}m</span>
                 </div>
                 <div class="hm-archetype">{_esc(archetype_tag)}</div>
@@ -475,7 +542,6 @@ class DeepMatchReviewAssembler:
               </div>
             </div>
 
-            <!-- Col 2: Tabular KDA & 5v5 Hero Mini-Avatars -->
             <div class="md-col-kda">
               <div class="kda-numbers">
                 <span>{fb.kills}</span><i>/</i><span{death_cls}>{fb.deaths}</span><i>/</i><span>{fb.assists}</span>
@@ -485,7 +551,6 @@ class DeepMatchReviewAssembler:
               {lineup_avatars_html}
             </div>
 
-            <!-- Col 3: 7-Phase Mini Progress Bars + Clean 2-Line Executive Takeaway -->
             <div class="md-col-scores">
               {phase_bars_html}
               <div class="digest-lines">
@@ -494,7 +559,6 @@ class DeepMatchReviewAssembler:
               </div>
             </div>
 
-            <!-- Col 4: Actions -->
             <div class="md-col-actions">
               <button type="button" class="btn-expand-toggle">{btn_label}</button>
               {jump_btn_top}
@@ -502,20 +566,322 @@ class DeepMatchReviewAssembler:
           </div>
 
           <div class="rv-expand-body">
+            {exec_digest_banner}
             {visuals_html}
             <div class="dual-findings-grid">
               <div>
-                <div class="col-section-head"><i class="dot dot-emerald"></i>值得继续保持的高光表现 <span>Top {min(3, len(report.strengths))} / {len(report.strengths)}</span></div>
+                <div class="col-section-head"><i class="dot dot-emerald"></i>核心亮点摘要 <span>Top {min(2, len(report.strengths))} / {len(report.strengths)}</span></div>
                 {strengths_digest}
               </div>
               <div>
-                <div class="col-section-head"><i class="dot dot-amber"></i>关键失误因果链与下把微习惯 <span>Top {min(3, len(report.weaknesses))} / {len(report.weaknesses)}</span></div>
+                <div class="col-section-head"><i class="dot dot-amber"></i>核心短板摘要 <span>Top {min(2, len(report.weaknesses))} / {len(report.weaknesses)}</span></div>
                 {weaknesses_digest}
               </div>
             </div>
             {footer_cta}
           </div>
         </article>
+        """
+
+    def _render_chapter1_draft_html(
+        self,
+        fb: MatchFeatureBundle,
+        report: MatchStrategyReport,
+        am: AssetManager,
+    ) -> str:
+        dp = fb.draft_profile
+        dp_eval = report.draft_plan
+        if not dp or not dp_eval:
+            return ""
+
+        def _team_strip(heroes_meta: List[Dict[str, object]], is_ally: bool) -> str:
+            cards = []
+            for hm in heroes_meta:
+                hcn = str(hm.get("hero_cn", ""))
+                hid = int(hm.get("hero_id", 0))
+                is_me = bool(hm.get("is_me"))
+                src = am.hero_portrait_href(hero_id=hid, hero_cn=hcn, rel_prefix="../assets")
+                img_t = f'<img src="{_esc(src)}" alt="{_esc(hcn)}"/>' if src else ""
+                me_cls = " draft-hero-me" if is_me else ""
+                cards.append(
+                    f'<div class="draft-hero-tile{me_cls}">'
+                    f'<div class="dht-img">{img_t}</div>'
+                    f'<span>{_esc(hcn)}</span>'
+                    f'</div>'
+                )
+            side_lbl = "我方阵容" if is_ally else "敌方阵容"
+            side_cls = "ally-side" if is_ally else "enemy-side"
+            return f'<div class="draft-team-row {side_cls}"><div class="dtr-lbl">{side_lbl}</div><div class="dtr-tiles">{"".join(cards)}</div></div>'
+
+        axis_rows = []
+        for ax_key, ax_cn in AXIS_LABELS:
+            ov = int(dp.our_scores.get(ax_key, 50))
+            ev = int(dp.enemy_scores.get(ax_key, 50))
+            o_win = ov >= ev
+            axis_rows.append(
+                f"""
+                <div class="axis-cmp-row">
+                  <span class="ax-val {'ax-strong' if o_win else ''}">{ov}</span>
+                  <div class="ax-bar-left"><div class="ax-fill-our" style="width:{ov}%"></div></div>
+                  <span class="ax-name">{ax_cn}</span>
+                  <div class="ax-bar-right"><div class="ax-fill-enemy" style="width:{ev}%"></div></div>
+                  <span class="ax-val {'ax-enemy-strong' if not o_win else ''}">{ev}</span>
+                </div>
+                """
+            )
+
+        win_cond_html = "".join(
+            f'<div class="mandate-item"><span class="mi-num">0{i}</span><div>{_esc(wc)}</div></div>'
+            for i, wc in enumerate(dp_eval.team_win_conditions, start=1)
+        )
+        pos4_mandate_html = "".join(
+            f'<div class="mandate-item pos4-mi"><span class="mi-num">P{i}</span><div>{_esc(md)}</div></div>'
+            for i, md in enumerate(dp_eval.pos4_match_mandates, start=1)
+        )
+
+        return f"""
+        <section id="ch1-draft" class="surface-card chapter-section">
+          <div class="ch-eyebrow">CHAPTER 01 · DRAFT &amp; WIN CONDITION</div>
+          <h2 class="ch-heading">双方阵容优劣与我方制胜纲领</h2>
+
+          <div class="draft-grid-2">
+            <div class="draft-left-col">
+              {_team_strip(dp.ally_heroes_meta, True)}
+              {_team_strip(dp.enemy_heroes_meta, False)}
+              <div class="axis-cmp-box">
+                <div class="acb-head"><span>我方战力</span><span>六维阵容曲线对比</span><span>敌方战力</span></div>
+                {''.join(axis_rows)}
+              </div>
+              <div class="timing-window-box">
+                <div><span>我方黄金时间窗</span><strong>{_esc(dp.our_peak_window)}</strong></div>
+                <div><span>敌方发力时间窗</span><strong>{_esc(dp.enemy_peak_window)}</strong></div>
+              </div>
+            </div>
+
+            <div class="draft-right-col">
+              <div class="sub-panel">
+                <h4>我方阵容要赢的 3 条铁律</h4>
+                <div class="mandate-list">{win_cond_html}</div>
+              </div>
+              <div class="sub-panel" style="margin-top:14px;">
+                <h4>你（{fb.detected_role}号位 · {_esc(fb.hero_cn)}）的本局专属考纲</h4>
+                <div class="mandate-list">{pos4_mandate_html}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="script-verdict-banner">
+            <span class="sv-tag">本局阵容剧本兑现度</span>
+            <div>{_esc(dp_eval.script_execution_verdict)}</div>
+          </div>
+        </section>
+        """
+
+    def _render_chapter2_timeline_html(
+        self,
+        fb: MatchFeatureBundle,
+        report: MatchStrategyReport,
+    ) -> str:
+        if not report.chapter_evaluations:
+            return ""
+        nodes = []
+        for cev in report.chapter_evaluations:
+            pill_cls = _tier_pill_cls(cev.rating_tier)
+            dot_cls = (
+                "tl-dot-good" if cev.rating_tier == "EFFECTIVE"
+                else ("tl-dot-bad" if cev.rating_tier == "DEVIATED" else "tl-dot-mid")
+            )
+            actions_pills = "".join(
+                f'<div class="tl-action-item">{_esc(ka)}</div>' for ka in cev.key_actions[:8]
+            ) or '<div class="muted-note">常规对线/移动过渡</div>'
+            objs_html = (
+                f'<div class="tl-objs">地图塔盾变化：{_esc(" · ".join(cev.objectives_summary))}</div>'
+                if cev.objectives_summary
+                else ""
+            )
+
+            nodes.append(
+                f"""
+                <div class="tl-node">
+                  <div class="tl-rail"><span class="tl-dot {dot_cls}"></span></div>
+                  <div class="tl-card">
+                    <div class="tl-card-head">
+                      <div class="tl-head-left">
+                        <span class="tl-clock">{_esc(cev.time_range_str)}</span>
+                        <h4>阶段 0{cev.chapter_index} · {_esc(cev.label)}</h4>
+                        <span class="state-pill state-{cev.macro_state.lower()}">{cev.macro_state} ({_esc(cev.gold_delta_str)})</span>
+                      </div>
+                      <span class="{pill_cls}">{_esc(cev.rating_label)}</span>
+                    </div>
+
+                    <div class="tl-3col">
+                      <div class="tl-box tl-should">
+                        <div class="tl-box-lbl">本时段应该干什么（标准剧本）</div>
+                        <p>{_esc(cev.should_do)}</p>
+                      </div>
+                      <div class="tl-box tl-actual">
+                        <div class="tl-box-lbl">你实际在干什么（.dem 轨迹还原）</div>
+                        <p class="tl-act-sum">{_esc(cev.actually_did_summary)}</p>
+                        <div class="tl-action-list">{actions_pills}</div>
+                        {objs_html}
+                      </div>
+                      <div class="tl-box tl-critique">
+                        <div class="tl-box-lbl">是否合理有用（教练评判）</div>
+                        <p>{_esc(cev.coach_critique)}</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                """
+            )
+
+        return f"""
+        <section id="ch2-timeline" class="surface-card chapter-section">
+          <div class="ch-eyebrow">CHAPTER 02 · CHRONOLOGICAL TIMELINE</div>
+          <h2 class="ch-heading">全时段「应做 vs 实做」时间轴复盘</h2>
+          <p class="ch-lead">按比赛实际进程切分为 {len(report.chapter_evaluations)} 个战术时段，逐段对照本局阵容标准剧本与你的 `.dem` 真实行动轨迹：</p>
+          <div class="timeline-stepper">
+            {''.join(nodes)}
+          </div>
+        </section>
+        """
+
+    def _render_chapter3_micro_html(
+        self,
+        fb: MatchFeatureBundle,
+        report: MatchStrategyReport,
+    ) -> str:
+        if not fb.micro_windows or not report.micro_evaluations:
+            return ""
+        cards = []
+        for mw, mev in zip(fb.micro_windows, report.micro_evaluations):
+            cards.append(self._render_single_micro_card(mw, mev))
+
+        return f"""
+        <section id="ch3-micro" class="surface-card chapter-section">
+          <div class="ch-eyebrow">CHAPTER 03 · SECOND-BY-SECOND MICROSCOPE</div>
+          <h2 class="ch-heading">重点时段逐秒（MM:SS）操作显微镜</h2>
+          <p class="ch-lead">聚焦对线期生死交锋回合与决定全场比赛走向的 Top 关键大团战，基于 `.dem` 战斗日志逐秒还原你的走位距离、技能目标、物品按键与拉扯选择：</p>
+          <div class="micro-stack">
+            {''.join(cards)}
+          </div>
+        </section>
+        """
+
+    def _render_single_micro_card(self, mw: MicroSequenceWindow, mev: MicroCoachEvaluation) -> str:
+        w_tag = "对线交锋显微镜" if mw.window_type == "LANING_EXCHANGE" else "关键胜负团显微镜"
+        w_tag_cls = "tier-tag" if mw.window_type == "LANING_EXCHANGE" else "neutral-pill"
+        v_cls = _tier_pill_cls(mev.verdict_tier)
+
+        step_rows = []
+        for st in mw.steps:
+            row_cls = "ms-row"
+            if st.is_warning:
+                row_cls += " ms-warn"
+            elif st.actor_is_self:
+                row_cls += " ms-self"
+            badge_cls = "msb-self" if st.actor_is_self else ("msb-warn" if st.is_warning else "msb-other")
+            vit_html = f'<span class="ms-vit">{_esc(st.vitals_note)}</span>' if st.vitals_note else ""
+            actor_prefix = "你" if st.actor_is_self else st.actor_cn
+            step_rows.append(
+                f'<div class="{row_cls}">'
+                f'<span class="ms-time">{fmt_clock(st.time_sec)}</span>'
+                f'<span class="ms-badge {badge_cls}">{_esc(st.badge)}</span>'
+                f'<div class="ms-desc"><b>{_esc(actor_prefix)}</b> {_esc(st.description_cn)} {vit_html}</div>'
+                f'</div>'
+            )
+
+        kite_txt = (
+            f"后撤拉开 ({mw.kite_delta_units:+d}码)" if mw.kited_after_first_rotation is True
+            else (f"未拉开 ({mw.kite_delta_units or 0:+d}码)" if mw.kited_after_first_rotation is False else "常规")
+        )
+        kite_cls = "good" if mw.kited_after_first_rotation is True else ("bad" if mw.kited_after_first_rotation is False else "")
+        unused_txt = "、".join(mw.unused_available_saves_cn) if mw.unused_available_saves_cn else "无遗漏"
+        unused_cls = "bad" if mw.unused_available_saves_cn else "good"
+
+        hl_html = "".join(f'<div class="mc-bullet"><i class="dot dot-emerald"></i><div>{_esc(h)}</div></div>' for h in mev.operation_highlights) or '<div class="muted-note">无显著正向高光</div>'
+        fl_html = "".join(f'<div class="mc-bullet"><i class="dot dot-amber"></i><div>{_esc(f)}</div></div>' for f in mev.operation_flaws_and_fixes) or '<div class="mc-bullet"><i class="dot dot-emerald"></i><div>本波操作干净利落，无明显微操失误！</div></div>'
+
+        return f"""
+        <div class="micro-card">
+          <div class="mc-header">
+            <div class="mc-title-wrap">
+              <span class="{w_tag_cls}">{w_tag}</span>
+              <h4>{_esc(mev.title)}</h4>
+              <span class="mc-outcome">{_esc(mev.outcome_label)}</span>
+            </div>
+            <span class="{v_cls}">{_esc(mev.verdict_badge)}</span>
+          </div>
+
+          <div class="mc-pos-bar">
+            <span class="pos-lbl">开战前站位审计</span>
+            <div>{_esc(mev.positioning_audit)}</div>
+          </div>
+
+          <div class="mc-split">
+            <div class="mc-feed-col">
+              <div class="mc-subhead">逐秒操作与交互序列（共 {len(mw.steps)} 帧关键事件）</div>
+              <div class="ms-feed">{''.join(step_rows)}</div>
+            </div>
+
+            <div class="mc-coach-col">
+              <div class="mc-kpi-strip">
+                <div><span>放技能</span><strong>{len(mw.my_spells_cast_cn)} 次</strong></div>
+                <div><span>按物品</span><strong>{len(mw.my_items_used_cn)} 次</strong></div>
+                <div><span>输出/承伤</span><strong>{mw.damage_dealt} / {mw.damage_taken}</strong></div>
+                <div><span>首轮后拉扯</span><strong class="{kite_cls}">{kite_txt}</strong></div>
+                <div style="grid-column:span 2;"><span>未按出的保命/魔杖</span><strong class="{unused_cls}">{_esc(unused_txt)}</strong></div>
+              </div>
+
+              <div class="mc-critique-box">
+                <h5>本波操作亮点</h5>
+                {hl_html}
+              </div>
+              <div class="mc-critique-box" style="margin-top:10px;">
+                <h5>微操败笔与正确操作推演</h5>
+                {fl_html}
+              </div>
+            </div>
+          </div>
+        </div>
+        """
+
+    def _render_chapter4_closing_html(self, report: MatchStrategyReport) -> str:
+        cs = report.closing_summary
+        if not cs:
+            return ""
+        g_cls = _grade_cls(cs.overall_grade)
+        keeps = "".join(f'<li>{_esc(k)}</li>' for k in cs.top_2_keep_highlights)
+        mandates = "".join(f'<li>{_esc(m)}</li>' for m in cs.top_2_next_game_mandates)
+
+        return f"""
+        <section id="ch4-summary" class="surface-card chapter-section closing-panel">
+          <div class="ch-eyebrow">CHAPTER 04 · EXECUTIVE SUMMARY</div>
+          <h2 class="ch-heading">本局终极复盘总结与下把指令</h2>
+
+          <div class="closing-top-banner">
+            <div class="{g_cls}">
+              <span>综合评级</span>
+              <strong>{_esc(cs.overall_grade)}</strong>
+              <small>{cs.grade_score} / 100</small>
+            </div>
+            <div class="closing-verdict-body">
+              <div class="cv-main">{_esc(cs.one_line_verdict)}</div>
+              <div class="cv-dev"><b>全场「剧本 vs 实况」最大转折/偏差点：</b>{_esc(cs.biggest_script_deviation)}</div>
+            </div>
+          </div>
+
+          <div class="dual-findings-grid" style="margin-top:16px;">
+            <div class="closing-list-box keep-box">
+              <h4>本局必须固化的 Top 2 正向肌肉记忆</h4>
+              <ul>{keeps}</ul>
+            </div>
+            <div class="closing-list-box mandate-box">
+              <h4>带入下一把的 Top 2 刚性执行指令</h4>
+              <ul>{mandates}</ul>
+            </div>
+          </div>
+        </section>
         """
 
     def assemble_standalone_html_page(
@@ -525,7 +891,7 @@ class DeepMatchReviewAssembler:
         archetype_tag: str = "单局深度战术复盘",
         asset_mgr: Optional[AssetManager] = None,
     ) -> str:
-        """Render the complete, editorial standalone Match Tactical Dossier HTML (`reports/matches/match_<id>.html`)."""
+        """Render the complete Four-Chapter Narrative Match Dossier HTML (`reports/matches/match_<id>.html`)."""
         ok, errs = self.verifier.verify_report(fb, report)
         if not ok:
             raise ValueError(f"Match {fb.match_id} 防幻觉事实校验未通过: {errs}")
@@ -536,6 +902,7 @@ class DeepMatchReviewAssembler:
         dur_min = round(fb.duration_sec / 60.0, 1)
         tier_desc = TIER_BADGE_CN.get(fb.data_tier, fb.data_tier)
         league_txt = f" · {fb.league_name}" if fb.league_name else ""
+        grade_str = report.closing_summary.overall_grade if report.closing_summary else "B+"
 
         hero_img = am.hero_portrait_href(hero_id=fb.hero_id, hero_cn=fb.hero_cn, rel_prefix="../assets")
         hero_portrait_html = (
@@ -545,62 +912,27 @@ class DeepMatchReviewAssembler:
         )
         lineup_html = self._render_lineup_mini_avatars(fb, am, rel_prefix="../assets")
 
-        all_strengths_html = self._render_findings_list_html(report.strengths, is_strength=True, max_items=None)
-        all_weaknesses_html = self._render_findings_list_html(report.weaknesses, is_strength=False, max_items=None)
+        ch1_html = self._render_chapter1_draft_html(fb, report, am)
+        ch2_html = self._render_chapter2_timeline_html(fb, report)
+        ch3_html = self._render_chapter3_micro_html(fb, report)
+        ch4_html = self._render_chapter4_closing_html(report)
 
-        process_sections_html = ""
+        visual_bento_html = ""
+        appendix_tables_html = ""
         if fb.data_tier != "L1_BASIC":
             minimap_svg = render_tactical_minimap_svg(fb, map_image_href="../assets/dota_map_740.webp")
             macro_svg = render_gold_macro_curve_svg(fb)
-
-            ln = fb.laning
-            rot = fb.rotation
-            laning_card = ""
-            if ln:
-                dwell_s = " · ".join(f"{k} <b>{v}%</b>" for k, v in list(ln.zone_dwell_pct.items())[:3]) or "-"
-                dmg_out = "、".join(f"{k} <b>{v}</b>" for k, v in ln.damage_dealt_to_lane_enemies.items()) or "无细分"
-                dmg_in = "、".join(f"{k} <b>{v}</b>" for k, v in ln.damage_taken_from_lane_enemies.items()) or "无细分"
-                boots_s = fmt_clock(ln.boots_time_sec) if ln.boots_time_sec else "-"
-                up_boots_s = f"{ln.upgraded_boots_cn} ({fmt_clock(ln.upgraded_boots_sec)})" if ln.upgraded_boots_sec else "未升级"
-                laning_card = f"""
-                <div class="stage-card">
-                  <div class="sc-num">STAGE 01 · 00:00–10:00</div>
-                  <h4>对线期全细节</h4>
-                  <div class="sc-kv"><span>2v2 对位</span><div><b>{_esc(fb.hero_cn)} + {_esc('/'.join(ln.ally_heroes_cn))}</b> vs <b>{_esc('/'.join(ln.enemy_heroes_cn))}</b></div></div>
-                  <div class="sc-kv"><span>出门与鞋</span><div>{_esc('、'.join(ln.starting_items_cn) or '常规')} · 草鞋 <b>{boots_s}</b> · <b>{_esc(up_boots_s)}</b></div></div>
-                  <div class="sc-kv"><span>控线动作</span><div>封/反野真眼 <b>{'有' if ln.camp_block_or_unblock_sentry_3m else '无'}</b> · 拉野 <b>{ln.pull_events_count}</b> · 勾兵 <b>{ln.wave_drag_events_count}</b> · 莲花 <b>{ln.lotus_used_count}颗</b></div></div>
-                  <div class="sc-kv"><span>热区驻留</span><div>{dwell_s}</div></div>
-                  <div class="sc-kv"><span>换血结果</span><div>打伤({dmg_out}) / 承伤({dmg_in}) · 10m核心差 <b>{ln.core_gold_diff_10m}</b> · <b>Lv.{ln.level_at_10m}</b> (死{ln.deaths_before_10m}次)</div></div>
+            visual_bento_html = f"""
+            <div class="bento-visual-grid sp-visual-grid">
+              <div class="bento-panel map-bento">
+                {minimap_svg}
+              </div>
+              <div class="bento-right-stack">
+                <div class="bento-panel">
+                  {macro_svg}
                 </div>
-                """
-
-            rot_card = ""
-            if rot:
-                runes_s = "、".join(f"{fmt_clock(r['time_sec'])} {_esc(r['rune_cn'])}" for r in rot.river_runes_12m) or "无河道符拾取"
-                wis_s = "、".join(fmt_clock(t) for t in rot.wisdom_runes_claimed_sec) or ("队友已控" if rot.team_secured_7m_wisdom else "未控下")
-                rot_card = f"""
-                <div class="stage-card">
-                  <div class="sc-num">STAGE 02 · 04:00–14:00</div>
-                  <h4>游走与资源节点</h4>
-                  <div class="sc-kv"><span>河道控符</span><div>{runes_s}</div></div>
-                  <div class="sc-kv"><span>智慧神符</span><div>个人 <b>{wis_s}</b> · 团队7m <b>{'拿下' if rot.team_secured_7m_wisdom else '丢失'}</b> · 14m <b>{'拿下' if rot.team_secured_14m_wisdom else '未记录'}</b></div></div>
-                  <div class="sc-kv"><span>跨路机动</span><div>双生门 <b>{rot.twin_gate_uses}次</b> · 占领灯台 <b>{rot.watcher_captures}次</b> · 全场TP <b>{rot.tp_uses_total}次</b></div></div>
-                  <div class="sc-kv"><span>顺路囤野</span><div>共囤野 <b>{rot.total_stacks} 组</b>（分钟：{_esc(rot.stack_minutes or '无')}）</div></div>
-                </div>
-                """
-
-            mid_s = [s for s in fb.minute_slices if 10 <= s.minute <= 25]
-            fight_m = sum(1 for s in mid_s if s.activity == "FIGHT")
-            farm_m = sum(1 for s in mid_s if s.activity == "FARM_WAVE")
-            idle_m = sum(1 for s in mid_s if s.activity == "IDLE_WANDER")
-            mid_card = f"""
-            <div class="stage-card">
-              <div class="sc-num">STAGE 03 · 10:00–25:00</div>
-              <h4>中期时间分配与成型节奏</h4>
-              <div class="sc-kv"><span>交火参战</span><div>活跃交战 <b>{fight_m} 分钟</b> · 参战率 <b>{fb.kill_participation*100:.1f}%</b> · 伤害占比 <b>{fb.damage_share*100:.1f}%</b></div></div>
-              <div class="sc-kv"><span>收线补发育</span><div>安全抠钱 <b>{farm_m} 分钟</b> · 全场 GPM/XPM <b>{fb.gold_per_min} / {fb.xp_per_min}</b></div></div>
-              <div class="sc-kv"><span>空窗与开雾</span><div>闲逛空窗 <b class="{'bad' if idle_m >= 4 else 'good'}">{idle_m} 分钟</b> · 个人主动买雾施放 <b>{fb.smoke_uses} 次</b></div></div>
-              <div class="sc-kv"><span>总财产/控制</span><div>净资产 <b>{fb.net_worth}</b> · 控制时长 <b>{fb.stuns_sec:.1f} 秒</b></div></div>
+                {self._render_visual_item_and_counters_box(fb, am, rel_prefix="../assets")}
+              </div>
             </div>
             """
 
@@ -638,41 +970,40 @@ class DeepMatchReviewAssembler:
                 for w in obs_wards
             )
 
-            process_sections_html = f"""
-            <div class="bento-visual-grid sp-visual-grid">
-              <div class="bento-panel map-bento">
-                {minimap_svg}
-              </div>
-              <div class="bento-right-stack">
-                <div class="bento-panel">
-                  {macro_svg}
-                </div>
-                {self._render_visual_item_and_counters_box(fb, am, rel_prefix="../assets")}
-              </div>
-            </div>
+            all_strengths_html = self._render_findings_list_html(report.strengths, is_strength=True, max_items=None)
+            all_weaknesses_html = self._render_findings_list_html(report.weaknesses, is_strength=False, max_items=None)
 
-            <div class="stage-grid-3">
-              {laning_card}
-              {rot_card}
-              {mid_card}
-            </div>
-
-            <section class="surface-card">
+            appendix_tables_html = f"""
+            <section id="ch5-appendix" class="surface-card chapter-section">
               <div class="section-head-flex">
                 <div>
-                  <h3 style="margin:0;">逐帧过程审计明细表</h3>
-                  <p class="sec-sub">按团战波次、每次阵亡五维环境与假眼全生命周期拆解</p>
+                  <div class="ch-eyebrow">APPENDIX · RAW AUDIT ARCHIVE</div>
+                  <h2 class="ch-heading" style="margin-bottom:2px;">附录：全量专项优缺点与逐波统计全表</h2>
                 </div>
                 <div class="seg-control">
-                  <button type="button" class="seg-btn active" onclick="switchAuditTab('all', this)">全部视图</button>
-                  <button type="button" class="seg-btn" onclick="switchAuditTab('tf', this)">大团战 ({len(fb.teamfights)})</button>
-                  <button type="button" class="seg-btn" onclick="switchAuditTab('deaths', this)">阵亡审计 ({len(fb.deaths_list)})</button>
-                  <button type="button" class="seg-btn" onclick="switchAuditTab('wards', this)">假眼寿命 ({len(obs_wards)})</button>
+                  <button type="button" class="seg-btn active" onclick="switchAuditTab('findings', this)">专项优缺点 ({len(report.strengths)}+{len(report.weaknesses)})</button>
+                  <button type="button" class="seg-btn" onclick="switchAuditTab('tf', this)">大团战总表 ({len(fb.teamfights)})</button>
+                  <button type="button" class="seg-btn" onclick="switchAuditTab('deaths', this)">阵亡五维表 ({len(fb.deaths_list)})</button>
+                  <button type="button" class="seg-btn" onclick="switchAuditTab('wards', this)">假眼寿命表 ({len(obs_wards)})</button>
+                  <button type="button" class="seg-btn" onclick="switchAuditTab('all', this)">全部展开</button>
                 </div>
               </div>
 
-              <div id="audit-tf" class="audit-pane">
-                <h4 class="table-sec-title">04 · 逐波大团战审计（参战人数比 · 首死 · 技能物品 · 战后65s地图转化）</h4>
+              <div id="audit-findings" class="audit-pane">
+                <div class="dual-findings-grid" style="margin-top:14px;">
+                  <div>
+                    <div class="col-section-head"><i class="dot dot-emerald"></i>全量高光保持项（{len(report.strengths)}）</div>
+                    {all_strengths_html}
+                  </div>
+                  <div>
+                    <div class="col-section-head"><i class="dot dot-amber"></i>全量因果改进项（{len(report.weaknesses)}）</div>
+                    {all_weaknesses_html}
+                  </div>
+                </div>
+              </div>
+
+              <div id="audit-tf" class="audit-pane" style="display:none;">
+                <h4 class="table-sec-title">逐波大团战完整过程审计（共 {len(fb.teamfights)} 波）</h4>
                 <div class="table-scroll">
                   <table>
                     <thead><tr><th>波次</th><th>时间窗</th><th>开团局势</th><th>人数比</th><th>你的存活</th><th>技能 / 物品 / 输出</th><th>交换结果</th><th>战后65s拿塔控盾</th></tr></thead>
@@ -681,8 +1012,8 @@ class DeepMatchReviewAssembler:
                 </div>
               </div>
 
-              <div id="audit-deaths" class="audit-pane">
-                <h4 class="table-sec-title">05 · 每次阵亡五维环境审计（暗图做眼 · 未按保命装 · 1800码孤立度 · ±12s换命）</h4>
+              <div id="audit-deaths" class="audit-pane" style="display:none;">
+                <h4 class="table-sec-title">每次阵亡五维环境审计（共 {len(fb.deaths_list)} 次）</h4>
                 <div class="table-scroll">
                   <table>
                     <thead><tr><th>时间</th><th>击杀者</th><th>局势</th><th>场景归类</th><th>死前20s做眼</th><th>未按出保命装</th><th>.dem友军距离</th><th>±12s换命</th></tr></thead>
@@ -691,8 +1022,8 @@ class DeepMatchReviewAssembler:
                 </div>
               </div>
 
-              <div id="audit-wards" class="audit-pane">
-                <h4 class="table-sec-title">06 · 假眼全生命周期追踪（假眼 {len(obs_wards)} 颗 · 真眼 {fb.sen_placed or 0} 颗 · 反眼 {fb.obs_killed or 0} 颗）</h4>
+              <div id="audit-wards" class="audit-pane" style="display:none;">
+                <h4 class="table-sec-title">假眼全生命周期追踪（假眼 {len(obs_wards)} 颗 · 真眼 {fb.sen_placed or 0} 颗 · 反眼 {fb.obs_killed or 0} 颗）</h4>
                 <div class="table-scroll">
                   <table>
                     <thead><tr><th>插眼时间</th><th>地图区域</th><th>点位类型</th><th>局势</th><th>开雾掩护</th><th>存活时长</th><th>结局</th></tr></thead>
@@ -707,35 +1038,24 @@ class DeepMatchReviewAssembler:
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Match {fb.match_id} 深度战术复盘 — {_esc(fb.hero_cn)}</title>
+<title>Match {fb.match_id} 四章深度战术复盘 — {_esc(fb.hero_cn)}</title>
 <style>
   {SHARED_V2_REVIEW_CSS}
-  .sp-nav {{ display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:18px; }}
-  .back-btn {{ display:inline-flex; align-items:center; gap:6px; background:#ffffff; border:1px solid #e2e8f0; color:#0f172a; padding:8px 16px; border-radius:10px; font-size:13px; font-weight:600; box-shadow:0 1px 2px rgba(15,23,42,0.03); transition:all 0.15s; }}
-  .back-btn:hover {{ border-color:#4f46e5; color:#4f46e5; }}
-  .sp-header-card {{ background:#ffffff; border:1px solid #e5e9f0; border-radius:18px; padding:22px 26px; margin-bottom:18px; box-shadow:0 1px 2px rgba(15,23,42,0.03), 0 12px 32px -12px rgba(15,23,42,0.06); }}
-  .sp-header-top {{ display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:18px; padding-bottom:16px; border-bottom:1px solid #f1f5f9; }}
-  .sp-hero-box {{ display:flex; align-items:center; gap:16px; }}
-  .sp-hero-img {{ width:96px; height:54px; object-fit:cover; border-radius:12px; box-shadow:0 4px 12px rgba(15,23,42,0.12); }}
-  .sp-visual-grid {{ margin-bottom:18px; }}
-  .stage-grid-3 {{ display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; margin-bottom:18px; }}
-  .stage-card {{ background:#ffffff; border:1px solid #e5e9f0; border-radius:16px; padding:18px 20px; box-shadow:0 1px 2px rgba(15,23,42,0.02); }}
-  .sc-num {{ font-size:11px; font-weight:700; letter-spacing:0.06em; color:#6366f1; margin-bottom:4px; }}
-  .stage-card h4 {{ margin:0 0 12px; font-size:15px; color:#0f172a; }}
-  .sc-kv {{ display:grid; grid-template-columns:64px 1fr; gap:8px; font-size:12.5px; color:#334155; padding:6px 0; border-top:1px solid #f8fafc; }}
-  .sc-kv span {{ color:#64748b; font-weight:500; }}
-  .section-head-flex {{ display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px; }}
-  .sec-sub {{ margin:3px 0 0; font-size:12.5px; color:#64748b; }}
-  .table-sec-title {{ margin:20px 0 10px; font-size:14px; color:#0f172a; }}
-  @media (max-width:980px) {{ .stage-grid-3 {{ grid-template-columns:1fr; }} }}
+  {STANDALONE_V3_NARRATIVE_CSS}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="sp-nav">
-    <a href="../latest_dashboard.html" class="back-btn">← 返回个人长期总仪表盘</a>
-    <span style="font-size:12.5px;color:#64748b;">{_esc(tier_desc)}</span>
-  </div>
+  <nav class="sp-sticky-nav">
+    <a href="../latest_dashboard.html" class="back-btn">← 返回总仪表盘</a>
+    <div class="chapter-anchors">
+      <a href="#ch1-draft">01 阵容与赢法</a>
+      <a href="#ch2-timeline">02 全程时间轴</a>
+      <a href="#ch3-micro">03 逐秒操作显微镜</a>
+      <a href="#ch4-summary">04 终局总结</a>
+      <a href="#ch5-appendix">05 附录全表</a>
+    </div>
+  </nav>
 
   <header class="sp-header-card">
     <div class="sp-header-top">
@@ -745,10 +1065,11 @@ class DeepMatchReviewAssembler:
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px;">
             <h1 style="margin:0;font-size:22px;color:#0f172a;letter-spacing:-0.02em;">{_esc(fb.hero_cn)} · {fb.detected_role}号位</h1>
             <span class="{badge_cls}">{badge_txt}</span>
+            <span class="tier-tag">综合评级 {_esc(grade_str)}</span>
             <span class="neutral-pill">{_esc(archetype_tag)}</span>
           </div>
-          <div style="font-size:13px;color:#64748b;">
-            Match #{fb.match_id} · {_esc(fb.match_date)} · {dur_min} 分钟 · {_esc(fb.queue_label)}{_esc(league_txt)} · Patch {_esc(fb.patch_name)}
+          <div style="font-size:12.5px;color:#64748b;">
+            Match #{fb.match_id} · {_esc(fb.match_date)} · {dur_min} 分钟 · {_esc(fb.queue_label)}{_esc(league_txt)} · {_esc(tier_desc)}
           </div>
         </div>
       </div>
@@ -765,33 +1086,24 @@ class DeepMatchReviewAssembler:
     </div>
   </header>
 
-  {process_sections_html}
-
-  <section class="surface-card">
-    <div class="section-head-flex">
-      <div>
-        <h3 style="margin:0;">全量战术优缺点与反事实推演</h3>
-        <p class="sec-sub">共识别 {len(report.strengths)} 项高光保持项与 {len(report.weaknesses)} 项因果改进项</p>
-      </div>
-    </div>
-    <div class="dual-findings-grid">
-      <div>
-        <div class="col-section-head"><i class="dot dot-emerald"></i>做得好的地方（继续保持 · {len(report.strengths)}）</div>
-        {all_strengths_html}
-      </div>
-      <div>
-        <div class="col-section-head"><i class="dot dot-amber"></i>需要重点改进的不足（因果链 + 微习惯 · {len(report.weaknesses)}）</div>
-        {all_weaknesses_html}
-      </div>
-    </div>
-  </section>
+  {ch1_html}
+  {visual_bento_html}
+  {ch2_html}
+  {ch3_html}
+  {ch4_html}
+  {appendix_tables_html}
 </div>
 <script>
 {SHARED_MAP_JS}
 function switchAuditTab(mode, btn) {{
-  document.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+  btn.parentElement.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
-  const panes = {{ tf: document.getElementById('audit-tf'), deaths: document.getElementById('audit-deaths'), wards: document.getElementById('audit-wards') }};
+  const panes = {{
+    findings: document.getElementById('audit-findings'),
+    tf: document.getElementById('audit-tf'),
+    deaths: document.getElementById('audit-deaths'),
+    wards: document.getElementById('audit-wards')
+  }};
   Object.keys(panes).forEach(k => {{
     if (panes[k]) panes[k].style.display = (mode === 'all' || mode === k) ? 'block' : 'none';
   }});
@@ -839,6 +1151,170 @@ function filterMapLayer(matchId, layer, btn) {
 """
 
 
+STANDALONE_V3_NARRATIVE_CSS = """
+  html { scroll-behavior:smooth; }
+  .sp-sticky-nav {
+    position:sticky; top:12px; z-index:40;
+    background:rgba(255,255,255,0.92); backdrop-filter:blur(10px);
+    border:1px solid #e5e9f0; border-radius:14px;
+    padding:9px 14px; margin-bottom:16px;
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;
+    box-shadow:0 4px 16px -6px rgba(15,23,42,0.08);
+  }
+  .back-btn { display:inline-flex; align-items:center; gap:6px; color:#0f172a; font-size:13px; font-weight:700; padding:5px 10px; border-radius:8px; }
+  .back-btn:hover { background:#f1f5f9; color:#4f46e5; }
+  .chapter-anchors { display:flex; gap:4px; flex-wrap:wrap; }
+  .chapter-anchors a { font-size:12.5px; font-weight:600; color:#475569; padding:6px 11px; border-radius:8px; transition:all 0.14s; }
+  .chapter-anchors a:hover { background:#eef2ff; color:#4f46e5; }
+
+  .sp-header-card { background:#ffffff; border:1px solid #e5e9f0; border-radius:18px; padding:22px 26px; margin-bottom:18px; box-shadow:0 1px 2px rgba(15,23,42,0.03), 0 12px 32px -12px rgba(15,23,42,0.06); }
+  .sp-header-top { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:18px; padding-bottom:16px; border-bottom:1px solid #f1f5f9; }
+  .sp-hero-box { display:flex; align-items:center; gap:16px; }
+  .sp-hero-img { width:96px; height:54px; object-fit:cover; border-radius:12px; box-shadow:0 4px 12px rgba(15,23,42,0.12); }
+  .sp-visual-grid { margin-bottom:18px; }
+
+  .chapter-section { scroll-margin-top:76px; }
+  .ch-eyebrow { font-size:11px; font-weight:800; letter-spacing:0.08em; color:#6366f1; margin-bottom:4px; }
+  .ch-heading { margin:0 0 14px; font-size:19px; font-weight:800; color:#0f172a; letter-spacing:-0.015em; }
+  .ch-lead { margin:-6px 0 18px; font-size:13px; color:#64748b; }
+
+  /* Verdict Pills */
+  .verdict-pill { display:inline-flex; align-items:center; padding:3px 10px; border-radius:99px; font-size:11.5px; font-weight:700; flex-shrink:0; }
+  .vp-good { background:#ecfdf5; color:#059669; border:1px solid #a7f3d0; }
+  .vp-mid { background:#fffbeb; color:#d97706; border:1px solid #fde68a; }
+  .vp-bad { background:#fff1f2; color:#e11d48; border:1px solid #fecdd3; }
+
+  /* Chapter 1: Draft Grid */
+  .draft-grid-2 { display:grid; grid-template-columns:1.02fr 1.15fr; gap:20px; align-items:start; }
+  .draft-team-row { display:flex; align-items:center; gap:12px; margin-bottom:10px; background:#f8fafc; border:1px solid #eef2f6; padding:10px 12px; border-radius:12px; }
+  .dtr-lbl { font-size:11.5px; font-weight:700; width:56px; flex-shrink:0; color:#475569; }
+  .ally-side .dtr-lbl { color:#059669; }
+  .enemy-side .dtr-lbl { color:#e11d48; }
+  .dtr-tiles { display:grid; grid-template-columns:repeat(5, 1fr); gap:8px; flex:1; }
+  .draft-hero-tile { display:flex; flex-direction:column; align-items:center; gap:3px; text-align:center; }
+  .dht-img { width:100%; max-width:66px; aspect-ratio:16/9; border-radius:7px; overflow:hidden; background:#1e293b; border:1px solid rgba(15,23,42,0.1); }
+  .draft-hero-me .dht-img { border:2px solid #4f46e5; box-shadow:0 0 0 2px rgba(79,70,229,0.18); }
+  .dht-img img { width:100%; height:100%; object-fit:cover; display:block; }
+  .draft-hero-tile span { font-size:11px; color:#334155; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:70px; }
+
+  .axis-cmp-box { background:#f8fafc; border:1px solid #eef2f6; border-radius:12px; padding:12px 14px; margin-top:12px; }
+  .acb-head { display:flex; justify-content:space-between; font-size:11px; font-weight:700; color:#64748b; margin-bottom:8px; }
+  .axis-cmp-row { display:grid; grid-template-columns:28px 1fr 74px 1fr 28px; align-items:center; gap:8px; padding:4px 0; font-size:12px; }
+  .ax-name { text-align:center; font-size:11.5px; color:#475569; font-weight:600; }
+  .ax-val { font-size:12px; font-weight:700; color:#94a3b8; text-align:center; }
+  .ax-strong { color:#059669; }
+  .ax-enemy-strong { color:#e11d48; }
+  .ax-bar-left, .ax-bar-right { height:6px; background:#e2e8f0; border-radius:99px; overflow:hidden; display:flex; }
+  .ax-bar-left { justify-content:flex-end; }
+  .ax-fill-our { height:100%; background:#10b981; border-radius:99px; }
+  .ax-fill-enemy { height:100%; background:#f43f5e; border-radius:99px; }
+
+  .timing-window-box { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
+  .timing-window-box > div { background:#f8fafc; border:1px solid #eef2f6; border-radius:11px; padding:10px 12px; }
+  .timing-window-box span { display:block; font-size:11px; font-weight:700; color:#64748b; margin-bottom:3px; }
+  .timing-window-box strong { font-size:12.3px; color:#0f172a; line-height:1.45; display:block; }
+
+  .sub-panel { background:#f8fafc; border:1px solid #e5e9f0; border-radius:14px; padding:15px 17px; }
+  .sub-panel h4 { margin:0 0 11px; font-size:14.5px; color:#0f172a; }
+  .mandate-list { display:flex; flex-direction:column; gap:9px; }
+  .mandate-item { display:grid; grid-template-columns:28px 1fr; gap:10px; align-items:start; font-size:12.8px; color:#334155; background:#ffffff; border:1px solid #eef2f6; border-radius:10px; padding:10px 12px; }
+  .mi-num { width:24px; height:24px; border-radius:7px; background:#eef2ff; color:#4f46e5; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; margin-top:1px; }
+  .pos4-mi .mi-num { background:#ecfdf5; color:#059669; }
+
+  .script-verdict-banner { margin-top:16px; padding:12px 16px; background:#f8fafc; border-left:4px solid #4f46e5; border-radius:0 12px 12px 0; display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; font-size:13px; color:#0f172a; }
+  .sv-tag { font-size:11.5px; font-weight:800; color:#4f46e5; background:#eef2ff; padding:2px 9px; border-radius:6px; flex-shrink:0; }
+
+  /* Chapter 2: Vertical Chronological Timeline */
+  .timeline-stepper { display:flex; flex-direction:column; gap:14px; }
+  .tl-node { display:grid; grid-template-columns:24px 1fr; gap:12px; position:relative; }
+  .tl-rail { display:flex; flex-direction:column; align-items:center; position:relative; }
+  .tl-rail::after { content:""; position:absolute; top:22px; bottom:-18px; width:2px; background:#e2e8f0; }
+  .tl-node:last-child .tl-rail::after { display:none; }
+  .tl-dot { width:13px; height:13px; border-radius:50%; margin-top:16px; border:3px solid #ffffff; box-shadow:0 0 0 2px #cbd5e1; z-index:2; }
+  .tl-dot-good { background:#10b981; box-shadow:0 0 0 2px #a7f3d0; }
+  .tl-dot-mid { background:#f59e0b; box-shadow:0 0 0 2px #fde68a; }
+  .tl-dot-bad { background:#f43f5e; box-shadow:0 0 0 2px #fecdd3; }
+
+  .tl-card { background:#ffffff; border:1px solid #e5e9f0; border-radius:14px; padding:15px 18px; }
+  .tl-card-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding-bottom:11px; border-bottom:1px solid #f1f5f9; margin-bottom:12px; }
+  .tl-head-left { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .tl-clock { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:12.5px; font-weight:700; background:#0f172a; color:#f8fafc; padding:2px 9px; border-radius:6px; }
+  .tl-head-left h4 { margin:0; font-size:15px; color:#0f172a; }
+
+  .tl-3col { display:grid; grid-template-columns:1fr 1.25fr 1fr; gap:14px; }
+  .tl-box { background:#f8fafc; border:1px solid #eef2f6; border-radius:11px; padding:12px 14px; font-size:12.7px; color:#334155; }
+  .tl-box p { margin:0; line-height:1.56; }
+  .tl-box-lbl { font-size:11px; font-weight:800; color:#64748b; margin-bottom:6px; text-transform:uppercase; }
+  .tl-should .tl-box-lbl { color:#4f46e5; }
+  .tl-critique .tl-box-lbl { color:#0f172a; }
+  .tl-act-sum { margin-bottom:8px !important; font-weight:500; color:#0f172a; }
+  .tl-action-list { display:flex; flex-direction:column; gap:4px; }
+  .tl-action-item { font-size:12px; color:#475569; background:#ffffff; border:1px solid #e2e8f0; border-radius:6px; padding:4px 8px; }
+  .tl-objs { margin-top:7px; font-size:11.5px; color:#6366f1; font-weight:600; }
+
+  /* Chapter 3: Second-by-Second Micro Microscope */
+  .micro-stack { display:flex; flex-direction:column; gap:18px; }
+  .micro-card { background:#f8fafc; border:1px solid #e2e8f0; border-radius:16px; padding:18px 20px; }
+  .mc-header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:11px; }
+  .mc-title-wrap { display:flex; align-items:center; gap:9px; flex-wrap:wrap; }
+  .mc-title-wrap h4 { margin:0; font-size:15.5px; color:#0f172a; }
+  .mc-outcome { font-size:12px; color:#64748b; font-weight:600; }
+
+  .mc-pos-bar { background:#ffffff; border:1px solid #e5e9f0; border-radius:10px; padding:9px 13px; margin-bottom:14px; display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; font-size:12.6px; color:#334155; }
+  .pos-lbl { font-size:11px; font-weight:800; color:#4f46e5; background:#eef2ff; padding:2px 8px; border-radius:5px; flex-shrink:0; }
+
+  .mc-split { display:grid; grid-template-columns:1.28fr 1fr; gap:16px; align-items:start; }
+  .mc-feed-col { background:#ffffff; border:1px solid #e5e9f0; border-radius:12px; padding:12px 14px; }
+  .mc-subhead { font-size:11.5px; font-weight:700; color:#64748b; margin-bottom:8px; }
+  .ms-feed { display:flex; flex-direction:column; gap:5px; max-height:430px; overflow-y:auto; padding-right:4px; }
+  .ms-row { display:grid; grid-template-columns:46px 58px 1fr; align-items:baseline; gap:8px; font-size:12.3px; padding:5px 8px; border-radius:7px; background:#fafbfd; border-left:3px solid transparent; }
+  .ms-self { background:#f5f7ff; border-left-color:#4f46e5; }
+  .ms-warn { background:#fff1f2; border-left-color:#f43f5e; }
+  .ms-time { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:11.5px; font-weight:700; color:#475569; }
+  .ms-badge { font-size:10.5px; font-weight:700; text-align:center; padding:1px 5px; border-radius:4px; }
+  .msb-self { background:#e0e7ff; color:#3730a3; }
+  .msb-warn { background:#ffe4e6; color:#be123c; }
+  .msb-other { background:#e2e8f0; color:#475569; }
+  .ms-desc { color:#1e293b; line-height:1.45; }
+  .ms-vit { font-size:11px; color:#64748b; margin-left:4px; font-family:ui-monospace,SFMono-Regular,Consolas,monospace; }
+
+  .mc-kpi-strip { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-bottom:12px; }
+  .mc-kpi-strip > div { background:#ffffff; border:1px solid #e5e9f0; border-radius:10px; padding:8px 10px; }
+  .mc-kpi-strip span { display:block; font-size:10.5px; color:#64748b; }
+  .mc-kpi-strip strong { font-size:12.8px; color:#0f172a; }
+
+  .mc-critique-box { background:#ffffff; border:1px solid #e5e9f0; border-radius:12px; padding:12px 14px; }
+  .mc-critique-box h5 { margin:0 0 8px; font-size:13px; color:#0f172a; }
+  .mc-bullet { display:flex; align-items:baseline; gap:8px; font-size:12.6px; color:#334155; margin-bottom:6px; line-height:1.52; }
+
+  /* Chapter 4: Executive Closing Summary */
+  .closing-top-banner { display:grid; grid-template-columns:116px 1fr; gap:18px; align-items:center; background:#f8fafc; border:1px solid #e5e9f0; border-radius:14px; padding:16px 20px; }
+  .grade-crest { width:116px; height:104px; border-radius:14px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+  .gc-high { background:#ecfdf5; border:2px solid #6ee7b7; color:#065f46; }
+  .gc-mid { background:#eef2ff; border:2px solid #a5b4fc; color:#312e81; }
+  .gc-low { background:#fff1f2; border:2px solid #fda4af; color:#9f1239; }
+  .grade-crest span { font-size:10.5px; font-weight:700; opacity:0.8; }
+  .grade-crest strong { font-size:34px; font-weight:900; line-height:1.1; margin:2px 0; }
+  .grade-crest small { font-size:11px; font-weight:700; opacity:0.75; }
+
+  .cv-main { font-size:14.5px; font-weight:700; color:#0f172a; margin-bottom:8px; line-height:1.55; }
+  .cv-dev { font-size:13px; color:#475569; line-height:1.55; }
+  .closing-list-box { background:#f8fafc; border:1px solid #e5e9f0; border-radius:14px; padding:15px 18px; }
+  .keep-box { border-top:3px solid #10b981; }
+  .mandate-box { border-top:3px solid #4f46e5; }
+  .closing-list-box h4 { margin:0 0 10px; font-size:14px; color:#0f172a; }
+  .closing-list-box ul { margin:0; padding-left:18px; font-size:13px; color:#334155; display:flex; flex-direction:column; gap:8px; }
+
+  .section-head-flex { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:12px; }
+  .table-sec-title { margin:16px 0 10px; font-size:14px; color:#0f172a; }
+
+  @media (max-width:980px) {
+    .draft-grid-2, .tl-3col, .mc-split, .closing-top-banner { grid-template-columns:1fr; }
+    .grade-crest { width:100%; height:auto; padding:12px; flex-direction:row; gap:14px; }
+  }
+"""
+
+
 SHARED_V2_REVIEW_CSS = """
   * { box-sizing:border-box; }
   body {
@@ -854,7 +1330,6 @@ SHARED_V2_REVIEW_CSS = """
   a { color:#4f46e5; text-decoration:none; }
   code { background:#f1f5f9; padding:2px 6px; border-radius:5px; font-size:12px; color:#334155; font-family:ui-monospace,SFMono-Regular,Consolas,monospace; }
 
-  /* Architectural White Cards */
   .surface-card, .card {
     background:#ffffff;
     border:1px solid #e5e9f0;
@@ -865,20 +1340,17 @@ SHARED_V2_REVIEW_CSS = """
   }
   .card h3, .surface-card h3 { margin:0 0 14px; font-size:16px; font-weight:700; color:#0f172a; letter-spacing:-0.01em; }
 
-  /* Restrained Semantic Pills */
   .res-pill { display:inline-flex; align-items:center; padding:2px 8px; border-radius:6px; font-size:11.5px; font-weight:700; letter-spacing:0.02em; }
   .pill-win { background:#ecfdf5; color:#059669; }
   .pill-loss { background:#fff1f2; color:#e11d48; }
   .neutral-pill, .tag { display:inline-flex; align-items:center; background:#f1f5f9; color:#475569; padding:2px 9px; border-radius:6px; font-size:11.5px; font-weight:600; }
   .tier-tag { display:inline-flex; align-items:center; background:#eef2ff; color:#4f46e5; padding:2px 8px; border-radius:6px; font-size:11px; font-weight:600; }
 
-  /* Segmented Controls */
   .seg-control { display:inline-flex; background:#f1f5f9; padding:3px; border-radius:10px; gap:2px; flex-wrap:wrap; }
   .seg-btn { border:none; background:transparent; color:#64748b; padding:6px 13px; border-radius:8px; font-size:12.5px; font-weight:600; cursor:pointer; transition:all 0.15s; }
   .seg-btn:hover { color:#0f172a; }
   .seg-btn.active { background:#ffffff; color:#0f172a; box-shadow:0 1px 3px rgba(15,23,42,0.08); }
 
-  /* Match Dossier Card — Swiss 4-Column Horizontal Grid */
   .match-dossier-card {
     background:#ffffff;
     border:1px solid #e5e9f0;
@@ -889,20 +1361,14 @@ SHARED_V2_REVIEW_CSS = """
     transition:border-color 0.16s ease, box-shadow 0.16s ease;
     position:relative;
   }
-  .match-dossier-card::before {
-    content:"";
-    position:absolute;
-    top:0; bottom:0; left:0;
-    width:4px;
-    background:#cbd5e1;
-  }
+  .match-dossier-card::before { content:""; position:absolute; top:0; bottom:0; left:0; width:4px; background:#cbd5e1; }
   .match-dossier-card.is-win::before { background:#10b981; }
   .match-dossier-card.is-loss::before { background:#f43f5e; }
   .match-dossier-card:hover { border-color:#cbd5e1; box-shadow:0 4px 16px -4px rgba(15,23,42,0.07); }
 
   .md-summary-grid {
     display:grid;
-    grid-template-columns:275px 235px 1fr auto;
+    grid-template-columns:285px 235px 1fr auto;
     align-items:center;
     gap:20px;
     padding:16px 20px 16px 22px;
@@ -912,7 +1378,6 @@ SHARED_V2_REVIEW_CSS = """
   }
   .md-summary-grid:hover { background:#fafbfd; }
 
-  /* Col 1: Hero Portrait */
   .md-col-hero { display:flex; align-items:center; gap:13px; min-width:0; }
   .portrait-wrap { position:relative; width:78px; height:44px; flex-shrink:0; border-radius:10px; overflow:hidden; background:#1e293b; box-shadow:0 2px 8px rgba(15,23,42,0.12); }
   .hero-portrait-img { width:100%; height:100%; object-fit:cover; display:block; }
@@ -920,14 +1385,13 @@ SHARED_V2_REVIEW_CSS = """
   .role-chip { position:absolute; right:4px; bottom:3px; background:rgba(15,23,42,0.82); color:#f8fafc; font-size:9.5px; font-weight:700; padding:1px 5px; border-radius:4px; line-height:1.3; }
 
   .hero-meta-stack { min-width:0; }
-  .hm-row1 { display:flex; align-items:center; gap:7px; margin-bottom:2px; }
+  .hm-row1 { display:flex; align-items:center; gap:6px; margin-bottom:2px; flex-wrap:wrap; }
   .hm-name { font-size:15.5px; font-weight:700; color:#0f172a; white-space:nowrap; }
   .hm-dur { font-size:12px; color:#64748b; font-weight:500; }
   .hm-archetype { font-size:12.5px; font-weight:600; color:#334155; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .hm-sub { font-size:11.5px; color:#94a3b8; margin-top:1px; }
   .hm-sub em { font-style:normal; color:#6366f1; font-weight:600; }
 
-  /* Col 2: KDA & 5v5 Mini Avatars */
   .md-col-kda { display:flex; flex-direction:column; gap:3px; }
   .kda-numbers { font-size:16px; font-weight:800; color:#0f172a; display:flex; align-items:baseline; gap:3px; }
   .kda-numbers i { font-style:normal; color:#cbd5e1; font-weight:400; font-size:14px; }
@@ -941,7 +1405,6 @@ SHARED_V2_REVIEW_CSS = """
   .mini-hicon.is-me { border:2px solid #4f46e5; box-shadow:0 0 0 1px rgba(79,70,229,0.2); }
   .mini-hfallback { width:21px; height:21px; border-radius:5px; background:#e2e8f0; color:#475569; font-size:10px; font-weight:700; display:inline-flex; align-items:center; justify-content:center; }
 
-  /* Col 3: 7-Phase Mini Progress Bars + 2-Line Executive Takeaway */
   .md-col-scores { display:flex; flex-direction:column; gap:8px; min-width:0; }
   .pbar-grid { display:grid; grid-template-columns:repeat(7, minmax(46px, 1fr)); gap:10px; max-width:480px; }
   .pbar-top { display:flex; justify-content:space-between; align-items:baseline; font-size:11.5px; margin-bottom:3px; }
@@ -962,22 +1425,22 @@ SHARED_V2_REVIEW_CSS = """
   .dot-emerald { background:#10b981; }
   .dot-amber { background:#f59e0b; }
 
-  /* Col 4: Actions */
   .md-col-actions { display:flex; align-items:center; gap:8px; flex-shrink:0; }
   .btn-expand-toggle { background:#f8fafc; border:1px solid #e2e8f0; color:#334155; padding:7px 12px; border-radius:9px; font-size:12.5px; font-weight:600; cursor:pointer; transition:all 0.14s; }
   .btn-expand-toggle:hover, .match-dossier-card.expanded .btn-expand-toggle { background:#f1f5f9; border-color:#cbd5e1; color:#0f172a; }
   .btn-jump { display:inline-flex; align-items:center; background:#4f46e5; color:#ffffff !important; padding:7px 13px; border-radius:9px; font-size:12.5px; font-weight:600; transition:background 0.15s; box-shadow:0 1px 2px rgba(79,70,229,0.22); }
   .btn-jump:hover { background:#4338ca; }
 
-  /* Expanded Workspace */
-  .rv-expand-body { display:none; padding:20px 22px 22px; border-top:1px solid #eef2f6; background:#fafbfd; }
+  .rv-expand-body { display:none; padding:18px 22px 22px; border-top:1px solid #eef2f6; background:#fafbfd; }
   .match-dossier-card.expanded .rv-expand-body { display:block; }
+
+  .exec-narrative-preview { background:#ffffff; border:1px solid #e5e9f0; border-left:3px solid #4f46e5; border-radius:12px; padding:12px 16px; margin-bottom:16px; display:flex; flex-direction:column; gap:6px; font-size:12.8px; color:#334155; }
+  .enp-lbl { display:inline-block; font-size:11px; font-weight:700; color:#4f46e5; background:#eef2ff; padding:1px 7px; border-radius:5px; margin-right:6px; }
 
   .bento-visual-grid { display:grid; grid-template-columns:356px 1fr; gap:16px; align-items:stretch; margin-bottom:18px; }
   .bento-panel { background:#ffffff; border:1px solid #e5e9f0; border-radius:14px; padding:14px 16px; }
   .bento-right-stack { display:flex; flex-direction:column; gap:14px; justify-content:space-between; }
 
-  /* Minimap Widget & Layer Filter */
   .minimap-widget { display:flex; flex-direction:column; gap:10px; }
   .minimap-toolbar { display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; }
   .minimap-caption { font-size:12.5px; font-weight:700; color:#0f172a; }
@@ -995,7 +1458,6 @@ SHARED_V2_REVIEW_CSS = """
   .lg-sen { background:#38bdf8; border-radius:2px; transform:rotate(45deg); width:7px; height:7px; }
   .lg-death { background:#0f172a; border:1.5px solid #fb7185; }
 
-  /* Macro Curve & Item Progression */
   .line-svg { width:100%; height:auto; display:block; }
   .chart-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; flex-wrap:wrap; gap:8px; }
   .chart-title { font-size:13px; font-weight:700; color:#0f172a; }
@@ -1021,7 +1483,6 @@ SHARED_V2_REVIEW_CSS = """
   .ts-tile span { display:block; font-size:11px; color:#64748b; margin-bottom:2px; }
   .ts-tile strong { font-size:13px; color:#0f172a; font-weight:700; }
 
-  /* Editorial Finding Cards (Calm Slate Copy, Zero Rainbow Paragraph Text) */
   .dual-findings-grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
   .col-section-head { display:flex; align-items:center; gap:8px; font-size:13.5px; font-weight:700; color:#0f172a; margin-bottom:10px; }
   .col-section-head span { margin-left:auto; font-size:11.5px; font-weight:600; color:#94a3b8; }
@@ -1039,12 +1500,11 @@ SHARED_V2_REVIEW_CSS = """
   .fc-drill { margin-top:10px; padding:8px 11px; background:#f8fafc; border-left:3px solid #4f46e5; border-radius:0 8px 8px 0; font-size:12.5px; color:#0f172a; font-weight:500; }
   .fc-drill span { display:inline-block; font-size:11px; font-weight:700; color:#4f46e5; margin-right:7px; }
 
-  .dossier-footer-bar { margin-top:12px; padding:11px 16px; background:#ffffff; border:1px solid #e5e9f0; border-radius:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; font-size:12.5px; color:#64748b; }
+  .dossier-footer-bar { margin-top:12px; padding:12px 16px; background:#ffffff; border:1px solid #e5e9f0; border-radius:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; font-size:12.5px; color:#64748b; }
   .dossier-footer-bar b { color:#0f172a; }
   .footer-jump-link { font-weight:700; color:#4f46e5; }
   .footer-jump-link:hover { text-decoration:underline; }
 
-  /* Clean Modern Tables */
   .table-scroll { overflow-x:auto; }
   table { width:100%; border-collapse:collapse; font-size:12.5px; }
   th, td { padding:10px 12px; text-align:left; border-bottom:1px solid #f1f5f9; }

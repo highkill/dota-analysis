@@ -1,5 +1,5 @@
 {
-  "exported_at": "2026-12-26 11:05:45",
+  "exported_at": "2026-12-29 13:23:46",
   "total_matches": 60,
   "snapshots": [
     {
@@ -36,7 +36,38 @@
     {
       "snapshot_id": 3,
       "snapshot_tag": "2026-12-26_v2_deep_60g",
-      "created_at": "2026-12-26 11:05:45",
+      "created_at": "2026-12-26 13:15:26",
+      "from_match_id": 9099827061,
+      "to_match_id": 9166128761,
+      "from_date": "2026-11-22 00:43",
+      "to_date": "2026-12-25 00:59",
+      "match_count": 60,
+      "primary_patch": "7.42",
+      "estimated_mmr": 3900,
+      "win_rate": 56.7,
+      "pos4_match_count": 31,
+      "pos4_win_rate": 61.3,
+      "avg_kda": 4.5,
+      "avg_deaths": 9.23,
+      "avg_kp": 68.0,
+      "avg_gpm": 318.0,
+      "avg_xpm": 637.8,
+      "avg_lh10": 6.4,
+      "avg_deaths_before_10": 1.38,
+      "avg_obs_placed": 8.0,
+      "avg_sen_placed": 10.13,
+      "avg_obs_killed": 1.67,
+      "avg_stuns": 27.0,
+      "avg_hero_damage": null,
+      "avg_camps_stacked": 1.47,
+      "avg_first_core_sec": 1053.9,
+      "dimension_scores_json": "{\"hero_pool\": 59, \"laning\": 74, \"tempo_timing\": 70, \"teamfight_survival\": 61, \"vision_objective\": 76}",
+      "summary_notes": "逆风局与中期站位阵亡偏多（放完第一套技能后缺乏退场纪律）; 跨位置客串 1/2 号位严重回吐辅助位净胜分（上分最大隐形漏斗）; 前10分钟对线期阵亡偏高，易送出敌方1号位无解肥节奏"
+    },
+    {
+      "snapshot_id": 10,
+      "snapshot_tag": "2026-12-29_v3_narrative_60g",
+      "created_at": "2026-12-29 13:23:46",
       "from_match_id": 9099827061,
       "to_match_id": 9166128761,
       "from_date": "2026-11-22 00:43",
@@ -78,7 +109,7 @@
       "status": "needs_work",
       "description": "将4号位场均死亡从 9.23 压低至 ≤ 8.0 次",
       "action_plan": "1) 12分钟后绝不独自踏入河道/敌方三角区无视野黑区插排眼；2) 团战站位保持在3号位侧后方 600-900 码，打完第一套技能立刻进树林/阴影拉扯等第二套CD。",
-      "updated_at": "2026-12-26 11:05:45"
+      "updated_at": "2026-12-29 13:23:46"
     },
     {
       "goal_id": 6,
@@ -92,7 +123,7 @@
       "status": "needs_work",
       "description": "前10分钟场均死亡从 1.08 降至 ≤ 0.8 次",
       "action_plan": "出门必带真眼封敌方5号位小野+带足补给/榴弹；3分钟抢莲花前不盲目越兵线硬拼；若边路组合天然劣势，利用拉大野和6分钟控符游中破局。",
-      "updated_at": "2026-12-26 11:05:45"
+      "updated_at": "2026-12-29 13:23:46"
     },
     {
       "goal_id": 7,
@@ -106,7 +137,7 @@
       "status": "improving",
       "description": "第一件核心装平均成型时间从 17.9 分钟提前至 ≤ 16.4 分钟",
       "action_plan": "固定“鞋子+魔杖 -> 首件2100~2700金功能装（推推/微光/吹风/阿托斯/以太）”平滑路线，10~15分钟利用远距离技能顺路收无人吃的一塔前兵线，减少买活死或频繁阵亡断存款。",
-      "updated_at": "2026-12-26 11:05:45"
+      "updated_at": "2026-12-29 13:23:46"
     },
     {
       "goal_id": 8,
@@ -120,7 +151,7 @@
       "status": "needs_work",
       "description": "减少无效盲插真眼，将场均反掉假眼从 1.67 提升至 ≥ 2.3 个（囤野 ≥ 1.5 组）",
       "action_plan": "真眼只插在“确认敌方刚路过/团战必争口/封关键野点”位置，拒绝孤身去暗区排眼；每分钟45秒看一眼表，顺路远程囤大野/远古。",
-      "updated_at": "2026-12-26 11:05:45"
+      "updated_at": "2026-12-29 13:23:46"
     }
   ],
   "matches": [
@@ -197,7 +228,7 @@
       "deaths_detail_json": "[{\"time\": 163, \"killer_cn\": \"小兵/野怪\"}, {\"time\": 587, \"killer_cn\": \"帕吉\"}, {\"time\": 650, \"killer_cn\": \"狼人\"}, {\"time\": 1067, \"killer_cn\": \"巫妖\"}, {\"time\": 1414, \"killer_cn\": \"齐天大圣\"}, {\"time\": 1518, \"killer_cn\": \"巫妖\"}, {\"time\": 1693, \"killer_cn\": \"帕吉\"}, {\"time\": 1870, \"killer_cn\": \"巫妖\"}, {\"time\": 2042, \"killer_cn\": \"宙斯\"}, {\"time\": 2373, \"killer_cn\": \"齐天大圣\"}, {\"time\": 2550, \"killer_cn\": \"齐天大圣\"}]",
       "average_rank": 63,
       "is_parsed": 1,
-      "synced_at": "2026-12-26 11:05:45"
+      "synced_at": "2026-12-29 13:23:46"
     },
     {
       "match_id": 9166009364,
@@ -422,7 +453,7 @@
       "deaths_detail_json": "[{\"time\": 112, \"killer_cn\": \"幻影长矛手\"}, {\"time\": 506, \"killer_cn\": \"幻影长矛手\"}, {\"time\": 560, \"killer_cn\": \"石鳞剑士\"}, {\"time\": 796, \"killer_cn\": \"齐天大圣\"}, {\"time\": 913, \"killer_cn\": \"石鳞剑士\"}, {\"time\": 1002, \"killer_cn\": \"幻影长矛手\"}, {\"time\": 1104, \"killer_cn\": \"石鳞剑士\"}, {\"time\": 1158, \"killer_cn\": \"石鳞剑士\"}, {\"time\": 1249, \"killer_cn\": \"石鳞剑士\"}, {\"time\": 1472, \"killer_cn\": \"齐天大圣\"}, {\"time\": 1607, \"killer_cn\": \"幻影长矛手\"}, {\"time\": 1768, \"killer_cn\": \"马格纳斯\"}]",
       "average_rank": 55,
       "is_parsed": 1,
-      "synced_at": "2026-12-26 11:05:45"
+      "synced_at": "2026-12-29 13:23:46"
     },
     {
       "match_id": 9163823795,
@@ -722,7 +753,7 @@
       "deaths_detail_json": "[{\"time\": 509, \"killer_cn\": \"全能骑士\"}, {\"time\": 702, \"killer_cn\": \"沙王\"}, {\"time\": 759, \"killer_cn\": \"沙王\"}, {\"time\": 1085, \"killer_cn\": \"沙王\"}, {\"time\": 1309, \"killer_cn\": \"全能骑士\"}, {\"time\": 1405, \"killer_cn\": \"全能骑士\"}, {\"time\": 1525, \"killer_cn\": \"寒冬飞龙\"}, {\"time\": 1650, \"killer_cn\": \"沙王\"}, {\"time\": 1719, \"killer_cn\": \"沙王\"}, {\"time\": 2023, \"killer_cn\": \"幻影长矛手\"}, {\"time\": 2336, \"killer_cn\": \"幻影长矛手\"}, {\"time\": 2437, \"killer_cn\": \"全能骑士\"}]",
       "average_rank": 65,
       "is_parsed": 1,
-      "synced_at": "2026-12-26 11:05:44"
+      "synced_at": "2026-12-29 13:23:45"
     },
     {
       "match_id": 9159731022,
@@ -797,7 +828,7 @@
       "deaths_detail_json": "[{\"time\": 848, \"killer_cn\": \"帕克\"}, {\"time\": 1073, \"killer_cn\": \"帕克\"}, {\"time\": 1254, \"killer_cn\": \"帕克\"}]",
       "average_rank": 63,
       "is_parsed": 1,
-      "synced_at": "2026-12-26 11:05:45"
+      "synced_at": "2026-12-29 13:23:46"
     },
     {
       "match_id": 9157719295,

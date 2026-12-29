@@ -54,11 +54,66 @@ class StrategyFinding:
 
 
 @dataclass
+class DraftWinPlanEvaluation:
+    """Chapter 1 Strategy Output: Lineup matchup analysis & how our team + Pos 4 must play to win."""
+    draft_advantage_summary: str = ""
+    team_win_conditions: List[str] = field(default_factory=list)
+    pos4_match_mandates: List[str] = field(default_factory=list)
+    script_execution_verdict: str = ""
+
+
+@dataclass
+class ChapterCoachEvaluation:
+    """Chapter 2 Strategy Output: Chronological segment 'Should Do vs Actually Did vs Rationality Critique'."""
+    chapter_index: int = 1
+    label: str = ""
+    time_range_str: str = ""
+    macro_state: str = "EVEN"
+    gold_delta_str: str = ""
+    should_do: str = ""
+    actually_did_summary: str = ""
+    key_actions: List[str] = field(default_factory=list)
+    objectives_summary: List[str] = field(default_factory=list)
+    rating_tier: str = "EFFECTIVE"      # EFFECTIVE / MIXED / DEVIATED
+    rating_label: str = "合理高效"
+    coach_critique: str = ""
+
+
+@dataclass
+class MicroCoachEvaluation:
+    """Chapter 3 Strategy Output: Second-by-second micro-operation critique for laning skirmishes & key teamfights."""
+    window_type: str = "KEY_TEAMFIGHT"
+    title: str = ""
+    time_range_str: str = ""
+    outcome_label: str = ""
+    verdict_tier: str = "MIXED"         # EFFECTIVE / MIXED / DEVIATED
+    verdict_badge: str = "操作有得有失"
+    positioning_audit: str = ""
+    operation_highlights: List[str] = field(default_factory=list)
+    operation_flaws_and_fixes: List[str] = field(default_factory=list)
+
+
+@dataclass
+class ExecutiveClosingSummary:
+    """Chapter 4 Strategy Output: Final match closing summary, grade, biggest deviation & next-game mandates."""
+    overall_grade: str = "B+"
+    grade_score: int = 76
+    one_line_verdict: str = ""
+    biggest_script_deviation: str = ""
+    top_2_keep_highlights: List[str] = field(default_factory=list)
+    top_2_next_game_mandates: List[str] = field(default_factory=list)
+
+
+@dataclass
 class MatchStrategyReport:
     match_id: int
     data_tier: str
     phase_scores: Dict[str, Optional[int]] = field(default_factory=dict)
     findings: List[StrategyFinding] = field(default_factory=list)
+    draft_plan: Optional[DraftWinPlanEvaluation] = None
+    chapter_evaluations: List[ChapterCoachEvaluation] = field(default_factory=list)
+    micro_evaluations: List[MicroCoachEvaluation] = field(default_factory=list)
+    closing_summary: Optional[ExecutiveClosingSummary] = None
 
     @property
     def strengths(self) -> List[StrategyFinding]:

@@ -16,6 +16,7 @@ from src.strategies.macro_states import (
     DeficitMacroStrategy,
     EvenWindowStrategy,
 )
+from src.strategies.narrative_coach import NarrativeCoachSynthesizer
 from src.strategies.rotation_and_runes import RotationAndRunesStrategy
 from src.strategies.teamfight_and_deaths import TeamfightAndDeathsStrategy
 from src.strategies.vision_and_darkmap import VisionAndDarkMapStrategy
@@ -24,6 +25,7 @@ from src.strategies.vision_and_darkmap import VisionAndDarkMapStrategy
 class StrategyRegistry:
     def __init__(self, benchmark_mgr: Optional[BenchmarkManager] = None) -> None:
         self.bm = benchmark_mgr or BenchmarkManager()
+        self.narrative_coach = NarrativeCoachSynthesizer()
         self._strategies: List[tuple[str, AnalysisStrategy]] = [
             ("laning", LaningAndPivotStrategy()),
             ("rotation", RotationAndRunesStrategy()),
@@ -45,12 +47,14 @@ class StrategyRegistry:
             sc, f_list = strat.evaluate(fb, guide=guide)
             phase_scores[skey] = sc
             all_findings.extend(f_list)
-        return MatchStrategyReport(
+        rep = MatchStrategyReport(
             match_id=fb.match_id,
             data_tier=fb.data_tier,
             phase_scores=phase_scores,
             findings=all_findings,
         )
+        self.narrative_coach.synthesize(fb, rep)
+        return rep
 
 
 def aggregate_global_strengths_and_tactical_summary(

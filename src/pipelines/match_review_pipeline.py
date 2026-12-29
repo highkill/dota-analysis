@@ -56,6 +56,7 @@ class SingleMatchReviewPipeline:
 
         need_rebuild = (
             cached_fb is None
+            or cached_fb.draft_profile is None
             or (with_dem and cached_fb.data_tier != DataTier.L3_DEM)
         )
 

@@ -33,6 +33,8 @@ import java.util.function.Predicate;
 
 public class TraceMain {
 
+    private static final int SCHEMA_VERSION = 2;
+
     private static final String SINGLETON_CLASSES =
             "CDOTAGamerulesProxy|CDOTA_PlayerResource|CDOTA_DataDire|CDOTA_DataRadiant";
 
@@ -47,6 +49,20 @@ public class TraceMain {
         };
     };
 
+    private static final String[] TACTICAL_MODIFIER_KEYWORDS = new String[]{
+            "stun", "root", "silence", "hex", "sheep", "fear", "taunt", "banish", "sleep",
+            "terrorize", "cursed_crown", "bramble", "bedlam", "shadow_realm",
+            "soulbind", "ink_swell", "dark_portrait", "phantom",
+            "shackle", "windrun", "focusfire",
+            "bushwhack", "sharpshooter", "scurry",
+            "ravage", "reverse_polarity", "skewer", "burrowstrike", "epicenter",
+            "winters_curse", "cold_embrace", "guardian_angel", "repel", "heavenly_grace",
+            "black_king_bar", "bkb", "ghost", "ethereal", "glimmer", "smoke_of_deceit",
+            "eul", "cyclone", "wind_waker", "force_staff", "hurricane_pike",
+            "lotus_orb", "aeon_disk", "solar_crest", "pavise",
+            "essence_distiller", "spirit_vessel", "urn", "teleporting"
+    };
+
     private Entity gameRulesProxy;
     private Entity playerResource;
     private int serverTick = 0;
@@ -58,10 +74,13 @@ public class TraceMain {
     private final int[] validIndices = new int[10];
     private final Map<String, Integer> heroNameToSlot = new HashMap<>();
     private final Map<Integer, float[]> latestPosBySlot = new HashMap<>();
+    private final Map<Integer, int[]> latestVitalsBySlot = new HashMap<>(); // [hp, maxHp, mana, maxMana, level]
 
     // Output structures
     private final Map<String, List<Map<String, Object>>> tickPositions = new LinkedHashMap<>();
     private final List<Map<String, Object>> demLaneEvents = new ArrayList<>();
+    private final List<Map<String, Object>> demCombatEvents = new ArrayList<>();
+    private final Map<String, Map<String, Object>> damageBurstBuckets = new LinkedHashMap<>();
     private final Set<String> dedupEventKeys = new HashSet<>();
 
     @OnEntityCreated(classPattern = SINGLETON_CLASSES)
@@ -108,6 +127,15 @@ public class TraceMain {
                 "npc_dota_hero_" + ending.toLowerCase(),
                 "npc_dota_hero" + ending.replaceAll("([A-Z])", "_$1").toLowerCase()
         };
+    }
+
+    private boolean isTacticalModifier(String inflictor) {
+        if (inflictor == null) return false;
+        String low = inflictor.toLowerCase();
+        for (String kw : TACTICAL_MODIFIER_KEYWORDS) {
+            if (low.contains(kw)) return true;
+        }
+        return false;
     }
 
     @UsesStringTable("EntityNames")
@@ -189,19 +217,26 @@ public class TraceMain {
                     heroNameToSlot.put(cname, slot);
                 }
             }
+            int hpVal = hp != null ? hp : 0;
+            int maxHpVal = maxHp != null ? maxHp : 1;
+            int manaVal = mana != null ? Math.round(mana) : 0;
+            int maxManaVal = maxMana != null ? Math.round(maxMana) : 1;
+            int lvlVal = level != null ? level : 1;
+
             latestPosBySlot.put(slot, new float[]{x, y});
+            latestVitalsBySlot.put(slot, new int[]{hpVal, maxHpVal, manaVal, maxManaVal, lvlVal});
 
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("slot", slot);
             m.put("hero_id", heroId != null ? heroId : 0);
             m.put("x", x);
             m.put("y", y);
-            m.put("hp", hp != null ? hp : 0);
-            m.put("max_hp", maxHp != null ? maxHp : 1);
-            m.put("mana", mana != null ? Math.round(mana) : 0);
-            m.put("max_mana", maxMana != null ? Math.round(maxMana) : 1);
+            m.put("hp", hpVal);
+            m.put("max_hp", maxHpVal);
+            m.put("mana", manaVal);
+            m.put("max_mana", maxManaVal);
             m.put("alive", lifeState == null || lifeState == 0);
-            m.put("level", level != null ? level : 1);
+            m.put("level", lvlVal);
             snaps.add(m);
         }
         if (!snaps.isEmpty()) {
@@ -209,10 +244,27 @@ public class TraceMain {
         }
     }
 
+    private void attachActorPosAndVitals(Map<String, Object> ev, Integer slot) {
+        if (slot == null) return;
+        ev.put("slot", slot);
+        float[] pos = latestPosBySlot.get(slot);
+        if (pos != null) {
+            ev.put("x", pos[0]);
+            ev.put("y", pos[1]);
+        }
+        int[] vit = latestVitalsBySlot.get(slot);
+        if (vit != null) {
+            ev.put("hp", vit[0]);
+            ev.put("max_hp", vit[1]);
+            ev.put("mana", vit[2]);
+        }
+    }
+
     @OnCombatLogEntry
     public void onCombatLog(Context ctx, CombatLogEntry cle) {
         try {
-            if (cle.getType() == DOTA_COMBATLOG_TYPES.DOTA_COMBATLOG_GAME_STATE) {
+            DOTA_COMBATLOG_TYPES ctype = cle.getType();
+            if (ctype == DOTA_COMBATLOG_TYPES.DOTA_COMBATLOG_GAME_STATE) {
                 if (cle.getValue() == 5 && gameStartTime == 0) {
                     gameStartTime = Math.round(cle.getTimestamp());
                 } else if (cle.getValue() == 6) {
@@ -220,16 +272,152 @@ public class TraceMain {
                 }
                 return;
             }
-            if (gameStartTime == 0) return;
+            if (gameStartTime == 0 || postGame) return;
             int clockSec = Math.round(cle.getTimestamp()) - gameStartTime;
-            if (clockSec < 0 || clockSec > 900) return;
+            if (clockSec < -75) return;
 
-            if (cle.getType() != DOTA_COMBATLOG_TYPES.DOTA_COMBATLOG_DAMAGE) return;
             String atk = cle.getAttackerName();
             String tgt = cle.getTargetName();
+            String inf = cle.getInflictorName();
+
+            // A. Full-match Hero Ability Casts
+            if (ctype == DOTA_COMBATLOG_TYPES.DOTA_COMBATLOG_ABILITY) {
+                if (atk != null && atk.startsWith("npc_dota_hero_") && !cle.isAttackerIllusion() && inf != null) {
+                    Integer slot = heroNameToSlot.get(atk);
+                    Map<String, Object> ev = new LinkedHashMap<>();
+                    ev.put("time_sec", clockSec);
+                    ev.put("kind", "ability");
+                    attachActorPosAndVitals(ev, slot);
+                    ev.put("attacker", atk);
+                    ev.put("ability", inf);
+                    if (tgt != null && !tgt.equals("dota_unknown")) {
+                        ev.put("target", tgt);
+                        ev.put("target_illusion", cle.isTargetIllusion());
+                        Integer tSlot = heroNameToSlot.get(tgt);
+                        if (tSlot != null) ev.put("target_slot", tSlot);
+                    }
+                    demCombatEvents.add(ev);
+                }
+                return;
+            }
+
+            // B. Full-match Hero Item Activations
+            if (ctype == DOTA_COMBATLOG_TYPES.DOTA_COMBATLOG_ITEM) {
+                if (atk != null && atk.startsWith("npc_dota_hero_") && !cle.isAttackerIllusion() && inf != null) {
+                    Integer slot = heroNameToSlot.get(atk);
+                    Map<String, Object> ev = new LinkedHashMap<>();
+                    ev.put("time_sec", clockSec);
+                    ev.put("kind", "item");
+                    attachActorPosAndVitals(ev, slot);
+                    ev.put("attacker", atk);
+                    ev.put("item", inf);
+                    if (tgt != null && !tgt.equals("dota_unknown")) {
+                        ev.put("target", tgt);
+                        ev.put("target_illusion", cle.isTargetIllusion());
+                        Integer tSlot = heroNameToSlot.get(tgt);
+                        if (tSlot != null) ev.put("target_slot", tSlot);
+                    }
+                    demCombatEvents.add(ev);
+                }
+                return;
+            }
+
+            // C. Key Tactical Modifiers (Stuns / Saves / BKB / Smoke Apply & Smoke Break)
+            if (ctype == DOTA_COMBATLOG_TYPES.DOTA_COMBATLOG_MODIFIER_ADD) {
+                if (tgt != null && tgt.startsWith("npc_dota_hero_") && !cle.isTargetIllusion() && isTacticalModifier(inf)) {
+                    Integer tSlot = heroNameToSlot.get(tgt);
+                    String dedup = "mod_add_" + clockSec + "_" + tgt + "_" + inf;
+                    if (dedupEventKeys.add(dedup)) {
+                        Map<String, Object> ev = new LinkedHashMap<>();
+                        ev.put("time_sec", clockSec);
+                        ev.put("kind", "modifier_add");
+                        attachActorPosAndVitals(ev, tSlot);
+                        if (atk != null) {
+                            ev.put("attacker", atk);
+                            Integer aSlot = heroNameToSlot.get(atk);
+                            if (aSlot != null) ev.put("attacker_slot", aSlot);
+                        }
+                        ev.put("target", tgt);
+                        ev.put("modifier", inf);
+                        demCombatEvents.add(ev);
+                    }
+                }
+                return;
+            }
+
+            if (ctype == DOTA_COMBATLOG_TYPES.DOTA_COMBATLOG_MODIFIER_REMOVE) {
+                if (tgt != null && tgt.startsWith("npc_dota_hero_") && !cle.isTargetIllusion()
+                        && inf != null && inf.contains("smoke_of_deceit")) {
+                    Integer tSlot = heroNameToSlot.get(tgt);
+                    String dedup = "smoke_brk_" + (clockSec / 2) + "_" + tgt;
+                    if (dedupEventKeys.add(dedup)) {
+                        Map<String, Object> ev = new LinkedHashMap<>();
+                        ev.put("time_sec", clockSec);
+                        ev.put("kind", "smoke_break");
+                        attachActorPosAndVitals(ev, tSlot);
+                        ev.put("target", tgt);
+                        demCombatEvents.add(ev);
+                    }
+                }
+                return;
+            }
+
+            // D. Real Hero Kills
+            if (ctype == DOTA_COMBATLOG_TYPES.DOTA_COMBATLOG_DEATH) {
+                if (tgt != null && tgt.startsWith("npc_dota_hero_") && !cle.isTargetIllusion()) {
+                    Integer tSlot = heroNameToSlot.get(tgt);
+                    Map<String, Object> ev = new LinkedHashMap<>();
+                    ev.put("time_sec", clockSec);
+                    ev.put("kind", "kill");
+                    attachActorPosAndVitals(ev, tSlot);
+                    ev.put("attacker", atk != null ? atk : "");
+                    Integer aSlot = atk != null ? heroNameToSlot.get(atk) : null;
+                    if (aSlot != null) ev.put("attacker_slot", aSlot);
+                    ev.put("target", tgt);
+                    if (tSlot != null) ev.put("target_slot", tSlot);
+                    if (inf != null) ev.put("inflictor", inf);
+                    demCombatEvents.add(ev);
+                }
+                return;
+            }
+
+            // E. Damage Events (Hero-vs-Hero 3s micro-bursts across full match + Early Lane Mechanics <= 15m)
+            if (ctype != DOTA_COMBATLOG_TYPES.DOTA_COMBATLOG_DAMAGE) return;
             if (atk == null || tgt == null) return;
 
-            // 1. Neutral camp pull detection: neutral creep fights lane creep in first 10 min
+            // E1. Hero-vs-Hero Damage (aggregated into 3-second micro-windows per source ability/attack)
+            if (atk.startsWith("npc_dota_hero_") && tgt.startsWith("npc_dota_hero_") && !cle.isTargetIllusion()) {
+                int dmg = cle.getValue();
+                if (dmg > 0) {
+                    int bucket3s = Math.max(-25, clockSec / 3);
+                    String srcName = (inf != null && !inf.isEmpty()) ? inf : "attack";
+                    String bKey = bucket3s + "|" + atk + "|" + tgt + "|" + srcName;
+                    Map<String, Object> existing = damageBurstBuckets.get(bKey);
+                    if (existing == null) {
+                        Map<String, Object> ev = new LinkedHashMap<>();
+                        ev.put("time_sec", clockSec);
+                        ev.put("kind", "damage");
+                        Integer aSlot = heroNameToSlot.get(atk);
+                        Integer tSlot = heroNameToSlot.get(tgt);
+                        if (aSlot != null) ev.put("slot", aSlot);
+                        if (tSlot != null) ev.put("target_slot", tSlot);
+                        ev.put("attacker", atk);
+                        ev.put("target", tgt);
+                        ev.put("inflictor", srcName);
+                        ev.put("value", dmg);
+                        ev.put("hits", 1);
+                        damageBurstBuckets.put(bKey, ev);
+                        demCombatEvents.add(ev);
+                    } else {
+                        existing.put("value", ((Integer) existing.get("value")) + dmg);
+                        existing.put("hits", ((Integer) existing.get("hits")) + 1);
+                    }
+                }
+            }
+
+            if (clockSec < 0 || clockSec > 900) return;
+
+            // E2. Neutral camp pull detection: neutral creep fights lane creep in first 10 min
             boolean neutralVsLane = (atk.startsWith("npc_dota_neutral_") && tgt.startsWith("npc_dota_creep_"))
                     || (tgt.startsWith("npc_dota_neutral_") && atk.startsWith("npc_dota_creep_"));
             if (neutralVsLane && clockSec <= 630) {
@@ -246,7 +434,7 @@ public class TraceMain {
                 }
             }
 
-            // 2. Stack timing hit detection (:51 ~ :56)
+            // E3. Stack timing hit detection (:51 ~ :56)
             if (heroNameToSlot.containsKey(atk) && tgt.startsWith("npc_dota_neutral_")) {
                 int secInMin = ((clockSec % 60) + 60) % 60;
                 if (secInMin >= 51 && secInMin <= 56) {
@@ -266,7 +454,7 @@ public class TraceMain {
                 }
             }
 
-            // 3. Wave cutting / creep dragging behind enemy T1 tower (0:30 ~ 9:00)
+            // E4. Wave cutting / creep dragging behind enemy T1 tower (0:30 ~ 9:00)
             if (clockSec >= 30 && clockSec <= 540 && heroNameToSlot.containsKey(atk) && tgt.startsWith("npc_dota_creep_")) {
                 int slot = heroNameToSlot.get(atk);
                 boolean isRadHero = slot < 5;
@@ -274,7 +462,6 @@ public class TraceMain {
                 if (isEnemyCreep) {
                     float[] pos = latestPosBySlot.get(slot);
                     if (pos != null) {
-                        // Deep behind enemy offlane/safelane T1 towers in [64..192] grid
                         boolean deepBehindEnemyT1 = isRadHero
                                 ? ((pos[0] < 96 && pos[1] > 158) || (pos[0] > 164 && pos[1] > 125))
                                 : ((pos[0] > 158 && pos[1] < 96) || (pos[0] < 92 && pos[1] < 130));
@@ -305,7 +492,6 @@ public class TraceMain {
             int n = is.read(head);
             if (n < 4) return inFile;
         }
-        // Check Zstandard magic bytes: 0x28 B5 2F FD
         if ((head[0] & 0xFF) == 0x28 && (head[1] & 0xFF) == 0xB5 && (head[2] & 0xFF) == 0x2F && (head[3] & 0xFF) == 0xFD) {
             Path tempDem = Path.of(inFile + ".unpacked.dem");
             try (InputStream fis = new BufferedInputStream(new FileInputStream(p.toFile()), 262144);
@@ -331,11 +517,15 @@ public class TraceMain {
         runner.withEntityFilter(ENTITY_FILTER);
         runner.runWith(processor);
 
+        processor.demCombatEvents.sort(Comparator.comparingInt(e -> (Integer) e.getOrDefault("time_sec", 0)));
+
         Map<String, Object> root = new LinkedHashMap<>();
+        root.put("schema_version", SCHEMA_VERSION);
         root.put("game_start_time", processor.gameStartTime);
         root.put("tick_count", processor.tickPositions.size());
         root.put("tick_positions", processor.tickPositions);
         root.put("dem_lane_events", processor.demLaneEvents);
+        root.put("dem_combat_events", processor.demCombatEvents);
 
         try (FileWriter fw = new FileWriter(outFile, StandardCharsets.UTF_8)) {
             new Gson().toJson(root, fw);

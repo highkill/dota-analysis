@@ -3,11 +3,16 @@
 from src.strategies.base import (
     AnalysisStrategy,
     AttributionSource,
+    ChapterCoachEvaluation,
+    DraftWinPlanEvaluation,
+    ExecutiveClosingSummary,
     FindingPolarity,
     MatchStrategyReport,
+    MicroCoachEvaluation,
     StrategyFinding,
     fmt_clock,
 )
+from src.strategies.narrative_coach import NarrativeCoachSynthesizer
 from src.strategies.registry import (
     AheadSuppressionStrategy,
     DeficitMacroStrategy,
@@ -24,11 +29,16 @@ __all__ = [
     "AheadSuppressionStrategy",
     "AnalysisStrategy",
     "AttributionSource",
+    "ChapterCoachEvaluation",
     "DeficitMacroStrategy",
+    "DraftWinPlanEvaluation",
     "EvenWindowStrategy",
+    "ExecutiveClosingSummary",
     "FindingPolarity",
     "LaningAndPivotStrategy",
     "MatchStrategyReport",
+    "MicroCoachEvaluation",
+    "NarrativeCoachSynthesizer",
     "RotationAndRunesStrategy",
     "StrategyFinding",
     "StrategyRegistry",

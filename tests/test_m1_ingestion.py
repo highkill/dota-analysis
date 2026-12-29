@@ -98,6 +98,9 @@ class TestModule1Ingestion(unittest.TestCase):
                         "dem_lane_events": [
                             {"time_sec": 105, "event_type": "neutral_pull", "wave_side": "radiant_wave", "detail": "pull"}
                         ],
+                        "dem_combat_events": [
+                            {"time_sec": 102, "kind": "ability", "slot": 3, "attacker": "npc_dota_hero_grimstroke", "ability": "grimstroke_dark_artistry", "target": "npc_dota_hero_slark", "target_illusion": False}
+                        ],
                     }
                 ),
                 encoding="utf-8",
@@ -106,6 +109,8 @@ class TestModule1Ingestion(unittest.TestCase):
             self.assertEqual(bundle.data_tier, DataTier.L3_DEM)
             self.assertIn("100", bundle.tick_positions)
             self.assertEqual(len(bundle.dem_lane_events), 1)
+            self.assertEqual(len(bundle.dem_combat_events), 1)
+            self.assertEqual(bundle.dem_combat_events[0]["ability"], "grimstroke_dark_artistry")
 
     def test_real_cached_match_9159817415_if_present(self) -> None:
         real_path = Path("data/raw/matches/9159817415.json")

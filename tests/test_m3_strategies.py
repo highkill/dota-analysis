@@ -187,11 +187,25 @@ class TestModule3Strategies(unittest.TestCase):
         real_path = Path("data/raw/matches/9159817415.json")
         if not real_path.exists():
             return
+        from src.ingestion import DemIngestor
         bundle = OpenDotaIngestor().normalize_match_json(json.loads(real_path.read_text(encoding="utf-8")))
+        DemIngestor().enrich_bundle(bundle, auto_download=False)
         fb = FeatureBuilder().build_features(bundle, account_id=173389887)
         rep = StrategyRegistry().evaluate_match(fb)
         self.assertGreaterEqual(len(rep.strengths), 2)
         self.assertGreaterEqual(len(rep.weaknesses), 2)
+
+        # V3 4-Chapter Narrative Strategy Outputs Verification
+        self.assertIsNotNone(rep.draft_plan)
+        self.assertGreaterEqual(len(rep.draft_plan.team_win_conditions), 3)
+        self.assertGreaterEqual(len(rep.draft_plan.pos4_match_mandates), 3)
+        self.assertGreaterEqual(len(rep.chapter_evaluations), 5)
+        self.assertTrue(any(c.rating_tier == "DEVIATED" for c in rep.chapter_evaluations))
+        self.assertGreaterEqual(len(rep.micro_evaluations), 3)
+        self.assertIsNotNone(rep.closing_summary)
+        self.assertIn(rep.closing_summary.overall_grade, ("S", "A", "A-", "B+", "B", "C"))
+        self.assertGreaterEqual(len(rep.closing_summary.top_2_next_game_mandates), 1)
+
         db_row = rep.to_tactical_db_row(fb)
         self.assertEqual(db_row["match_id"], 9159817415)
         self.assertEqual(db_row["lotus_count"], 2)

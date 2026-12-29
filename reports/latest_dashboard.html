@@ -19,7 +19,6 @@
   a { color:#4f46e5; text-decoration:none; }
   code { background:#f1f5f9; padding:2px 6px; border-radius:5px; font-size:12px; color:#334155; font-family:ui-monospace,SFMono-Regular,Consolas,monospace; }
 
-  /* Architectural White Cards */
   .surface-card, .card {
     background:#ffffff;
     border:1px solid #e5e9f0;
@@ -30,20 +29,17 @@
   }
   .card h3, .surface-card h3 { margin:0 0 14px; font-size:16px; font-weight:700; color:#0f172a; letter-spacing:-0.01em; }
 
-  /* Restrained Semantic Pills */
   .res-pill { display:inline-flex; align-items:center; padding:2px 8px; border-radius:6px; font-size:11.5px; font-weight:700; letter-spacing:0.02em; }
   .pill-win { background:#ecfdf5; color:#059669; }
   .pill-loss { background:#fff1f2; color:#e11d48; }
   .neutral-pill, .tag { display:inline-flex; align-items:center; background:#f1f5f9; color:#475569; padding:2px 9px; border-radius:6px; font-size:11.5px; font-weight:600; }
   .tier-tag { display:inline-flex; align-items:center; background:#eef2ff; color:#4f46e5; padding:2px 8px; border-radius:6px; font-size:11px; font-weight:600; }
 
-  /* Segmented Controls */
   .seg-control { display:inline-flex; background:#f1f5f9; padding:3px; border-radius:10px; gap:2px; flex-wrap:wrap; }
   .seg-btn { border:none; background:transparent; color:#64748b; padding:6px 13px; border-radius:8px; font-size:12.5px; font-weight:600; cursor:pointer; transition:all 0.15s; }
   .seg-btn:hover { color:#0f172a; }
   .seg-btn.active { background:#ffffff; color:#0f172a; box-shadow:0 1px 3px rgba(15,23,42,0.08); }
 
-  /* Match Dossier Card — Swiss 4-Column Horizontal Grid */
   .match-dossier-card {
     background:#ffffff;
     border:1px solid #e5e9f0;
@@ -54,20 +50,14 @@
     transition:border-color 0.16s ease, box-shadow 0.16s ease;
     position:relative;
   }
-  .match-dossier-card::before {
-    content:"";
-    position:absolute;
-    top:0; bottom:0; left:0;
-    width:4px;
-    background:#cbd5e1;
-  }
+  .match-dossier-card::before { content:""; position:absolute; top:0; bottom:0; left:0; width:4px; background:#cbd5e1; }
   .match-dossier-card.is-win::before { background:#10b981; }
   .match-dossier-card.is-loss::before { background:#f43f5e; }
   .match-dossier-card:hover { border-color:#cbd5e1; box-shadow:0 4px 16px -4px rgba(15,23,42,0.07); }
 
   .md-summary-grid {
     display:grid;
-    grid-template-columns:275px 235px 1fr auto;
+    grid-template-columns:285px 235px 1fr auto;
     align-items:center;
     gap:20px;
     padding:16px 20px 16px 22px;
@@ -77,7 +67,6 @@
   }
   .md-summary-grid:hover { background:#fafbfd; }
 
-  /* Col 1: Hero Portrait */
   .md-col-hero { display:flex; align-items:center; gap:13px; min-width:0; }
   .portrait-wrap { position:relative; width:78px; height:44px; flex-shrink:0; border-radius:10px; overflow:hidden; background:#1e293b; box-shadow:0 2px 8px rgba(15,23,42,0.12); }
   .hero-portrait-img { width:100%; height:100%; object-fit:cover; display:block; }
@@ -85,14 +74,13 @@
   .role-chip { position:absolute; right:4px; bottom:3px; background:rgba(15,23,42,0.82); color:#f8fafc; font-size:9.5px; font-weight:700; padding:1px 5px; border-radius:4px; line-height:1.3; }
 
   .hero-meta-stack { min-width:0; }
-  .hm-row1 { display:flex; align-items:center; gap:7px; margin-bottom:2px; }
+  .hm-row1 { display:flex; align-items:center; gap:6px; margin-bottom:2px; flex-wrap:wrap; }
   .hm-name { font-size:15.5px; font-weight:700; color:#0f172a; white-space:nowrap; }
   .hm-dur { font-size:12px; color:#64748b; font-weight:500; }
   .hm-archetype { font-size:12.5px; font-weight:600; color:#334155; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .hm-sub { font-size:11.5px; color:#94a3b8; margin-top:1px; }
   .hm-sub em { font-style:normal; color:#6366f1; font-weight:600; }
 
-  /* Col 2: KDA & 5v5 Mini Avatars */
   .md-col-kda { display:flex; flex-direction:column; gap:3px; }
   .kda-numbers { font-size:16px; font-weight:800; color:#0f172a; display:flex; align-items:baseline; gap:3px; }
   .kda-numbers i { font-style:normal; color:#cbd5e1; font-weight:400; font-size:14px; }
@@ -106,7 +94,6 @@
   .mini-hicon.is-me { border:2px solid #4f46e5; box-shadow:0 0 0 1px rgba(79,70,229,0.2); }
   .mini-hfallback { width:21px; height:21px; border-radius:5px; background:#e2e8f0; color:#475569; font-size:10px; font-weight:700; display:inline-flex; align-items:center; justify-content:center; }
 
-  /* Col 3: 7-Phase Mini Progress Bars + 2-Line Executive Takeaway */
   .md-col-scores { display:flex; flex-direction:column; gap:8px; min-width:0; }
   .pbar-grid { display:grid; grid-template-columns:repeat(7, minmax(46px, 1fr)); gap:10px; max-width:480px; }
   .pbar-top { display:flex; justify-content:space-between; align-items:baseline; font-size:11.5px; margin-bottom:3px; }
@@ -127,22 +114,22 @@
   .dot-emerald { background:#10b981; }
   .dot-amber { background:#f59e0b; }
 
-  /* Col 4: Actions */
   .md-col-actions { display:flex; align-items:center; gap:8px; flex-shrink:0; }
   .btn-expand-toggle { background:#f8fafc; border:1px solid #e2e8f0; color:#334155; padding:7px 12px; border-radius:9px; font-size:12.5px; font-weight:600; cursor:pointer; transition:all 0.14s; }
   .btn-expand-toggle:hover, .match-dossier-card.expanded .btn-expand-toggle { background:#f1f5f9; border-color:#cbd5e1; color:#0f172a; }
   .btn-jump { display:inline-flex; align-items:center; background:#4f46e5; color:#ffffff !important; padding:7px 13px; border-radius:9px; font-size:12.5px; font-weight:600; transition:background 0.15s; box-shadow:0 1px 2px rgba(79,70,229,0.22); }
   .btn-jump:hover { background:#4338ca; }
 
-  /* Expanded Workspace */
-  .rv-expand-body { display:none; padding:20px 22px 22px; border-top:1px solid #eef2f6; background:#fafbfd; }
+  .rv-expand-body { display:none; padding:18px 22px 22px; border-top:1px solid #eef2f6; background:#fafbfd; }
   .match-dossier-card.expanded .rv-expand-body { display:block; }
+
+  .exec-narrative-preview { background:#ffffff; border:1px solid #e5e9f0; border-left:3px solid #4f46e5; border-radius:12px; padding:12px 16px; margin-bottom:16px; display:flex; flex-direction:column; gap:6px; font-size:12.8px; color:#334155; }
+  .enp-lbl { display:inline-block; font-size:11px; font-weight:700; color:#4f46e5; background:#eef2ff; padding:1px 7px; border-radius:5px; margin-right:6px; }
 
   .bento-visual-grid { display:grid; grid-template-columns:356px 1fr; gap:16px; align-items:stretch; margin-bottom:18px; }
   .bento-panel { background:#ffffff; border:1px solid #e5e9f0; border-radius:14px; padding:14px 16px; }
   .bento-right-stack { display:flex; flex-direction:column; gap:14px; justify-content:space-between; }
 
-  /* Minimap Widget & Layer Filter */
   .minimap-widget { display:flex; flex-direction:column; gap:10px; }
   .minimap-toolbar { display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; }
   .minimap-caption { font-size:12.5px; font-weight:700; color:#0f172a; }
@@ -160,7 +147,6 @@
   .lg-sen { background:#38bdf8; border-radius:2px; transform:rotate(45deg); width:7px; height:7px; }
   .lg-death { background:#0f172a; border:1.5px solid #fb7185; }
 
-  /* Macro Curve & Item Progression */
   .line-svg { width:100%; height:auto; display:block; }
   .chart-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; flex-wrap:wrap; gap:8px; }
   .chart-title { font-size:13px; font-weight:700; color:#0f172a; }
@@ -186,7 +172,6 @@
   .ts-tile span { display:block; font-size:11px; color:#64748b; margin-bottom:2px; }
   .ts-tile strong { font-size:13px; color:#0f172a; font-weight:700; }
 
-  /* Editorial Finding Cards (Calm Slate Copy, Zero Rainbow Paragraph Text) */
   .dual-findings-grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
   .col-section-head { display:flex; align-items:center; gap:8px; font-size:13.5px; font-weight:700; color:#0f172a; margin-bottom:10px; }
   .col-section-head span { margin-left:auto; font-size:11.5px; font-weight:600; color:#94a3b8; }
@@ -204,12 +189,11 @@
   .fc-drill { margin-top:10px; padding:8px 11px; background:#f8fafc; border-left:3px solid #4f46e5; border-radius:0 8px 8px 0; font-size:12.5px; color:#0f172a; font-weight:500; }
   .fc-drill span { display:inline-block; font-size:11px; font-weight:700; color:#4f46e5; margin-right:7px; }
 
-  .dossier-footer-bar { margin-top:12px; padding:11px 16px; background:#ffffff; border:1px solid #e5e9f0; border-radius:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; font-size:12.5px; color:#64748b; }
+  .dossier-footer-bar { margin-top:12px; padding:12px 16px; background:#ffffff; border:1px solid #e5e9f0; border-radius:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; font-size:12.5px; color:#64748b; }
   .dossier-footer-bar b { color:#0f172a; }
   .footer-jump-link { font-weight:700; color:#4f46e5; }
   .footer-jump-link:hover { text-decoration:underline; }
 
-  /* Clean Modern Tables */
   .table-scroll { overflow-x:auto; }
   table { width:100%; border-collapse:collapse; font-size:12.5px; }
   th, td { padding:10px 12px; text-align:left; border-bottom:1px solid #f1f5f9; }
@@ -357,7 +341,7 @@
           <span class="tier-tag">Patch 7.42</span>
         </div>
         <div class="profile-sub">
-          主修 4 号位战术追踪档案 · ID 173389887 · 快照 <code>2026-12-26_v2_deep_60g</code>
+          主修 4 号位战术追踪档案 · ID 173389887 · 快照 <code>2026-12-29_v3_narrative_60g</code>
         </div>
       </div>
     </div>
@@ -440,7 +424,6 @@
     
         <article class="match-dossier-card is-loss " data-result="loss">
           <div class="md-summary-grid" onclick="toggleMatchCard(this)" role="button" tabindex="0">
-            <!-- Col 1: Hero Portrait & Match Identity -->
             <div class="md-col-hero">
               <div class="portrait-wrap">
                 <img src="./assets/heroes/dark_willow.png" alt="邪影芳灵" class="hero-portrait-img" loading="lazy"/>
@@ -450,6 +433,7 @@
                 <div class="hm-row1">
                   <strong class="hm-name">邪影芳灵</strong>
                   <span class="res-pill pill-loss">失利</span>
+                  <span class="tier-tag">评级 A-</span>
                   <span class="hm-dur">41.1m</span>
                 </div>
                 <div class="hm-archetype">均势/长局惜败深度复盘</div>
@@ -457,7 +441,6 @@
               </div>
             </div>
 
-            <!-- Col 2: Tabular KDA & 5v5 Hero Mini-Avatars -->
             <div class="md-col-kda">
               <div class="kda-numbers">
                 <span>5</span><i>/</i><span class='bad'>12</span><i>/</i><span>16</span>
@@ -467,7 +450,6 @@
               <div class="lineup-avatars"><div class="la-team"><img src="./assets/hero_icons/magnataur.png" alt="马格纳斯" title="马格纳斯" class="mini-hicon" loading="lazy"/><img src="./assets/hero_icons/nevermore.png" alt="影魔" title="影魔" class="mini-hicon" loading="lazy"/><img src="./assets/hero_icons/earthshaker.png" alt="撼地者" title="撼地者" class="mini-hicon" loading="lazy"/><img src="./assets/hero_icons/dark_willow.png" alt="邪影芳灵" title="邪影芳灵" class="mini-hicon is-me" loading="lazy"/><img src="./assets/hero_icons/shadow_demon.png" alt="暗影恶魔" title="暗影恶魔" class="mini-hicon" loading="lazy"/></div><span class="la-vs">VS</span><div class="la-team"><img src="./assets/hero_icons/sand_king.png" alt="沙王" title="沙王" class="mini-hicon" loading="lazy"/><img src="./assets/hero_icons/phantom_lancer.png" alt="幻影长矛手" title="幻影长矛手" class="mini-hicon" loading="lazy"/><img src="./assets/hero_icons/winter_wyvern.png" alt="寒冬飞龙" title="寒冬飞龙" class="mini-hicon" loading="lazy"/><img src="./assets/hero_icons/omniknight.png" alt="全能骑士" title="全能骑士" class="mini-hicon" loading="lazy"/><img src="./assets/hero_icons/rubick.png" alt="拉比克" title="拉比克" class="mini-hicon" loading="lazy"/></div></div>
             </div>
 
-            <!-- Col 3: 7-Phase Mini Progress Bars + Clean 2-Line Executive Takeaway -->
             <div class="md-col-scores">
               <div class="pbar-grid"><div class="pbar-item sb-hi"><div class="pbar-top"><span>对线</span><strong>93</strong></div><div class="pbar-track"><div class="pbar-fill" style="width:93%"></div></div></div><div class="pbar-item sb-hi"><div class="pbar-top"><span>游走</span><strong>91</strong></div><div class="pbar-track"><div class="pbar-fill" style="width:91%"></div></div></div><div class="pbar-item sb-hi"><div class="pbar-top"><span>顺风</span><strong>82</strong></div><div class="pbar-track"><div class="pbar-fill" style="width:82%"></div></div></div><div class="pbar-item sb-hi"><div class="pbar-top"><span>均势</span><strong>89</strong></div><div class="pbar-track"><div class="pbar-fill" style="width:89%"></div></div></div><div class="pbar-item sb-hi"><div class="pbar-top"><span>逆风</span><strong>85</strong></div><div class="pbar-track"><div class="pbar-fill" style="width:85%"></div></div></div><div class="pbar-item sb-lo"><div class="pbar-top"><span>视野</span><strong>58</strong></div><div class="pbar-track"><div class="pbar-fill" style="width:58%"></div></div></div><div class="pbar-item sb-lo"><div class="pbar-top"><span>团战</span><strong>51</strong></div><div class="pbar-track"><div class="pbar-fill" style="width:51%"></div></div></div></div>
               <div class="digest-lines">
@@ -476,7 +458,6 @@
               </div>
             </div>
 
-            <!-- Col 4: Actions -->
             <div class="md-col-actions">
               <button type="button" class="btn-expand-toggle">展开 ▾</button>
               <a href="./matches/match_9159817415.html" class="btn-jump" onclick="event.stopPropagation()">完整复盘 ↗</a>
@@ -484,6 +465,12 @@
           </div>
 
           <div class="rv-expand-body">
+            
+            <div class="exec-narrative-preview">
+              <div><span class="enp-lbl">阵容剧本兑现</span> ⚠️【典型违背阵容时间窗惜败】我方本该在 28 分钟前靠双跳刀/前中期优势锁死胜局（本局中期确实建立过顺风领先），但因中期掉点与视野失控未能在强势期破高，硬生生被拖到 41.1 分钟敌方后期大核无解成型区。</div>
+              <div><span class="enp-lbl">终局总结定性</span> 本局（41.1分钟惜败 · 综合评级 A-）你前期基础动作（如对线/经验符/开雾响应）底子很好，但比赛胜负拐点主要折损在【团战站位防首死与保命装释放】与【外塔掉光后的暗图安全做眼】两个环节——中期关键掉点直接打断了我方阵容原本的强势推进时间窗。</div>
+            </div>
+            
             
             <div class="bento-visual-grid">
               <div class="bento-panel map-bento">
@@ -617,7 +604,7 @@
             
             <div class="dual-findings-grid">
               <div>
-                <div class="col-section-head"><i class="dot dot-emerald"></i>值得继续保持的高光表现 <span>Top 3 / 12</span></div>
+                <div class="col-section-head"><i class="dot dot-emerald"></i>核心亮点摘要 <span>Top 2 / 12</span></div>
                 
                     <div class="finding-card is-strength">
                       <div class="fc-head">
@@ -643,21 +630,9 @@
                       </div>
                     </div>
                     
-                    <div class="finding-card is-strength">
-                      <div class="fc-head">
-                        <span class="fc-tag tag-emerald">顺风压制</span>
-                        <strong>顺风期视野前压与半场窒息控图执行到位</strong>
-                      </div>
-                      <div class="fc-rows">
-                        <div class="fc-row"><span class="fc-lbl">实证</span><div>本局共处于顺风期（经济领先≥3k）7 分钟，期间插下假眼 3 颗，其中 2 颗（67%）直接压进敌方野区/三角区腹地，且你在敌方半场驻留压制占比达 12.4%。</div></div>
-                        <div class="fc-row"><span class="fc-lbl">价值</span><div>顺风把假眼插进敌方主野区与三角区能彻底剥夺敌方1号位打野发育空间，迫使对手要么缩高地坐以待毙、要么露头被抓，迅速将3k优势滚成10k胜势。</div></div>
-                        <div class="fc-row"><span class="fc-lbl">保持</span><div>继续保持“拔掉外塔立刻把眼线推进到敌方二塔后与野区入口”的进攻压制节奏。</div></div>
-                      </div>
-                    </div>
-                    
               </div>
               <div>
-                <div class="col-section-head"><i class="dot dot-amber"></i>关键失误因果链与下把微习惯 <span>Top 3 / 6</span></div>
+                <div class="col-section-head"><i class="dot dot-amber"></i>核心短板摘要 <span>Top 2 / 6</span></div>
                 
                     <div class="finding-card is-weakness">
                       <div class="fc-head">
@@ -688,25 +663,12 @@
                       <div class="fc-drill"><span>下把微习惯</span>团战开打前默念：看不见敌方跳刀位绝不露头站在兵线上，永远让3号位走在我前面一个身位。</div>
                     </div>
                     
-                    <div class="finding-card is-weakness">
-                      <div class="fc-head">
-                        <span class="fc-tag tag-amber">团战生存</span>
-                        <strong>【全局胜负手拐点 25:00–28:00】3 分钟内团队经济断崖下跌 -6976 金</strong>
-                      </div>
-                      <div class="fc-rows">
-                        <div class="fc-row"><span class="fc-lbl">实证</span><div>团队经济差从 +5642 骤变至 -1334（期间关键事件：爆发决定性团战交换；你在此窗口内阵亡 2 次，买活 0 次）。</div></div>
-                        <div class="fc-row"><span class="fc-lbl">归因</span><div>经济断崖通常源于“掉人后未果断放外塔/肉山，陆续赶去少打多连环送并丢掉地图核心目标”。</div></div>
-                        <div class="fc-row"><span class="fc-lbl">解法</span><div>【反事实决策复盘】当队友已被抓先减员时，4 号位最优解不是冲上去陪葬守必掉的塔，而是立刻去另一路用技能断掉兵线（让敌方赢团也推不了高地/二塔），把损失止血在一波击杀内！</div></div>
-                      </div>
-                      
-                    </div>
-                    
               </div>
             </div>
             
             <div class="dossier-footer-bar">
-              <span>本局完整档案含 <b>12</b> 项优势 · <b>6</b> 项因果复盘 · <b>10</b> 波团战 · <b>12</b> 次阵亡五维审计 · <b>11</b> 颗假眼追踪</span>
-              <a href="./matches/match_9159817415.html" class="footer-jump-link">阅读完整六阶段单局报告 →</a>
+              <span>独立精讲报告含：<b>① 双方阵容博弈与取胜纲领</b> · <b>② 全场 6 阶段「应做 vs 实做」时间轴</b> · <b>③ 5 段逐秒（MM:SS）操作显微镜</b> · <b>④ 终局总结面板</b></span>
+              <a href="./matches/match_9159817415.html" class="footer-jump-link">进入四章完整深度复盘页 →</a>
             </div>
             
           </div>
@@ -714,7 +676,6 @@
         
         <article class="match-dossier-card is-loss " data-result="loss">
           <div class="md-summary-grid" onclick="toggleMatchCard(this)" role="button" tabindex="0">
-            <!-- Col 1: Hero Portrait & Match Identity -->
             <div class="md-col-hero">
               <div class="portrait-wrap">
                 <img src="./assets/heroes/grimstroke.png" alt="天涯墨客" class="hero-portrait-img" loading="lazy"/>
@@ -724,6 +685,7 @@
                 <div class="hm-row1">
                   <strong class="hm-name">天涯墨客</strong>
                   <span class="res-pill pill-loss">失利</span>
+                  <span class="tier-tag">评级 B+</span>
                   <span class="hm-dur">29.8m</span>
                 </div>
                 <div class="hm-archetype">对线高压与逆风止损专场</div>
@@ -731,7 +693,6 @@
               </div>
             </div>
 
-            <!-- Col 2: Tabular KDA & 5v5 Hero Mini-Avatars -->
             <div class="md-col-kda">
               <div class="kda-numbers">
                 <span>5</span><i>/</i><span class='bad'>12</span><i>/</i><span>11</span>
@@ -741,7 +702,6 @@
               <div class="lineup-avatars"><div class="la-team"><img src="./assets/hero_icons/grimstroke.png" alt="天涯墨客" title="天涯墨客" class="mini-hicon is-me" loading="lazy"/><img src="./assets/hero_icons/sand_king.png" alt="沙王" title="沙王" class="mini-hicon" loading="lazy"/><img src="./assets/hero_icons/skeleton_king.png" alt="冥魂大帝" title="冥魂大帝" class="mini-hicon" loading="lazy"/><img src="./assets/hero_icons/zuus.png" alt="宙斯" title="宙斯" class="mini-hicon" loading="lazy"/><img src="./assets/hero_icons/phantom_assassin.png" alt="幻影刺客" title="幻影刺客" class="mini-hicon" loading="lazy"/></div><span class="la-vs">VS</span><div class="la-team"><img src="./assets/hero_icons/phantom_lancer.png" alt="幻影长矛手" title="幻影长矛手" class="mini-hicon" loading="lazy"/><img src="./assets/hero_icons/pangolier.png" alt="石鳞剑士" title="石鳞剑士" class="mini-hicon" loading="lazy"/><img src="./assets/hero_icons/magnataur.png" alt="马格纳斯" title="马格纳斯" class="mini-hicon" loading="lazy"/><img src="./assets/hero_icons/monkey_king.png" alt="齐天大圣" title="齐天大圣" class="mini-hicon" loading="lazy"/><img src="./assets/hero_icons/shadow_shaman.png" alt="暗影萨满" title="暗影萨满" class="mini-hicon" loading="lazy"/></div></div>
             </div>
 
-            <!-- Col 3: 7-Phase Mini Progress Bars + Clean 2-Line Executive Takeaway -->
             <div class="md-col-scores">
               <div class="pbar-grid"><div class="pbar-item sb-hi"><div class="pbar-top"><span>对线</span><strong>83</strong></div><div class="pbar-track"><div class="pbar-fill" style="width:83%"></div></div></div><div class="pbar-item sb-mid"><div class="pbar-top"><span>游走</span><strong>79</strong></div><div class="pbar-track"><div class="pbar-fill" style="width:79%"></div></div></div><div class="pbar-item sb-na"><div class="pbar-top"><span>顺风</span><strong>—</strong></div><div class="pbar-track"><div class="pbar-fill" style="width:0%"></div></div></div><div class="pbar-item sb-mid"><div class="pbar-top"><span>均势</span><strong>70</strong></div><div class="pbar-track"><div class="pbar-fill" style="width:70%"></div></div></div><div class="pbar-item sb-mid"><div class="pbar-top"><span>逆风</span><strong>78</strong></div><div class="pbar-track"><div class="pbar-fill" style="width:78%"></div></div></div><div class="pbar-item sb-mid"><div class="pbar-top"><span>视野</span><strong>68</strong></div><div class="pbar-track"><div class="pbar-fill" style="width:68%"></div></div></div><div class="pbar-item sb-lo"><div class="pbar-top"><span>团战</span><strong>51</strong></div><div class="pbar-track"><div class="pbar-fill" style="width:51%"></div></div></div></div>
               <div class="digest-lines">
@@ -750,7 +710,6 @@
               </div>
             </div>
 
-            <!-- Col 4: Actions -->
             <div class="md-col-actions">
               <button type="button" class="btn-expand-toggle">展开 ▾</button>
               <a href="./matches/match_9163978230.html" class="btn-jump" onclick="event.stopPropagation()">完整复盘 ↗</a>
@@ -758,6 +717,12 @@
           </div>
 
           <div class="rv-expand-body">
+            
+            <div class="exec-narrative-preview">
+              <div><span class="enp-lbl">阵容剧本兑现</span> ⚠️【前期线野失守导致节奏窒息】全局未进入我方顺风强势窗（29.8 分钟告负），对线与前中期外塔过早沦陷让阵容先手优势无从发挥。</div>
+              <div><span class="enp-lbl">终局总结定性</span> 本局（29.8分钟惜败 · 综合评级 B+）你前期基础动作（如对线/经验符/开雾响应）底子很好，但比赛胜负拐点主要折损在【团战站位防首死与保命装释放】与【外塔掉光后的暗图安全做眼】两个环节——中期关键掉点直接打断了我方阵容原本的强势推进时间窗。</div>
+            </div>
+            
             
             <div class="bento-visual-grid">
               <div class="bento-panel map-bento">
@@ -891,7 +856,7 @@
             
             <div class="dual-findings-grid">
               <div>
-                <div class="col-section-head"><i class="dot dot-emerald"></i>值得继续保持的高光表现 <span>Top 3 / 6</span></div>
+                <div class="col-section-head"><i class="dot dot-emerald"></i>核心亮点摘要 <span>Top 2 / 6</span></div>
                 
                     <div class="finding-card is-strength">
                       <div class="fc-head">
@@ -917,21 +882,9 @@
                       </div>
                     </div>
                     
-                    <div class="finding-card is-strength">
-                      <div class="fc-head">
-                        <span class="fc-tag tag-emerald">逆风运营</span>
-                        <strong>逆风期保命功能装选型务实，契合敌方阵容威胁</strong>
-                      </div>
-                      <div class="fc-rows">
-                        <div class="fc-row"><span class="fc-lbl">实证</span><div>面对敌方（幻影长矛手、石鳞剑士、马格纳斯、齐天大圣、暗影萨满），在逆风压力下务实做出了【微光披风】提升团队容错率。</div></div>
-                        <div class="fc-row"><span class="fc-lbl">价值</span><div>2000 金档救人装配件极其平滑，能在逆风团战救下核心一次即可直接打赢翻盘团。</div></div>
-                        <div class="fc-row"><span class="fc-lbl">保持</span><div>注意做出救人装后站在核心身后施法距离内，确保敌方先手瞬间能第一时间给上。</div></div>
-                      </div>
-                    </div>
-                    
               </div>
               <div>
-                <div class="col-section-head"><i class="dot dot-amber"></i>关键失误因果链与下把微习惯 <span>Top 3 / 6</span></div>
+                <div class="col-section-head"><i class="dot dot-amber"></i>核心短板摘要 <span>Top 2 / 6</span></div>
                 
                     <div class="finding-card is-weakness">
                       <div class="fc-head">
@@ -962,25 +915,12 @@
                       <div class="fc-drill"><span>下把微习惯</span>团战开打前默念：看不见敌方跳刀位绝不露头站在兵线上，永远让3号位走在我前面一个身位。</div>
                     </div>
                     
-                    <div class="finding-card is-weakness">
-                      <div class="fc-head">
-                        <span class="fc-tag tag-amber">团战生存</span>
-                        <strong>【全局胜负手拐点 15:00–18:00】3 分钟内团队经济断崖下跌 -5851 金</strong>
-                      </div>
-                      <div class="fc-rows">
-                        <div class="fc-row"><span class="fc-lbl">实证</span><div>团队经济差从 -6411 骤变至 -12262（期间关键事件：15:45 摧毁己方下路一塔；17:05 摧毁己方中路二塔；17:55 摧毁己方上路二塔；18:00 摧毁敌方下路一塔；你在此窗口内阵亡 2 次，买活 0 次）。</div></div>
-                        <div class="fc-row"><span class="fc-lbl">归因</span><div>经济断崖通常源于“掉人后未果断放外塔/肉山，陆续赶去少打多连环送并丢掉地图核心目标”。</div></div>
-                        <div class="fc-row"><span class="fc-lbl">解法</span><div>【反事实决策复盘】当队友已被抓先减员时，4 号位最优解不是冲上去陪葬守必掉的塔，而是立刻去另一路用技能断掉兵线（让敌方赢团也推不了高地/二塔），把损失止血在一波击杀内！</div></div>
-                      </div>
-                      
-                    </div>
-                    
               </div>
             </div>
             
             <div class="dossier-footer-bar">
-              <span>本局完整档案含 <b>6</b> 项优势 · <b>6</b> 项因果复盘 · <b>14</b> 波团战 · <b>12</b> 次阵亡五维审计 · <b>2</b> 颗假眼追踪</span>
-              <a href="./matches/match_9163978230.html" class="footer-jump-link">阅读完整六阶段单局报告 →</a>
+              <span>独立精讲报告含：<b>① 双方阵容博弈与取胜纲领</b> · <b>② 全场 5 阶段「应做 vs 实做」时间轴</b> · <b>③ 5 段逐秒（MM:SS）操作显微镜</b> · <b>④ 终局总结面板</b></span>
+              <a href="./matches/match_9163978230.html" class="footer-jump-link">进入四章完整深度复盘页 →</a>
             </div>
             
           </div>
@@ -988,7 +928,6 @@
         
         <article class="match-dossier-card is-win " data-result="win">
           <div class="md-summary-grid" onclick="toggleMatchCard(this)" role="button" tabindex="0">
-            <!-- Col 1: Hero Portrait & Match Identity -->
             <div class="md-col-hero">
               <div class="portrait-wrap">
                 <img src="./assets/heroes/dark_willow.png" alt="邪影芳灵" class="hero-portrait-img" loading="lazy"/>
@@ -998,6 +937,7 @@
                 <div class="hm-row1">
                   <strong class="hm-name">邪影芳灵</strong>
                   <span class="res-pill pill-win">胜利</span>
+                  <span class="tier-tag">评级 A-</span>
                   <span class="hm-dur">24.6m</span>
                 </div>
                 <div class="hm-archetype">对黑联赛高光压制范本</div>
@@ -1005,7 +945,6 @@
               </div>
             </div>
 
-            <!-- Col 2: Tabular KDA & 5v5 Hero Mini-Avatars -->
             <div class="md-col-kda">
               <div class="kda-numbers">
                 <span>4</span><i>/</i><span>3</span><i>/</i><span>11</span>
@@ -1015,7 +954,6 @@
               <div class="lineup-avatars"><div class="la-team"><img src="./assets/hero_icons/phantom_assassin.png" alt="幻影刺客" title="幻影刺客" class="mini-hicon" loading="lazy"/><img src="./assets/hero_icons/skeleton_king.png" alt="冥魂大帝" title="冥魂大帝" class="mini-hicon" loading="lazy"/><img src="./assets/hero_icons/dark_willow.png" alt="邪影芳灵" title="邪影芳灵" class="mini-hicon is-me" loading="lazy"/><img src="./assets/hero_icons/shadow_demon.png" alt="暗影恶魔" title="暗影恶魔" class="mini-hicon" loading="lazy"/><img src="./assets/hero_icons/sand_king.png" alt="沙王" title="沙王" class="mini-hicon" loading="lazy"/></div><span class="la-vs">VS</span><div class="la-team"><img src="./assets/hero_icons/puck.png" alt="帕克" title="帕克" class="mini-hicon" loading="lazy"/><img src="./assets/hero_icons/luna.png" alt="露娜" title="露娜" class="mini-hicon" loading="lazy"/><img src="./assets/hero_icons/witch_doctor.png" alt="巫医" title="巫医" class="mini-hicon" loading="lazy"/><img src="./assets/hero_icons/ancient_apparition.png" alt="远古冰魄" title="远古冰魄" class="mini-hicon" loading="lazy"/><img src="./assets/hero_icons/abaddon.png" alt="亚巴顿" title="亚巴顿" class="mini-hicon" loading="lazy"/></div></div>
             </div>
 
-            <!-- Col 3: 7-Phase Mini Progress Bars + Clean 2-Line Executive Takeaway -->
             <div class="md-col-scores">
               <div class="pbar-grid"><div class="pbar-item sb-mid"><div class="pbar-top"><span>对线</span><strong>72</strong></div><div class="pbar-track"><div class="pbar-fill" style="width:72%"></div></div></div><div class="pbar-item sb-mid"><div class="pbar-top"><span>游走</span><strong>79</strong></div><div class="pbar-track"><div class="pbar-fill" style="width:79%"></div></div></div><div class="pbar-item sb-hi"><div class="pbar-top"><span>顺风</span><strong>90</strong></div><div class="pbar-track"><div class="pbar-fill" style="width:90%"></div></div></div><div class="pbar-item sb-mid"><div class="pbar-top"><span>均势</span><strong>78</strong></div><div class="pbar-track"><div class="pbar-fill" style="width:78%"></div></div></div><div class="pbar-item sb-mid"><div class="pbar-top"><span>逆风</span><strong>70</strong></div><div class="pbar-track"><div class="pbar-fill" style="width:70%"></div></div></div><div class="pbar-item sb-mid"><div class="pbar-top"><span>视野</span><strong>72</strong></div><div class="pbar-track"><div class="pbar-fill" style="width:72%"></div></div></div><div class="pbar-item sb-mid"><div class="pbar-top"><span>团战</span><strong>72</strong></div><div class="pbar-track"><div class="pbar-fill" style="width:72%"></div></div></div></div>
               <div class="digest-lines">
@@ -1024,7 +962,6 @@
               </div>
             </div>
 
-            <!-- Col 4: Actions -->
             <div class="md-col-actions">
               <button type="button" class="btn-expand-toggle">展开 ▾</button>
               <a href="./matches/match_9159731022.html" class="btn-jump" onclick="event.stopPropagation()">完整复盘 ↗</a>
@@ -1032,6 +969,12 @@
           </div>
 
           <div class="rv-expand-body">
+            
+            <div class="exec-narrative-preview">
+              <div><span class="enp-lbl">阵容剧本兑现</span> ✅【成功兑现阵容赢面】在 24.6 分钟对局中顶住敌方威胁并把握住了中后期关键团战转化。</div>
+              <div><span class="enp-lbl">终局总结定性</span> 本局（24.6分钟胜利 · 综合评级 A-）你在 4 号位【邪影芳灵】上交出 4/3/11（参战率 45.5%），成功兑现了阵容的前中期节奏与地图资源控制，是团队顺利滚起雪球拿下比赛的关键齿轮。</div>
+            </div>
+            
             
             <div class="bento-visual-grid">
               <div class="bento-panel map-bento">
@@ -1165,7 +1108,7 @@
             
             <div class="dual-findings-grid">
               <div>
-                <div class="col-section-head"><i class="dot dot-emerald"></i>值得继续保持的高光表现 <span>Top 3 / 8</span></div>
+                <div class="col-section-head"><i class="dot dot-emerald"></i>核心亮点摘要 <span>Top 2 / 8</span></div>
                 
                     <div class="finding-card is-strength">
                       <div class="fc-head">
@@ -1191,21 +1134,9 @@
                       </div>
                     </div>
                     
-                    <div class="finding-card is-strength">
-                      <div class="fc-head">
-                        <span class="fc-tag tag-emerald">游走节点</span>
-                        <strong>7 分钟首颗智慧神符（经验节点）精准拿下</strong>
-                      </div>
-                      <div class="fc-rows">
-                        <div class="fc-row"><span class="fc-lbl">实证</span><div>第一波 7:00 智慧神符成功收入囊中（由你在 07:39 亲自控下）；14 分钟智慧神符状态：已拿下。</div></div>
-                        <div class="fc-row"><span class="fc-lbl">价值</span><div>7 分钟经验符决定 4 号位能否在 7:30 第一时间跳到 6 级学出大招（如小花仙恐吓、墨客缚魂），直接决定 8 分钟河道符团战的胜负。</div></div>
-                        <div class="fc-row"><span class="fc-lbl">保持</span><div>继续保持 06:45 提前清线往经验神龛落位的节奏，顺风甚至可配合3号位直接入侵抢敌方7分钟经验符。</div></div>
-                      </div>
-                    </div>
-                    
               </div>
               <div>
-                <div class="col-section-head"><i class="dot dot-amber"></i>关键失误因果链与下把微习惯 <span>Top 3 / 4</span></div>
+                <div class="col-section-head"><i class="dot dot-amber"></i>核心短板摘要 <span>Top 2 / 4</span></div>
                 
                     <div class="finding-card is-weakness">
                       <div class="fc-head">
@@ -1233,25 +1164,12 @@
                       <div class="fc-drill"><span>下把微习惯</span>05:45 必往河道符点靠一步帮中单控 6:00 第一波功能符。</div>
                     </div>
                     
-                    <div class="finding-card is-weakness">
-                      <div class="fc-head">
-                        <span class="fc-tag tag-amber">对线博弈</span>
-                        <strong>前 3 分钟缺少野点封野/反封野真眼博弈</strong>
-                      </div>
-                      <div class="fc-rows">
-                        <div class="fc-row"><span class="fc-lbl">实证</span><div>前 3:30 未检测到在边路大小野区落真眼（前8分钟补给购买 3 件）。</div></div>
-                        <div class="fc-row"><span class="fc-lbl">归因</span><div>未封敌方小野会让敌方5号位在 1:15 / 2:15 自由拉野消兵 → 兵线长期停在敌方一塔前，你和3号位不得不越河道吃经验，极易被绕后击杀。</div></div>
-                        <div class="fc-row"><span class="fc-lbl">解法</span><div>若 00:40 在敌方小野刷新框边缘树林藏一颗封野真眼（或肉身卡 01:00 第一波野），前 3 分钟兵线态势会主动很多。</div></div>
-                      </div>
-                      <div class="fc-drill"><span>下把微习惯</span>出门固定买 1 颗真眼 + 血腥榴弹，00:45 准时封死敌方优势路小野或抢开己方大野。</div>
-                    </div>
-                    
               </div>
             </div>
             
             <div class="dossier-footer-bar">
-              <span>本局完整档案含 <b>8</b> 项优势 · <b>4</b> 项因果复盘 · <b>8</b> 波团战 · <b>3</b> 次阵亡五维审计 · <b>5</b> 颗假眼追踪</span>
-              <a href="./matches/match_9159731022.html" class="footer-jump-link">阅读完整六阶段单局报告 →</a>
+              <span>独立精讲报告含：<b>① 双方阵容博弈与取胜纲领</b> · <b>② 全场 5 阶段「应做 vs 实做」时间轴</b> · <b>③ 5 段逐秒（MM:SS）操作显微镜</b> · <b>④ 终局总结面板</b></span>
+              <a href="./matches/match_9159731022.html" class="footer-jump-link">进入四章完整深度复盘页 →</a>
             </div>
             
           </div>
@@ -1259,7 +1177,6 @@
         
         <article class="match-dossier-card is-win " data-result="win">
           <div class="md-summary-grid" onclick="toggleMatchCard(this)" role="button" tabindex="0">
-            <!-- Col 1: Hero Portrait & Match Identity -->
             <div class="md-col-hero">
               <div class="portrait-wrap">
                 <img src="./assets/heroes/windrunner.png" alt="风行者" class="hero-portrait-img" loading="lazy"/>
@@ -1269,6 +1186,7 @@
                 <div class="hm-row1">
                   <strong class="hm-name">风行者</strong>
                   <span class="res-pill pill-win">胜利</span>
+                  <span class="tier-tag">评级 A-</span>
                   <span class="hm-dur">42.6m</span>
                 </div>
                 <div class="hm-archetype">标杆英雄【风行者】实战对标</div>
@@ -1276,7 +1194,6 @@
               </div>
             </div>
 
-            <!-- Col 2: Tabular KDA & 5v5 Hero Mini-Avatars -->
             <div class="md-col-kda">
               <div class="kda-numbers">
                 <span>9</span><i>/</i><span class='bad'>11</span><i>/</i><span>23</span>
@@ -1286,7 +1203,6 @@
               <div class="lineup-avatars"><div class="la-team"><img src="./assets/hero_icons/windrunner.png" alt="风行者" title="风行者" class="mini-hicon is-me" loading="lazy"/><img src="./assets/hero_icons/sand_king.png" alt="沙王" title="沙王" class="mini-hicon" loading="lazy"/><img src="./assets/hero_icons/nyx_assassin.png" alt="司夜刺客" title="司夜刺客" class="mini-hicon" loading="lazy"/><img src="./assets/hero_icons/magnataur.png" alt="马格纳斯" title="马格纳斯" class="mini-hicon" loading="lazy"/><img src="./assets/hero_icons/faceless_void.png" alt="虚空假面" title="虚空假面" class="mini-hicon" loading="lazy"/></div><span class="la-vs">VS</span><div class="la-team"><img src="./assets/hero_icons/lich.png" alt="巫妖" title="巫妖" class="mini-hicon" loading="lazy"/><img src="./assets/hero_icons/monkey_king.png" alt="齐天大圣" title="齐天大圣" class="mini-hicon" loading="lazy"/><img src="./assets/hero_icons/zuus.png" alt="宙斯" title="宙斯" class="mini-hicon" loading="lazy"/><img src="./assets/hero_icons/pudge.png" alt="帕吉" title="帕吉" class="mini-hicon" loading="lazy"/><img src="./assets/hero_icons/lycan.png" alt="狼人" title="狼人" class="mini-hicon" loading="lazy"/></div></div>
             </div>
 
-            <!-- Col 3: 7-Phase Mini Progress Bars + Clean 2-Line Executive Takeaway -->
             <div class="md-col-scores">
               <div class="pbar-grid"><div class="pbar-item sb-hi"><div class="pbar-top"><span>对线</span><strong>83</strong></div><div class="pbar-track"><div class="pbar-fill" style="width:83%"></div></div></div><div class="pbar-item sb-mid"><div class="pbar-top"><span>游走</span><strong>79</strong></div><div class="pbar-track"><div class="pbar-fill" style="width:79%"></div></div></div><div class="pbar-item sb-hi"><div class="pbar-top"><span>顺风</span><strong>90</strong></div><div class="pbar-track"><div class="pbar-fill" style="width:90%"></div></div></div><div class="pbar-item sb-hi"><div class="pbar-top"><span>均势</span><strong>81</strong></div><div class="pbar-track"><div class="pbar-fill" style="width:81%"></div></div></div><div class="pbar-item sb-mid"><div class="pbar-top"><span>逆风</span><strong>70</strong></div><div class="pbar-track"><div class="pbar-fill" style="width:70%"></div></div></div><div class="pbar-item sb-hi"><div class="pbar-top"><span>视野</span><strong>80</strong></div><div class="pbar-track"><div class="pbar-fill" style="width:80%"></div></div></div><div class="pbar-item sb-lo"><div class="pbar-top"><span>团战</span><strong>40</strong></div><div class="pbar-track"><div class="pbar-fill" style="width:40%"></div></div></div></div>
               <div class="digest-lines">
@@ -1295,7 +1211,6 @@
               </div>
             </div>
 
-            <!-- Col 4: Actions -->
             <div class="md-col-actions">
               <button type="button" class="btn-expand-toggle">展开 ▾</button>
               <a href="./matches/match_9166128761.html" class="btn-jump" onclick="event.stopPropagation()">完整复盘 ↗</a>
@@ -1303,6 +1218,12 @@
           </div>
 
           <div class="rv-expand-body">
+            
+            <div class="exec-narrative-preview">
+              <div><span class="enp-lbl">阵容剧本兑现</span> ✅【成功兑现阵容赢面】在 42.6 分钟对局中顶住敌方威胁并把握住了中后期关键团战转化。</div>
+              <div><span class="enp-lbl">终局总结定性</span> 本局（42.6分钟胜利 · 综合评级 A-）你在 4 号位【风行者】上交出 9/11/23（参战率 66.7%），成功兑现了阵容的前中期节奏与地图资源控制，是团队顺利滚起雪球拿下比赛的关键齿轮。</div>
+            </div>
+            
             
             <div class="bento-visual-grid">
               <div class="bento-panel map-bento">
@@ -1436,7 +1357,7 @@
             
             <div class="dual-findings-grid">
               <div>
-                <div class="col-section-head"><i class="dot dot-emerald"></i>值得继续保持的高光表现 <span>Top 3 / 10</span></div>
+                <div class="col-section-head"><i class="dot dot-emerald"></i>核心亮点摘要 <span>Top 2 / 10</span></div>
                 
                     <div class="finding-card is-strength">
                       <div class="fc-head">
@@ -1462,21 +1383,9 @@
                       </div>
                     </div>
                     
-                    <div class="finding-card is-strength">
-                      <div class="fc-head">
-                        <span class="fc-tag tag-emerald">游走节点</span>
-                        <strong>7 分钟首颗智慧神符（经验节点）精准拿下</strong>
-                      </div>
-                      <div class="fc-rows">
-                        <div class="fc-row"><span class="fc-lbl">实证</span><div>第一波 7:00 智慧神符成功收入囊中（由你在 07:08 亲自控下）；14 分钟智慧神符状态：已拿下。</div></div>
-                        <div class="fc-row"><span class="fc-lbl">价值</span><div>7 分钟经验符决定 4 号位能否在 7:30 第一时间跳到 6 级学出大招（如小花仙恐吓、墨客缚魂），直接决定 8 分钟河道符团战的胜负。</div></div>
-                        <div class="fc-row"><span class="fc-lbl">保持</span><div>继续保持 06:45 提前清线往经验神龛落位的节奏，顺风甚至可配合3号位直接入侵抢敌方7分钟经验符。</div></div>
-                      </div>
-                    </div>
-                    
               </div>
               <div>
-                <div class="col-section-head"><i class="dot dot-amber"></i>关键失误因果链与下把微习惯 <span>Top 3 / 6</span></div>
+                <div class="col-section-head"><i class="dot dot-amber"></i>核心短板摘要 <span>Top 2 / 6</span></div>
                 
                     <div class="finding-card is-weakness">
                       <div class="fc-head">
@@ -1504,25 +1413,12 @@
                       <div class="fc-drill"><span>下把微习惯</span>中期带危险线严格遵守“只放一个远技能清一波就进树林回撤，绝不贪第二波露头补刀”。</div>
                     </div>
                     
-                    <div class="finding-card is-weakness">
-                      <div class="fc-head">
-                        <span class="fc-tag tag-amber">团战生存</span>
-                        <strong>【全局胜负手拐点 24:00–27:00】3 分钟内团队经济断崖下跌 -7283 金</strong>
-                      </div>
-                      <div class="fc-rows">
-                        <div class="fc-row"><span class="fc-lbl">实证</span><div>团队经济差从 +5127 骤变至 -2156（期间关键事件：25:40 摧毁己方上路一塔；26:09 摧毁己方上路二塔；你在此窗口内阵亡 1 次，买活 0 次）。</div></div>
-                        <div class="fc-row"><span class="fc-lbl">归因</span><div>经济断崖通常源于“掉人后未果断放外塔/肉山，陆续赶去少打多连环送并丢掉地图核心目标”。</div></div>
-                        <div class="fc-row"><span class="fc-lbl">解法</span><div>【反事实决策复盘】当队友已被抓先减员时，4 号位最优解不是冲上去陪葬守必掉的塔，而是立刻去另一路用技能断掉兵线（让敌方赢团也推不了高地/二塔），把损失止血在一波击杀内！</div></div>
-                      </div>
-                      
-                    </div>
-                    
               </div>
             </div>
             
             <div class="dossier-footer-bar">
-              <span>本局完整档案含 <b>10</b> 项优势 · <b>6</b> 项因果复盘 · <b>14</b> 波团战 · <b>11</b> 次阵亡五维审计 · <b>8</b> 颗假眼追踪</span>
-              <a href="./matches/match_9166128761.html" class="footer-jump-link">阅读完整六阶段单局报告 →</a>
+              <span>独立精讲报告含：<b>① 双方阵容博弈与取胜纲领</b> · <b>② 全场 6 阶段「应做 vs 实做」时间轴</b> · <b>③ 5 段逐秒（MM:SS）操作显微镜</b> · <b>④ 终局总结面板</b></span>
+              <a href="./matches/match_9166128761.html" class="footer-jump-link">进入四章完整深度复盘页 →</a>
             </div>
             
           </div>
@@ -1880,7 +1776,7 @@
     <div class="surface-card">
       <h3>历史周期快照归档</h3>
       <div class="table-scroll">
-        <table><thead><tr><th>快照标识</th><th>记录时间</th><th>样本数</th><th>总胜率</th><th>4号位胜率</th><th>场均死</th><th>参战率</th><th>首件核心装</th></tr></thead><tbody><tr><td><code>2026-12-25_baseline_60g</code></td><td>2026-12-25 13:17</td><td>60</td><td><b>56.7%</b></td><td class='good'>61.3%</td><td>9.23</td><td>68.0%</td><td>17.9m</td></tr><tr><td><code>2026-12-26_v2_deep_60g</code></td><td>2026-12-26 13:15</td><td>60</td><td><b>56.7%</b></td><td class='good'>61.3%</td><td>9.23</td><td>68.0%</td><td>17.6m</td></tr></tbody></table>
+        <table><thead><tr><th>快照标识</th><th>记录时间</th><th>样本数</th><th>总胜率</th><th>4号位胜率</th><th>场均死</th><th>参战率</th><th>首件核心装</th></tr></thead><tbody><tr><td><code>2026-12-25_baseline_60g</code></td><td>2026-12-25 13:17</td><td>60</td><td><b>56.7%</b></td><td class='good'>61.3%</td><td>9.23</td><td>68.0%</td><td>17.9m</td></tr><tr><td><code>2026-12-26_v2_deep_60g</code></td><td>2026-12-26 13:15</td><td>60</td><td><b>56.7%</b></td><td class='good'>61.3%</td><td>9.23</td><td>68.0%</td><td>17.6m</td></tr><tr><td><code>2026-12-29_v3_narrative_60g</code></td><td>2026-12-29 13:23</td><td>60</td><td><b>56.7%</b></td><td class='good'>61.3%</td><td>9.23</td><td>68.0%</td><td>17.6m</td></tr></tbody></table>
       </div>
     </div>
   </div>

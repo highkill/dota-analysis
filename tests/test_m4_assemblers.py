@@ -82,11 +82,19 @@ class TestModule4Assemblers(unittest.TestCase):
             md_content = Path(paths["md"]).read_text(encoding="utf-8")
             html_content = Path(paths["html"]).read_text(encoding="utf-8")
             self.assertTrue((Path(tmp) / "assets" / "dota_map_740.webp").exists())
+            self.assertIn("第一章：双方阵容博弈与我方制胜纲领", md_content)
+            self.assertIn("第二章：全时段「应做 vs 实做」时间轴复盘", md_content)
+            self.assertIn("第三章：重点时段逐秒（MM:SS）操作显微镜", md_content)
+            self.assertIn("第四章：本局终极复盘总结", md_content)
             self.assertIn("做得好的地方", md_content)
             self.assertIn("逐波大团战完整过程审计", md_content)
             self.assertIn("每次阵亡五维环境审计", md_content)
             self.assertIn("minimap-svg", html_content)
             self.assertIn("../assets/dota_map_740.webp", html_content)
+            self.assertIn("ch1-draft", html_content)
+            self.assertIn("ch2-timeline", html_content)
+            self.assertIn("ch3-micro", html_content)
+            self.assertIn("ch4-summary", html_content)
 
     def test_generated_reports_have_zero_broken_local_assets(self) -> None:
         import re
