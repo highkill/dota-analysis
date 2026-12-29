@@ -43,6 +43,10 @@
     "allowed_lobby_types": [0, 1, 2, 7, 9],
     "allowed_game_modes": [1, 2, 3, 4, 5, 16, 22],
     "excluded_game_modes": [7, 9, 11, 13, 15, 18, 19, 20, 21, 23],
+    "excluded_match_ids": [9175860392],
+    "excluded_match_notes": {
+      "9175860392": "2026-12-29 00:37 邪影芳灵路人争吵无效局（用户指定忽略）"
+    },
     "min_duration_seconds": 600,
     "include_party": true,
     "include_inhouse_league": true

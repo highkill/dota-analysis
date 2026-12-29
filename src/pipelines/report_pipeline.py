@@ -77,19 +77,24 @@ class PeriodicReportPipeline:
         4) Benchmark Pos-4 hero win/even battle
         """
         bench_ids = {int(h["hero_id"]) for h in self.cfg.get("benchmark_heroes", [])}
+        recent_ids = {int(m["match_id"]) for m in matches[:12]}
         parsed_pool = [m for m in matches if m.get("is_parsed")]
         pool = parsed_pool if len(parsed_pool) >= 3 else matches
 
         chosen: List[Tuple[str, int]] = []
         used: set[int] = set()
 
-        # 1. Painful loss (parsed, pos 4/5, long or high KP)
+        # 1. Painful loss (prioritize recent 12 games first, then benchmark hero, then duration)
         losses_good_kp = [
             m for m in pool
-            if not m.get("win") and m.get("detected_role") in (4, 5) and (m.get("kill_participation") or 0) >= 0.50
+            if not m.get("win") and m.get("detected_role") in (4, 5) and (m.get("kill_participation") or 0) >= 0.48
         ]
         losses_good_kp.sort(
-            key=lambda m: ((1 if m["hero_id"] in bench_ids else 0), m.get("duration", 0)),
+            key=lambda m: (
+                (1 if int(m["match_id"]) in recent_ids else 0),
+                (1 if m["hero_id"] in bench_ids else 0),
+                m.get("duration", 0),
+            ),
             reverse=True,
         )
         if losses_good_kp:
@@ -97,13 +102,19 @@ class PeriodicReportPipeline:
             chosen.append(("均势/长局惜败深度复盘", int(m0["match_id"])))
             used.add(int(m0["match_id"]))
 
-        # 2. High-pressure laning / deficit loss on benchmark hero
+        # 2. High-pressure laning / deficit loss (prioritize recent 12 games & distinct hero if possible)
+        first_loss_hero = next((x["hero_id"] for x in matches if int(x["match_id"]) in used), -1)
         def_losses = [
             m for m in pool
             if not m.get("win") and int(m["match_id"]) not in used and (m.get("deaths") or 0) >= 8
         ]
         def_losses.sort(
-            key=lambda m: ((2 if m["hero_id"] in bench_ids else 0), (m.get("deaths_before_10") or 0) * 3 + (m.get("deaths") or 0)),
+            key=lambda m: (
+                (1 if int(m["match_id"]) in recent_ids else 0),
+                (1 if m["hero_id"] != first_loss_hero else 0),
+                (2 if m["hero_id"] in bench_ids else 0),
+                (m.get("deaths_before_10") or 0) * 3 + (m.get("deaths") or 0),
+            ),
             reverse=True,
         )
         if def_losses:
@@ -111,7 +122,7 @@ class PeriodicReportPipeline:
             chosen.append(("对线高压与逆风止损专场", int(m1["match_id"])))
             used.add(int(m1["match_id"]))
 
-        # 3. In-house / Pro League high-discipline win
+        # 3. In-house / Pro League high-discipline win (newest first)
         league_wins = [
             m for m in pool
             if m.get("win") and int(m["match_id"]) not in used and m.get("queue_category") == "inhouse_league"
@@ -121,19 +132,28 @@ class PeriodicReportPipeline:
             chosen.append(("对黑联赛高光压制范本", int(m2["match_id"])))
             used.add(int(m2["match_id"]))
 
-        # 4. Distinct benchmark hero showcase (e.g. Windranger / Grimstroke / Hoodwink)
+        # 4. Recent Benchmark Pos-4 hero win showcase
         seen_heroes = {
             next((x["hero_id"] for x in matches if int(x["match_id"]) == mid), -1)
             for _, mid in chosen
         }
-        for m in pool:
-            if len(chosen) >= max_count:
-                break
-            mid = int(m["match_id"])
-            if mid not in used and m["hero_id"] in bench_ids and m["hero_id"] not in seen_heroes:
-                chosen.append((f"标杆英雄【{m.get('hero_cn_name')}】实战对标", mid))
-                used.add(mid)
-                seen_heroes.add(m["hero_id"])
+        bench_wins = [
+            m for m in pool
+            if int(m["match_id"]) not in used and m["hero_id"] in bench_ids and m.get("win")
+        ]
+        bench_wins.sort(
+            key=lambda m: (
+                (1 if int(m["match_id"]) in recent_ids else 0),
+                (1 if m["hero_id"] not in seen_heroes else 0),
+                m.get("start_time", 0),
+            ),
+            reverse=True,
+        )
+        if bench_wins and len(chosen) < max_count:
+            bw = bench_wins[0]
+            chosen.append((f"标杆英雄【{bw.get('hero_cn_name')}】获胜实战对标", int(bw["match_id"])))
+            used.add(int(bw["match_id"]))
+            seen_heroes.add(bw["hero_id"])
 
         for m in pool:
             if len(chosen) >= max_count:
@@ -152,6 +172,10 @@ class PeriodicReportPipeline:
         reset_goals: bool = False,
         with_dem_on_featured: bool = False,
     ) -> Dict[str, str]:
+        excl_ids = {int(x) for x in self.cfg.get("match_filter", {}).get("excluded_match_ids", []) if x}
+        if excl_ids:
+            self.repo.sqlite.delete_matches(excl_ids)
+
         # Ensure local tactical metrics are materialized for existing raw matches
         tactical_existing = self.repo.get_tactical_metrics()
         if not tactical_existing:

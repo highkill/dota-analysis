@@ -82,6 +82,12 @@ def _unit_name_cn(raw_name: str, npc_to_cn: Dict[str, str]) -> str:
     low = raw_name.lower()
     if "flagbearer" in low:
         return "夜魇旗手小兵" if "badguys" in low else "天辉旗手小兵"
+    if "siege" in low:
+        return "夜魇攻城车" if "badguys" in low else "天辉攻城车"
+    if "beastmaster_hawk" in low or low.endswith("_hawk"):
+        return "兽王战鹰"
+    if "beastmaster_boar" in low or low.endswith("_boar"):
+        return "兽王豪猪"
     if "creep_badguys" in low:
         return "夜魇线上小兵"
     if "creep_goodguys" in low:

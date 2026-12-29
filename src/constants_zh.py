@@ -175,6 +175,9 @@ ITEM_CN_NAMES = {
     "dust": "显影之尘(粉)",
     "ward_observer": "侦查守卫(假眼)",
     "ward_sentry": "岗哨守卫(真眼)",
+    "roshans_banner": "肉山战旗",
+    "cheese": "奶酪",
+    "refresher_shard": "刷新球碎片",
     # Neutrals
     "pogo_stick": "杂技玩具",
     "safety_bubble": "安全泡泡",

@@ -166,6 +166,36 @@ ABILITY_CN_NAMES: Dict[str, str] = {
     "tidehunter_gush": "巨浪",
     "tidehunter_anchor_smash": "锚击",
     "tidehunter_ravage": "毁灭(潮汐大)",
+    "rubick_telekinesis_land": "隔空取物落点",
+    "telekinesis_land": "隔空取物落点",
+    "necrolyte_death_pulse": "死亡脉冲",
+    "death_pulse": "死亡脉冲",
+    "clinkz_searing_arrows": "灼热之箭",
+    "searing_arrows": "灼热之箭",
+    "templar_assassin_meld": "隐匿(折光破隐)",
+    "assassin_meld": "隐匿(折光破隐)",
+    "templar_assassin_psi_blades": "灵能之刃",
+    "psi_blades": "灵能之刃",
+    "oracle_purifying_flames": "涤罪之焰",
+    "purifying_flames": "涤罪之焰",
+    "ogre_magi_ignite": "引燃",
+    "magi_ignite": "引燃",
+    "axe_culling_blade": "淘汰之刃(斩)",
+    "culling_blade": "淘汰之刃(斩)",
+    "techies_suicide": "爆破起飞(自爆)",
+    "techies_land_mines": "感应地雷",
+    "land_mines": "感应地雷",
+    "juggernaut_blade_fury": "剑刃风暴",
+    "blade_fury": "剑刃风暴",
+    "juggernaut_omni_slash": "无敌斩",
+    "omni_slash": "无敌斩",
+    "arc_warden_spark_wraith": "闪光幽魂",
+    "spark_wraith": "闪光幽魂",
+    "arc_warden_flux": "乱流",
+    "warden_flux": "乱流",
+    "modifier_black_king_bar_immune": "黑皇杖魔免(BKB)",
+    "black_king_bar_immune": "黑皇杖魔免(BKB)",
+    "bar_immune": "黑皇杖魔免(BKB)",
 }
 
 # Explicit high-precision overrides for frequently encountered heroes:
@@ -215,6 +245,8 @@ def get_ability_cn(ability_key: str) -> str:
     for prefix in ("npc_dota_hero_", "item_", "modifier_"):
         if cleaned.startswith(prefix):
             cleaned = cleaned[len(prefix):]
+    if cleaned in ABILITY_CN_NAMES:
+        return ABILITY_CN_NAMES[cleaned]
     # Strip leading hero slug if present (e.g. "dark_willow_bramble_maze" -> "bramble_maze")
     parts = cleaned.split("_")
     if len(parts) >= 3:

@@ -26,6 +26,14 @@ class TestDotaAnalysisCore(unittest.TestCase):
         self.assertTrue(is_valid_competitive_match({"game_mode": 2, "lobby_type": 1, "duration": 2500})[0])
         self.assertTrue(is_valid_competitive_match({"game_mode": 2, "lobby_type": 2, "duration": 2600})[0])
 
+        # Exclude manually blacklisted noisy match IDs
+        ok_excl, reason_excl = is_valid_competitive_match(
+            {"match_id": 9175860392, "game_mode": 22, "lobby_type": 7, "duration": 1620},
+            excluded_match_ids={9175860392},
+        )
+        self.assertFalse(ok_excl)
+        self.assertIn("excluded_match_id:9175860392", reason_excl)
+
     def test_queue_classification(self) -> None:
         self.assertEqual(classify_queue_category(7, 22, 1, 0)[0], "solo_ranked")
         self.assertEqual(classify_queue_category(7, 22, 3, 0)[0], "party_ranked")

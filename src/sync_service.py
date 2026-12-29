@@ -91,8 +91,16 @@ def build_constants_context(client: OpenDotaClient) -> Dict[str, Any]:
     }
 
 
-def is_valid_competitive_match(m: Dict[str, Any], min_duration: int = 600) -> tuple[bool, str]:
-    """Filter out RPG, events, turbo, bots, and early remake games (<10 min)."""
+def is_valid_competitive_match(
+    m: Dict[str, Any],
+    min_duration: int = 600,
+    excluded_match_ids: Optional[set[int]] = None,
+) -> tuple[bool, str]:
+    """Filter out manually excluded matches, RPG, events, turbo, bots, and early remake games (<10 min)."""
+    mid = m.get("match_id")
+    if excluded_match_ids and mid is not None and int(mid) in excluded_match_ids:
+        return False, f"excluded_match_id:{mid}"
+
     gm = m.get("game_mode")
     lt = m.get("lobby_type")
     dur = m.get("duration") or 0
@@ -119,7 +127,13 @@ def sync_player_data(
 
     account_id = int(profile_cfg["account_id"])
     lookback = target_count or int(profile_cfg.get("initial_lookback_matches", 60))
-    min_dur = int(profile_cfg.get("match_filter", {}).get("min_duration_seconds", 600))
+    m_filter = profile_cfg.get("match_filter", {})
+    min_dur = int(m_filter.get("min_duration_seconds", 600))
+    excl_ids = {int(x) for x in m_filter.get("excluded_match_ids", []) if x}
+    if excl_ids:
+        purged = storage.delete_matches(excl_ids)
+        if purged:
+            print(f"      已从本地数据库清理用户指定忽略对局 {purged} 场: {sorted(excl_ids)}")
 
     print(f"[1/5] 正在加载 Dota 2 最新版本常量表 (Patches / Heroes / Items / Facets)...")
     constants_ctx = build_constants_context(client)
@@ -141,7 +155,7 @@ def sync_player_data(
     valid_summaries: List[Dict[str, Any]] = []
     skipped_reasons: Counter[str] = Counter()
     for m in raw_matches:
-        ok, reason = is_valid_competitive_match(m, min_duration=min_dur)
+        ok, reason = is_valid_competitive_match(m, min_duration=min_dur, excluded_match_ids=excl_ids)
         if ok:
             valid_summaries.append(m)
             if len(valid_summaries) >= lookback:
@@ -202,6 +216,9 @@ def request_and_refresh_recent_parses(
     client = client or OpenDotaClient()
     storage = storage or DotaStorage()
     account_id = int(profile_cfg["account_id"])
+    excl_ids = {int(x) for x in profile_cfg.get("match_filter", {}).get("excluded_match_ids", []) if x}
+    if excl_ids:
+        storage.delete_matches(excl_ids)
     constants_ctx = build_constants_context(client)
 
     matches = storage.get_matches()

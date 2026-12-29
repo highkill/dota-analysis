@@ -94,7 +94,8 @@ class V2ReportAssembler:
                 avatar_url = (praw.get("profile") or {}).get("avatarfull", "")
             except Exception:
                 avatar_url = ""
-        am.prewarm_batch(hero_ids=h_ids, hero_cns=h_cns, item_keys=i_keys, rank_tiers=(61, 71), avatar_url=avatar_url)
+        cur_rt = int(player_meta.get("rank_tier") or 61)
+        am.prewarm_batch(hero_ids=h_ids, hero_cns=h_cns, item_keys=i_keys, rank_tiers=(cur_rt, 61, 71), avatar_url=avatar_url)
 
         date_str = datetime.now(tz=CST).strftime("%Y%m%d")
         html_path = self.reports_dir / f"dashboard_{date_str}.html"
@@ -347,8 +348,17 @@ class V2ReportAssembler:
         chart_kp = _build_rolling_line_svg(rolling_series, "rolling_kp", "参战率趋势", target_line=63.0, color="#4f46e5", unit="%")
         chart_core = _build_rolling_line_svg(rolling_series, "rolling_first_core_min", "首件核心装时间 (越早越好)", target_line=15.5, color="#8b5cf6", unit="m")
 
+        cur_rt = int(player_meta.get("rank_tier") or 61)
+        rank_tier_names = {
+            61: "万古流芳 1", 62: "万古流芳 2", 63: "万古流芳 3", 64: "万古流芳 4", 65: "万古流芳 5",
+            71: "超凡入圣 1", 72: "超凡入圣 2", 73: "超凡入圣 3", 74: "超凡入圣 4", 75: "超凡入圣 5",
+        }
+        cur_rank_disp = rank_tier_names.get(cur_rt, profile_cfg.get("rank_name", "万古流芳 1"))
+        if cur_rt > 61:
+            cur_rank_disp = f"{cur_rank_disp} (已晋升↑)"
+
         av_src = am.avatar_href(avatar_url, rel_prefix="./assets")
-        cur_medal, cur_star = am.rank_medal_hrefs(61, rel_prefix="./assets")
+        cur_medal, cur_star = am.rank_medal_hrefs(cur_rt, rel_prefix="./assets")
         tgt_medal, _ = am.rank_medal_hrefs(71, rel_prefix="./assets")
 
         avatar_html = (
@@ -615,7 +625,7 @@ class V2ReportAssembler:
         <div class="profile-title-row">
           <h1>{_esc(player_meta.get('persona_name'))}</h1>
           <span class="rank-journey">
-            {medal_cur_html} {_esc(profile_cfg.get('rank_name'))}
+            {medal_cur_html} {_esc(cur_rank_disp)}
             <span style="color:#94a3b8">→</span>
             {medal_tgt_html} {_esc(profile_cfg.get('target_rank_name'))}
           </span>

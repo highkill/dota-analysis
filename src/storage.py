@@ -564,6 +564,23 @@ class DotaStorage:
             rows = conn.execute("SELECT match_id, is_parsed FROM matches").fetchall()
         return {int(r["match_id"]) for r in rows}
 
+    def delete_matches(self, match_ids: List[int] | set[int]) -> int:
+        ids = [int(x) for x in match_ids if x]
+        if not ids:
+            return 0
+        q_marks = ", ".join("?" for _ in ids)
+        deleted = 0
+        with self._connect() as conn:
+            cur = conn.execute(f"DELETE FROM matches WHERE match_id IN ({q_marks})", ids)
+            deleted = cur.rowcount
+            for extra_tbl in ("match_tactical_metrics", "pinned_matches"):
+                tbl_exists = conn.execute(
+                    "SELECT name FROM sqlite_master WHERE type='table' AND name=?", (extra_tbl,)
+                ).fetchone()
+                if tbl_exists:
+                    conn.execute(f"DELETE FROM {extra_tbl} WHERE match_id IN ({q_marks})", ids)
+        return deleted
+
     def save_snapshot(self, snap: Dict[str, Any]) -> None:
         cols = list(snap.keys())
         placeholders = ", ".join(f":{c}" for c in cols)
