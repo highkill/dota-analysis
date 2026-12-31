@@ -202,6 +202,7 @@ class TestModule3Strategies(unittest.TestCase):
         self.assertGreaterEqual(len(rep.chapter_evaluations), 5)
         self.assertTrue(any(c.rating_tier == "DEVIATED" for c in rep.chapter_evaluations))
         self.assertGreaterEqual(len(rep.micro_evaluations), 3)
+        self.assertTrue(any("敌方关键技能与道具" in m.team_exchange_note for m in rep.micro_evaluations))
         self.assertIsNotNone(rep.closing_summary)
         self.assertIn(rep.closing_summary.overall_grade, ("S", "A", "A-", "B+", "B", "C"))
         self.assertGreaterEqual(len(rep.closing_summary.top_2_next_game_mandates), 1)

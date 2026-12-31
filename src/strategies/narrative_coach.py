@@ -324,6 +324,22 @@ class NarrativeCoachSynthesizer:
                 uniq_it = "、".join(list(dict.fromkeys(mw.my_items_used_cn))[:4])
                 highlights.append(f"主动装备响应积极：交火中按出了【{uniq_it}】参与救人/续航。")
 
+            for fu in mw.ally_initiations_followed_up:
+                highlights.append(f"团队先手控制链衔接紧凑：{fu}，未给敌方开出BKB/逃生技能的反应缝隙。")
+
+            if mw.enemy_saves_or_bkbs_triggered:
+                en_save_s = "；".join(mw.enemy_saves_or_bkbs_triggered[:2])
+                if not mw.player_died and mw.gold_swing >= 0:
+                    highlights.append(f"成功拉扯度过敌方关键魔免/救人强势帧（{en_save_s}），待其状态结束后完成反收割。")
+                elif mw.gold_swing < 0 or mw.player_died:
+                    flaws.append(
+                        f"敌方关键道具/救人技能博弈提醒（{en_save_s}）：看到敌方亮起 BKB/全能大/神谕大/冰箱时，4 号位应立刻停手留第二套控制并借树林微光/推推拉扯拖过其持续时间，切忌在其无敌帧内硬换。"
+                    )
+
+            ally_ex_s = "、".join(mw.ally_key_actions_summary) if mw.ally_key_actions_summary else "常规普攻/无关键大招道具"
+            enemy_ex_s = "、".join(mw.enemy_key_actions_summary) if mw.enemy_key_actions_summary else "常规普攻/无关键大招道具"
+            exchange_note = f"友军关键技能与道具：{ally_ex_s} ｜ 敌方关键技能与道具：{enemy_ex_s}"
+
             if mw.stood_ahead_of_frontline or mw.died_first:
                 flaws.append(
                     "开团站位越界导致首死减员：4 号位在敌方关键跳刀/先手未露头前绝不能站兵线正面，应藏在侧翼树林比 3 号位靠后一个身位（700~900码）。"
@@ -367,6 +383,7 @@ class NarrativeCoachSynthesizer:
                     verdict_tier=v_tier,
                     verdict_badge=v_badge,
                     positioning_audit=pos_audit,
+                    team_exchange_note=exchange_note,
                     operation_highlights=highlights,
                     operation_flaws_and_fixes=flaws,
                 )

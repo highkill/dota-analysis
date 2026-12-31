@@ -89,6 +89,7 @@ class MicroCoachEvaluation:
     verdict_tier: str = "MIXED"         # EFFECTIVE / MIXED / DEVIATED
     verdict_badge: str = "操作有得有失"
     positioning_audit: str = ""
+    team_exchange_note: str = ""
     operation_highlights: List[str] = field(default_factory=list)
     operation_flaws_and_fixes: List[str] = field(default_factory=list)
 

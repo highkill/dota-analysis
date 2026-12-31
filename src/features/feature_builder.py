@@ -23,10 +23,12 @@ from src.features.entities import (
     PowerSpikeWindow,
     RotationTimeline,
     TeamfightEpisode,
+    TowerStatus,
     TurningPointEpisode,
     WardLifecycle,
 )
 from src.features.map_geometry import (
+    STANDARD_742_TOWERS,
     classify_map_zone,
     grid_distance,
     is_enemy_high_ground,
@@ -333,6 +335,7 @@ class FeatureBuilder:
         feature_bundle.wards = self._build_wards(
             me, npc_to_id, get_adv_at_sec, get_t1_status_at_sec, all_team_smokes
         )
+        feature_bundle.towers = self._build_towers(bundle, me, npc_to_id)
         feature_bundle.minute_slices = self._build_minute_slices(
             bundle, me, teammates, our_gold_adv_by_min, get_t1_status_at_sec, feature_bundle.wards
         )
@@ -368,6 +371,71 @@ class FeatureBuilder:
             bundle, me, teammates, enemies, feature_bundle, get_adv_at_sec
         )
         return feature_bundle
+
+    def _build_towers(
+        self,
+        bundle: RawMatchBundle,
+        me: RawPlayerRecord,
+        npc_to_id: Dict[str, int],
+    ) -> List[TowerStatus]:
+        """Construct all 22 towers with ground-truth coordinates (snapped to .dem if present) and exact fall timestamps."""
+        kill_by_key: Dict[str, List[Tuple[int, str]]] = {}
+        for obj in bundle.objectives:
+            if str(obj.get("type") or "") != "building_kill":
+                continue
+            okey = str(obj.get("key") or "")
+            if "tower" not in okey:
+                continue
+            ot = int(obj.get("time") or 0)
+            unit_raw = str(obj.get("unit") or "")
+            killer_cn = _npc_to_cn(unit_raw, npc_to_id) if unit_raw.startswith("npc_dota_hero_") else ("反补/小兵" if unit_raw else "")
+            kill_by_key.setdefault(okey, []).append((ot, killer_cn))
+
+        for k_list in kill_by_key.values():
+            k_list.sort(key=lambda item: item[0])
+
+        t4_rad_kills = list(kill_by_key.get("npc_dota_goodguys_tower4", []))
+        t4_dire_kills = list(kill_by_key.get("npc_dota_badguys_tower4", []))
+
+        towers_out: List[TowerStatus] = []
+        for c_key, is_rad_tw, tier, short_cn, std_x, std_y in STANDARD_742_TOWERS:
+            tx, ty = std_x, std_y
+            if bundle.dem_towers:
+                expected_team = 2 if is_rad_tw else 3
+                same_team = [
+                    dt for dt in bundle.dem_towers
+                    if int(dt.get("team", 0)) == expected_team and dt.get("x") is not None and dt.get("y") is not None
+                ]
+                if same_team:
+                    closest = min(same_team, key=lambda dt: grid_distance(std_x, std_y, float(dt["x"]), float(dt["y"])))
+                    if grid_distance(std_x, std_y, float(closest["x"]), float(closest["y"])) <= 3.5:
+                        tx, ty = round(float(closest["x"]), 2), round(float(closest["y"]), 2)
+
+            d_sec: Optional[int] = None
+            d_by = ""
+            if c_key in kill_by_key and kill_by_key[c_key]:
+                d_sec, d_by = kill_by_key[c_key][0]
+            elif tier == 4:
+                pool = t4_rad_kills if is_rad_tw else t4_dire_kills
+                if pool:
+                    d_sec, d_by = pool.pop(0)
+
+            is_ally_tw = (is_rad_tw == me.is_radiant)
+            side_prefix = "己方" if is_ally_tw else "敌方"
+            towers_out.append(
+                TowerStatus(
+                    key=c_key,
+                    is_radiant_tower=is_rad_tw,
+                    is_ally=is_ally_tw,
+                    tier=tier,
+                    name_cn=f"{side_prefix}{short_cn}",
+                    x=tx,
+                    y=ty,
+                    destroyed_sec=d_sec,
+                    destroyed_by_cn=d_by,
+                )
+            )
+        return towers_out
 
     def _collect_my_deaths(
         self,

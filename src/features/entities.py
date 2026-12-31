@@ -242,16 +242,32 @@ class TimelineChapter:
 
 
 @dataclass
+class TowerStatus:
+    """Building lifecycle status for all 22 towers (alive vs destroyed timestamp & killer)."""
+    key: str
+    is_radiant_tower: bool
+    is_ally: bool
+    tier: int
+    name_cn: str
+    x: float
+    y: float
+    destroyed_sec: Optional[int] = None
+    destroyed_by_cn: str = ""
+
+
+@dataclass
 class MicroActionStep:
     """Single second-stamped event inside a Laning Skirmish or Key Teamfight microscope."""
     time_sec: int
     actor_is_self: bool
     actor_cn: str
-    badge: str                          # 施法 / 物品 / 控制 / 承伤 / 击杀 / 破雾 / 阵亡
+    badge: str                          # 施法 / 物品 / 友军技能 / 友军道具 / 敌方技能 / 敌方道具 / 受控 / 承伤 / 击杀 / 破雾 / 阵亡
     description_cn: str
     vitals_note: str = ""               # e.g. "HP 480/670 · MP 210"
     is_warning: bool = False
     is_highlight: bool = False
+    actor_team: str = "self"            # self / ally / enemy
+    involves_me: bool = True
 
 
 @dataclass
@@ -281,6 +297,10 @@ class MicroSequenceWindow:
     died_first: bool = False
     damage_dealt: int = 0
     damage_taken: int = 0
+    ally_key_actions_summary: List[str] = field(default_factory=list)
+    enemy_key_actions_summary: List[str] = field(default_factory=list)
+    ally_initiations_followed_up: List[str] = field(default_factory=list)
+    enemy_saves_or_bkbs_triggered: List[str] = field(default_factory=list)
     steps: List[MicroActionStep] = field(default_factory=list)
     replay_payload: Optional[Dict[str, Any]] = None
 
@@ -352,6 +372,7 @@ class MatchFeatureBundle:
     teamfights: List[TeamfightEpisode] = field(default_factory=list)
     deaths_list: List[DeathContext] = field(default_factory=list)
     wards: List[WardLifecycle] = field(default_factory=list)
+    towers: List[TowerStatus] = field(default_factory=list)
     power_spikes: List[PowerSpikeWindow] = field(default_factory=list)
     turning_points: List[TurningPointEpisode] = field(default_factory=list)
 
@@ -387,6 +408,10 @@ class MatchFeatureBundle:
         copy_d["wards"] = [
             x if isinstance(x, WardLifecycle) else WardLifecycle(**x)
             for x in (copy_d.get("wards") or [])
+        ]
+        copy_d["towers"] = [
+            x if isinstance(x, TowerStatus) else TowerStatus(**x)
+            for x in (copy_d.get("towers") or [])
         ]
         copy_d["power_spikes"] = [
             x if isinstance(x, PowerSpikeWindow) else PowerSpikeWindow(**x)

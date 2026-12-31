@@ -13,12 +13,17 @@ from src.features.entities import (
     RotationTimeline,
     TeamfightEpisode,
     TimelineChapter,
+    TowerStatus,
     TurningPointEpisode,
     WardLifecycle,
 )
 from src.features.feature_builder import FeatureBuilder
 from src.features.hero_tactical_db import HeroTacticalDB, get_ability_cn
 from src.features.map_geometry import (
+    MAP_GRID_MAX,
+    MAP_GRID_MIN,
+    MAP_GRID_SPAN,
+    STANDARD_742_TOWERS,
     classify_map_zone,
     grid_distance,
     is_enemy_high_ground,
@@ -42,8 +47,13 @@ __all__ = [
     "RotationTimeline",
     "TeamfightEpisode",
     "TimelineChapter",
+    "TowerStatus",
     "TurningPointEpisode",
     "WardLifecycle",
+    "MAP_GRID_MAX",
+    "MAP_GRID_MIN",
+    "MAP_GRID_SPAN",
+    "STANDARD_742_TOWERS",
     "classify_map_zone",
     "get_ability_cn",
     "grid_distance",

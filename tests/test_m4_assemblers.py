@@ -67,13 +67,17 @@ class TestModule4Assemblers(unittest.TestCase):
         self.assertIn("<svg", svg_map)
         self.assertIn("dota_map_740.webp", svg_map)
         self.assertIn("假眼", svg_map)
+        self.assertIn("mlayer-tower", svg_map)
+        self.assertIn("塔(22)", svg_map)
+        self.assertIn("告破", svg_map)
         self.assertIn("openMapLightbox", svg_map)
 
-        # Verify per-chapter tactical minimap rendering + click-to-zoom lightbox trigger
+        # Verify per-chapter tactical minimap rendering + 3-state towers + click-to-zoom lightbox trigger
         self.assertGreaterEqual(len(fb.timeline_chapters), 5)
         ch_svg = render_chapter_minimap_svg(fb, fb.timeline_chapters[0])
         self.assertIn("ch-minimap-widget", ch_svg)
         self.assertIn(f"{fb.match_id}-ch1", ch_svg)
+        self.assertIn("mlayer-tower", ch_svg)
         self.assertIn("mlayer-heat", ch_svg)
         self.assertIn("mlayer-ka", ch_svg)
         self.assertIn("mlayer-vision", ch_svg)
@@ -116,6 +120,11 @@ class TestModule4Assemblers(unittest.TestCase):
                 self.assertIn("openCombatTheater", html_content)
                 self.assertIn("cr-theater-modal", html_content)
                 self.assertIn("seekCombatPlayer", html_content)
+                self.assertIn("toggleCombatAttacks", html_content)
+                self.assertIn("resetCombatView", html_content)
+                self.assertIn("mc-exchange-bar", html_content)
+                self.assertIn("filterMicroFeed", html_content)
+                self.assertIn("敌我关键技能/道具交换账单", md_content)
             self.assertIn("ch4-summary", html_content)
 
     def test_generated_reports_have_zero_broken_local_assets(self) -> None:

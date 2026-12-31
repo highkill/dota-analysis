@@ -33,7 +33,7 @@ import java.util.function.Predicate;
 
 public class TraceMain {
 
-    private static final int SCHEMA_VERSION = 3;
+    private static final int SCHEMA_VERSION = 4;
 
     private static final String SINGLETON_CLASSES =
             "CDOTAGamerulesProxy|CDOTA_PlayerResource|CDOTA_DataDire|CDOTA_DataRadiant";
@@ -45,7 +45,7 @@ public class TraceMain {
                  "CDOTA_PlayerResource",
                  "CDOTA_DataDire",
                  "CDOTA_DataRadiant" -> true;
-            default -> n.startsWith("CDOTA_Unit_Hero_");
+            default -> n.startsWith("CDOTA_Unit_Hero_") || n.startsWith("CDOTA_BaseNPC_Tower");
         };
     };
 
@@ -80,8 +80,11 @@ public class TraceMain {
     private final Map<Integer, int[]> latestVitalsBySlot = new HashMap<>(); // [hp, maxHp, mana, maxMana, level]
 
     // Output structures
+    private final Set<Entity> towerEntities = new LinkedHashSet<>();
     private final Map<String, List<Map<String, Object>>> tickPositions = new LinkedHashMap<>();
     private final Map<String, List<int[]>> combatSubTicks = new LinkedHashMap<>();
+    private final List<Map<String, Object>> demTowers = new ArrayList<>();
+    private boolean towersCaptured = false;
     private final List<Map<String, Object>> demLaneEvents = new ArrayList<>();
     private final List<Map<String, Object>> demCombatEvents = new ArrayList<>();
     private final Map<String, Map<String, Object>> damageBurstBuckets = new LinkedHashMap<>();
@@ -98,6 +101,16 @@ public class TraceMain {
     public void onSingletonDeleted(Context ctx, Entity e) {
         if (gameRulesProxy == e) gameRulesProxy = null;
         if (playerResource == e) playerResource = null;
+    }
+
+    @OnEntityCreated(classPattern = "CDOTA_BaseNPC_Tower.*")
+    public void onTowerCreated(Context ctx, Entity e) {
+        towerEntities.add(e);
+    }
+
+    @OnEntityDeleted(classPattern = "CDOTA_BaseNPC_Tower.*")
+    public void onTowerDeleted(Context ctx, Entity e) {
+        towerEntities.remove(e);
     }
 
     @OnMessage(CNETMsg_Tick.class)
@@ -190,20 +203,26 @@ public class TraceMain {
 
         if (!init || postGame || gameStartTime == 0) return;
 
+        // Unified monotonic 4Hz clock axis: eliminates 0.5s Math.round phase-shift jitter between 1s and 0.25s frames
         float clockFl = rawTimeFl - gameStartTimeFl;
-        int quarterIdx = Math.round(clockFl * 4.0f);
+        int quarterIdx = (int) Math.floor(clockFl * 4.0f);
         if (quarterIdx < -300 || quarterIdx <= lastRecordedQuarter) return;
         lastRecordedQuarter = quarterIdx;
 
-        int clockSec = rawTime - gameStartTime;
-        boolean recordFullSecond = (clockSec >= -75 && clockSec > lastRecordedClockSec);
+        int clockSec = Math.floorDiv(quarterIdx, 4);
+        boolean isExactSecond = (quarterIdx % 4 == 0);
+        boolean recordFullSecond = isExactSecond && (clockSec >= -75 && clockSec > lastRecordedClockSec);
         if (recordFullSecond) {
             lastRecordedClockSec = clockSec;
         }
 
-        List<Map<String, Object>> snaps = recordFullSecond ? new ArrayList<>(10) : null;
-        List<int[]> subSnaps = (!recordFullSecond && (quarterIdx % 4 != 0)) ? new ArrayList<>(10) : null;
         Entities entities = ctx.getProcessor(Entities.class);
+        if (!towersCaptured && clockSec >= 1) {
+            captureInitialTowers(ctx, entities);
+        }
+
+        List<Map<String, Object>> snaps = recordFullSecond ? new ArrayList<>(10) : null;
+        List<int[]> subSnaps = (!recordFullSecond && !isExactSecond) ? new ArrayList<>(10) : null;
         for (int slot = 0; slot < 10; slot++) {
             int vIdx = validIndices[slot];
             Integer heroId = prop(playerResource, "m_vecPlayerTeamData.%i.m_nSelectedHeroID", vIdx);
@@ -257,13 +276,58 @@ public class TraceMain {
                 snaps.add(m);
             } else if (subSnaps != null) {
                 int hpPct = isAlive ? Math.max(1, Math.min(100, Math.round(hpVal * 100.0f / maxHpVal))) : 0;
-                subSnaps.add(new int[]{slot, Math.round(x * 10.0f), Math.round(y * 10.0f), hpPct, isAlive ? 1 : 0});
+                // Store x*100, y*100 (0.01 grid cell = ~1.28 Dota units precision!)
+                subSnaps.add(new int[]{slot, Math.round(x * 100.0f), Math.round(y * 100.0f), hpPct, isAlive ? 1 : 0});
             }
         }
         if (snaps != null && !snaps.isEmpty()) {
             tickPositions.put(String.valueOf(clockSec), snaps);
         } else if (subSnaps != null && !subSnaps.isEmpty() && hasEnemyProximity24Cells(subSnaps)) {
             combatSubTicks.put(String.valueOf(quarterIdx), subSnaps);
+        }
+    }
+
+    private void captureInitialTowers(Context ctx, Entities entities) {
+        try {
+            skadistats.clarity.processor.stringtables.StringTables stProc =
+                    ctx.getProcessor(skadistats.clarity.processor.stringtables.StringTables.class);
+            skadistats.clarity.model.StringTable entityNames =
+                    stProc != null ? stProc.forName("EntityNames") : null;
+
+            List<Map<String, Object>> found = new ArrayList<>();
+            for (Entity te : towerEntities) {
+                Integer team = prop(te, "m_iTeamNum", null);
+                if (team == null || (team != 2 && team != 3)) continue;
+                Integer cx = prop(te, "CBodyComponent.m_cellX", null);
+                Integer cy = prop(te, "CBodyComponent.m_cellY", null);
+                Float vx = prop(te, "CBodyComponent.m_vecX", null);
+                Float vy = prop(te, "CBodyComponent.m_vecY", null);
+                Float x = preciseCoord(cx, vx);
+                Float y = preciseCoord(cy, vy);
+                if (x == null || y == null) continue;
+
+                String eName = "";
+                Integer nameIdx = prop(te, "m_pEntity.m_nameStringableIndex", null);
+                if (entityNames != null && nameIdx != null && nameIdx >= 0) {
+                    try {
+                        String rawN = entityNames.getNameByIndex(nameIdx);
+                        if (rawN != null) eName = rawN;
+                    } catch (Exception ignored) {
+                    }
+                }
+                Map<String, Object> tm = new LinkedHashMap<>();
+                tm.put("team", team); // 2 = Radiant, 3 = Dire
+                tm.put("key", eName);
+                tm.put("x", x);
+                tm.put("y", y);
+                found.add(tm);
+            }
+            if (found.size() >= 18) {
+                demTowers.clear();
+                demTowers.addAll(found);
+                towersCaptured = true;
+            }
+        } catch (Exception ignored) {
         }
     }
 
@@ -275,9 +339,9 @@ public class TraceMain {
             for (int j = 0; j < subSnaps.size(); j++) {
                 int[] b = subSnaps.get(j);
                 if (b[0] < 5 || b[4] == 0) continue;
-                int dx10 = a[1] - b[1];
-                int dy10 = a[2] - b[2];
-                if (dx10 * dx10 + dy10 * dy10 <= 57600) {
+                long dx100 = a[1] - b[1];
+                long dy100 = a[2] - b[2];
+                if (dx100 * dx100 + dy100 * dy100 <= 5760000L) {
                     return true;
                 }
             }
@@ -434,12 +498,31 @@ public class TraceMain {
             if (ctype != DOTA_COMBATLOG_TYPES.DOTA_COMBATLOG_DAMAGE) return;
             if (atk == null || tgt == null) return;
 
-            // E1. Hero-vs-Hero Damage (aggregated into 3-second micro-windows per source ability/attack)
+            // E1. Hero-vs-Hero Damage (per-hit basic attack projectiles + 3-second micro-bursts across full match)
             if (atk.startsWith("npc_dota_hero_") && tgt.startsWith("npc_dota_hero_") && !cle.isTargetIllusion()) {
                 int dmg = cle.getValue();
                 if (dmg > 0) {
-                    int bucket3s = Math.max(-25, clockSec / 3);
                     String srcName = (inf != null && !inf.isEmpty()) ? inf : "attack";
+                    Integer aSlot = heroNameToSlot.get(atk);
+                    Integer tSlot = heroNameToSlot.get(tgt);
+
+                    // Emit individual hero basic auto-attack projectile events (throttled at 180ms per pair)
+                    if (!cle.isAttackerIllusion() && ("attack".equals(srcName) || "dota_unknown".equals(srcName))
+                            && aSlot != null && tSlot != null) {
+                        String atkDedup = "aa_" + aSlot + "_" + tSlot + "_" + (timeMs / 180);
+                        if (dedupEventKeys.add(atkDedup)) {
+                            Map<String, Object> aaEv = new LinkedHashMap<>();
+                            aaEv.put("time_sec", clockSec);
+                            aaEv.put("time_ms", timeMs);
+                            aaEv.put("kind", "attack");
+                            aaEv.put("slot", aSlot);
+                            aaEv.put("target_slot", tSlot);
+                            aaEv.put("value", dmg);
+                            demCombatEvents.add(aaEv);
+                        }
+                    }
+
+                    int bucket3s = Math.max(-25, clockSec / 3);
                     String bKey = bucket3s + "|" + atk + "|" + tgt + "|" + srcName;
                     Map<String, Object> existing = damageBurstBuckets.get(bKey);
                     if (existing == null) {
@@ -447,8 +530,6 @@ public class TraceMain {
                         ev.put("time_sec", clockSec);
                         ev.put("time_ms", timeMs);
                         ev.put("kind", "damage");
-                        Integer aSlot = heroNameToSlot.get(atk);
-                        Integer tSlot = heroNameToSlot.get(tgt);
                         if (aSlot != null) ev.put("slot", aSlot);
                         if (tSlot != null) ev.put("target_slot", tSlot);
                         ev.put("attacker", atk);
@@ -576,6 +657,7 @@ public class TraceMain {
         root.put("sub_tick_count", processor.combatSubTicks.size());
         root.put("tick_positions", processor.tickPositions);
         root.put("combat_sub_ticks", processor.combatSubTicks);
+        root.put("dem_towers", processor.demTowers);
         root.put("dem_lane_events", processor.demLaneEvents);
         root.put("dem_combat_events", processor.demCombatEvents);
 

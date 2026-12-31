@@ -227,6 +227,8 @@ class DeepMatchReviewAssembler:
                     f"### 🔍 {mev.title} — {mev.outcome_label} ({icon} {mev.verdict_badge})",
                     f"- **开战前站位与状态检查**: {mev.positioning_audit}",
                 ])
+                if mev.team_exchange_note:
+                    lines.append(f"- **敌我关键技能/道具交换账单**: {mev.team_exchange_note}")
                 if mw.steps:
                     lines.append("- **逐秒操作流还原**:")
                     for st in mw.steps[:18]:
@@ -823,11 +825,26 @@ class DeepMatchReviewAssembler:
         step_rows = []
         for st in mw.steps:
             row_cls = "ms-row"
+            team = getattr(st, "actor_team", "self")
             if st.is_warning:
                 row_cls += " ms-warn"
             elif st.actor_is_self:
                 row_cls += " ms-self"
-            badge_cls = "msb-self" if st.actor_is_self else ("msb-warn" if st.is_warning else "msb-other")
+            elif team == "ally":
+                row_cls += " ms-ally"
+            elif team == "enemy":
+                row_cls += " ms-enemy"
+            if st.actor_is_self:
+                badge_cls = "msb-self"
+            elif st.is_warning:
+                badge_cls = "msb-warn"
+            elif team == "ally":
+                badge_cls = "msb-ally"
+            elif team == "enemy":
+                badge_cls = "msb-enemy"
+            else:
+                badge_cls = "msb-other"
+            me_flag = "1" if (st.actor_is_self or getattr(st, "involves_me", True)) else "0"
             vit_html = f'<span class="ms-vit">{_esc(st.vitals_note)}</span>' if st.vitals_note else ""
             actor_prefix = "你" if st.actor_is_self else st.actor_cn
             seek_attrs = (
@@ -836,7 +853,7 @@ class DeepMatchReviewAssembler:
                 else ""
             )
             step_rows.append(
-                f'<div class="{row_cls}"{seek_attrs}>'
+                f'<div class="{row_cls}" data-me="{me_flag}"{seek_attrs}>'
                 f'<span class="ms-time">{fmt_clock(st.time_sec)}</span>'
                 f'<span class="ms-badge {badge_cls}">{_esc(st.badge)}</span>'
                 f'<div class="ms-desc"><b>{_esc(actor_prefix)}</b> {_esc(st.description_cn)} {vit_html}</div>'
@@ -853,6 +870,17 @@ class DeepMatchReviewAssembler:
 
         hl_html = "".join(f'<div class="mc-bullet"><i class="dot dot-emerald"></i><div>{_esc(h)}</div></div>' for h in mev.operation_highlights) or '<div class="muted-note">无显著正向高光</div>'
         fl_html = "".join(f'<div class="mc-bullet"><i class="dot dot-amber"></i><div>{_esc(f)}</div></div>' for f in mev.operation_flaws_and_fixes) or '<div class="mc-bullet"><i class="dot dot-emerald"></i><div>本波操作干净利落，无明显微操失误！</div></div>'
+
+        exchange_html = ""
+        if mw.ally_key_actions_summary or mw.enemy_key_actions_summary:
+            ally_chips = "".join(f'<span class="ex-chip ex-ally">{_esc(a)}</span>' for a in mw.ally_key_actions_summary) or '<span class="ex-none">无关键大招/道具</span>'
+            enemy_chips = "".join(f'<span class="ex-chip ex-enemy">{_esc(e)}</span>' for e in mw.enemy_key_actions_summary) or '<span class="ex-none">无关键大招/道具</span>'
+            exchange_html = f"""
+          <div class="mc-exchange-bar">
+            <div class="ex-side"><span class="ex-lbl ex-lbl-ally">友军交出</span>{ally_chips}</div>
+            <div class="ex-side"><span class="ex-lbl ex-lbl-enemy">敌方交出</span>{enemy_chips}</div>
+          </div>
+            """
 
         kpi_strip_html = f"""
               <div class="mc-kpi-strip">
@@ -879,7 +907,13 @@ class DeepMatchReviewAssembler:
             </div>
             <div class="mc-coach-col">
               <div class="mc-feed-col" style="margin-bottom:11px;">
-                <div class="mc-subhead">逐秒操作序列（共 {len(mw.steps)} 帧 · 点击任意行立刻跳至该秒画面）</div>
+                <div class="mf-head">
+                  <div class="mc-subhead" style="margin:0;">全员逐秒关键序列（{len(mw.steps)} 条 · 点击跳帧）</div>
+                  <div class="mf-filter">
+                    <button type="button" class="mf-filter-btn active" onclick="filterMicroFeed(this,'all')">全部</button>
+                    <button type="button" class="mf-filter-btn" onclick="filterMicroFeed(this,'me')">与我相关</button>
+                  </div>
+                </div>
                 <div class="ms-feed" style="max-height:295px;">{''.join(step_rows)}</div>
               </div>
               <div class="mc-critique-box">
@@ -928,6 +962,7 @@ class DeepMatchReviewAssembler:
             <span class="pos-lbl">开战前站位审计</span>
             <div>{_esc(mev.positioning_audit)}</div>
           </div>
+          {exchange_html}
 
           <div class="{split_cls}">
             {split_inner}
@@ -1411,7 +1446,7 @@ function filterMapLayer(matchId, layer, btn) {
   };
 
   document.addEventListener('DOMContentLoaded', function() {
-    document.querySelectorAll('.ch-minimap-widget').forEach(function(widget) {
+    document.querySelectorAll('.minimap-widget').forEach(function(widget) {
       const tipBox = widget.querySelector('.ch-map-live-tip');
       if (!tipBox) return;
       const defaultTxt = tipBox.textContent;
@@ -1577,7 +1612,24 @@ STANDALONE_V3_NARRATIVE_CSS = """
   .msb-self { background:#e0e7ff; color:#3730a3; }
   .msb-warn { background:#ffe4e6; color:#be123c; }
   .msb-other { background:#e2e8f0; color:#475569; }
+  .msb-ally { background:#ccfbf1; color:#0f766e; }
+  .msb-enemy { background:#ffedd5; color:#c2410c; }
+  .ms-ally { border-left-color:#2dd4bf; }
+  .ms-enemy { border-left-color:#fb923c; }
   .ms-desc { color:#1e293b; line-height:1.45; }
+  .mf-head { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap; }
+  .mf-filter { display:flex; background:#f1f5f9; padding:2px; border-radius:7px; gap:2px; }
+  .mf-filter-btn { border:none; background:transparent; color:#64748b; font-size:11px; font-weight:600; padding:3px 8px; border-radius:5px; cursor:pointer; }
+  .mf-filter-btn.active { background:#ffffff; color:#0f172a; box-shadow:0 1px 2px rgba(15,23,42,0.08); }
+  .mc-exchange-bar { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:-4px 0 14px; }
+  .ex-side { background:#ffffff; border:1px solid #e5e9f0; border-radius:10px; padding:8px 11px; display:flex; flex-wrap:wrap; gap:5px; align-items:center; font-size:11.8px; }
+  .ex-lbl { font-size:10.5px; font-weight:800; padding:2px 7px; border-radius:5px; margin-right:2px; }
+  .ex-lbl-ally { background:#ccfbf1; color:#0f766e; }
+  .ex-lbl-enemy { background:#ffedd5; color:#c2410c; }
+  .ex-chip { padding:2px 7px; border-radius:5px; font-weight:600; }
+  .ex-ally { background:#f0fdfa; color:#115e59; border:1px solid #99f6e4; }
+  .ex-enemy { background:#fff7ed; color:#9a3412; border:1px solid #fed7aa; }
+  .ex-none { color:#94a3b8; }
   .ms-vit { font-size:11px; color:#64748b; margin-left:4px; font-family:ui-monospace,SFMono-Regular,Consolas,monospace; }
 
   .mc-kpi-strip { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-bottom:12px; }
@@ -1611,7 +1663,7 @@ STANDALONE_V3_NARRATIVE_CSS = """
   .table-sec-title { margin:16px 0 10px; font-size:14px; color:#0f172a; }
 
   @media (max-width:980px) {
-    .draft-grid-2, .tl-body-with-map, .tl-top-pair, .mc-split, .closing-top-banner { grid-template-columns:1fr; }
+    .draft-grid-2, .tl-body-with-map, .tl-top-pair, .mc-split, .mc-exchange-bar, .closing-top-banner { grid-template-columns:1fr; }
     .grade-crest { width:100%; height:auto; padding:12px; flex-direction:row; gap:14px; }
   }
 """
@@ -1810,6 +1862,9 @@ SHARED_V2_REVIEW_CSS = """
   .lg-deward { background:#f43f5e; }
   .lg-sen { background:#38bdf8; border-radius:2px; transform:rotate(45deg); width:7px; height:7px; }
   .lg-death { background:#0f172a; border:1.5px solid #fb7185; }
+  .lg-tw-alive { background:#10b981; border:1px solid #ffffff; border-radius:2px; box-shadow:0 0 0 1px #f43f5e; }
+  .lg-tw-burst { background:#f97316; border:1.5px solid #fbbf24; border-radius:2px; }
+  .lg-tw-dead { background:#1e293b; border:1px dashed #94a3b8; border-radius:2px; }
 
   .line-svg { width:100%; height:auto; display:block; }
   .chart-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; flex-wrap:wrap; gap:8px; }

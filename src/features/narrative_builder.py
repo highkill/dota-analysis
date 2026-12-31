@@ -21,7 +21,12 @@ from src.features.entities import (
     TimelineChapter,
 )
 from src.features.hero_tactical_db import HeroTacticalDB, get_ability_cn
-from src.features.map_geometry import classify_map_zone, grid_distance
+from src.features.map_geometry import (
+    MAP_GRID_MAX,
+    MAP_GRID_MIN,
+    classify_map_zone,
+    grid_distance,
+)
 from src.ingestion.models import RawMatchBundle, RawPlayerRecord
 
 MAJOR_ALLY_ULTS = {
@@ -36,6 +41,69 @@ MAJOR_ALLY_ULTS = {
     "enigma_black_hole",
     "mars_arena_of_blood",
     "monkey_king_wukongs_command",
+    "treant_overgrowth",
+    "queenofpain_sonic_wave",
+    "razor_eye_of_the_storm",
+    "beastmaster_primal_roar",
+    "axe_berserkers_call",
+    "juggernaut_omni_slash",
+    "spectre_haunt",
+    "disruptor_static_storm",
+    "silencer_global_silence",
+    "winter_wyvern_winters_curse",
+    "omniknight_guardian_angel",
+    "oracle_false_promise",
+    "necrolyte_reapers_scythe",
+    "primal_beast_pulverize",
+}
+
+HIGH_IMPACT_ABILITY_KEYWORDS = (
+    "reverse_polarity", "echo_slam", "chronosphere", "time_zone", "ravage",
+    "epicenter", "requiem", "dream_coil", "black_hole", "arena_of_blood",
+    "wukongs_command", "overgrowth", "sonic_wave", "eye_of_the_storm",
+    "time_lapse", "reapers_scythe", "guardian_angel", "martyr", "false_promise",
+    "fates_edict", "primal_roar", "berserkers_call", "culling_blade",
+    "omni_slash", "blade_fury", "healing_ward", "haunt", "shadow_step",
+    "pulverize", "onslaught", "tempest_double", "magnetic_field", "suicide",
+    "global_silence", "static_storm", "glimpse", "winters_curse", "cold_embrace",
+    "disruption", "demonic_purge", "borrowed_time", "aphotic_shield", "doom",
+    "hookshot", "ghostship", "stampede", "hoof_stomp", "finger_of_death",
+    "mass_serpent_ward", "shackles", "voodoo", "impale", "burrowstrike",
+    "fissure", "telekinesis", "spell_steal", "hellfire_blast", "storm_bolt",
+    "dragon_tail", "elder_dragon_form", "avalanche", "toss", "meat_hook",
+    "dismember", "spear", "pounce", "shadow_dance", "sinister_gaze",
+    "chain_frost", "frost_shield", "static_link", "living_armor", "purification",
+)
+
+ALLY_INITIATION_KEYWORDS = (
+    "reverse_polarity", "echo_slam", "chronosphere", "ravage", "burrowstrike",
+    "fissure", "arena_of_blood", "overgrowth", "primal_roar", "berserkers_call",
+    "avalanche", "toss", "dragon_tail", "hoof_stomp", "storm_bolt", "hellfire_blast",
+    "impale", "voodoo", "shackles", "sinister_gaze", "meat_hook", "dismember",
+    "hookshot", "spear", "telekinesis", "dream_coil",
+)
+
+NOISY_OR_TOGGLE_SPELLS = {
+    "ability_lamp_use", "ability_capture", "ability_pluck_famango",
+    "rubick_telekinesis_land", "hoodwink_sharpshooter_release",
+    "templar_assassin_trap", "pudge_rot", "witch_doctor_voodoo_restoration",
+    "clinkz_searing_arrows", "drow_ranger_frost_arrows", "viper_poison_attack",
+    "huskar_burning_spear", "silencer_glaives_of_wisdom", "jakiro_liquid_fire",
+    "jakiro_liquid_frost", "kunkka_tidebringer", "medusa_mana_shield",
+    "morphling_morph_agi", "morphling_morph_str", "leshrac_pulse_nova",
+}
+
+KEY_TACTICAL_ITEMS = {
+    "blink", "overwhelming_blink", "swift_blink", "arcane_blink",
+    "black_king_bar", "glimmer_cape", "force_staff", "hurricane_pike",
+    "ghost", "ethereal_blade", "cyclone", "wind_waker", "lotus_orb",
+    "sheepstick", "orchid", "bloodthorn", "abyssal_blade", "heavens_halberd",
+    "harpoon", "aeon_disk", "pipe", "mekansm", "guardian_greaves",
+    "crimson_guard", "solar_crest", "pavise", "consecrated_wraps",
+    "essence_distiller", "spirit_vessel", "urn_of_shadows",
+    "satanic", "refresher", "manta", "shivas_guard", "nullifier",
+    "blade_mail", "silver_edge", "invis_sword", "smoke_of_deceit", "dust",
+    "cheese", "roshans_banner",
 }
 
 IMMUNE_OR_BAD_TARGET_MODS = (
@@ -950,8 +1018,8 @@ class NarrativeFeatureExtractor:
                             if my_min_e + 1.2 < min(ally_min_dists):
                                 ahead_of_front = True
 
-        # 2. Parse second-by-second combat events in [start_sec, end_sec]
-        steps: List[MicroActionStep] = []
+        # 2. Parse second-by-second combat events in [start_sec, end_sec] (including ALL 10 heroes' key abilities & tactical items)
+        timed_steps: List[Tuple[int, MicroActionStep]] = []
         my_spells_cn: List[str] = []
         my_items_cn: List[str] = []
         my_items_keys_used: Set[str] = set()
@@ -963,6 +1031,13 @@ class NarrativeFeatureExtractor:
         died_first = tf_obj.player_died_first_on_team if tf_obj else False
         first_my_cast_sec: Optional[int] = None
 
+        ally_acts_by_hero: Dict[str, List[str]] = {}
+        enemy_acts_by_hero: Dict[str, List[str]] = {}
+        ally_inits_recent: List[Tuple[float, str, str]] = []  # (t_exact, ally_cn, ab_cn)
+        ally_followups: List[str] = []
+        enemy_saves_bkbs: List[str] = []
+        dedup_other_step: Set[Tuple[int, str, int]] = set()
+
         enemy_immune_until: Dict[str, Tuple[int, str]] = {}
 
         if bundle.dem_combat_events:
@@ -973,29 +1048,39 @@ class NarrativeFeatureExtractor:
             ]
             for ev in window_evs:
                 t = int(ev.get("time_sec", 0))
+                t_ms = int(ev["time_ms"]) if ev.get("time_ms") is not None else (t * 1000)
+                t_exact = t_ms / 1000.0
                 kind = ev.get("kind")
+                if kind == "attack":
+                    continue
+                src_slot = ev.get("slot")
+                dst_slot = ev.get("target_slot")
                 atk = str(ev.get("attacker", ""))
                 tgt = str(ev.get("target", ""))
                 atk_cn = _unit_name_cn(atk, npc_to_cn)
                 tgt_cn = _unit_name_cn(tgt, npc_to_cn)
-                is_me_actor = (ev.get("slot") == me.slot or atk == me.hero_npc)
-                is_me_target = (ev.get("target_slot") == me.slot or tgt == me.hero_npc)
+                is_me_actor = (src_slot == me.slot or atk == me.hero_npc)
+                is_me_target = (dst_slot == me.slot or tgt == me.hero_npc)
 
                 vit_s = ""
                 if is_me_actor and ev.get("hp") is not None and ev.get("max_hp"):
                     vit_s = f"HP {ev['hp']}/{ev['max_hp']} · MP {ev.get('mana', 0)}"
 
-                # Track enemy immunity / repel / cold embrace windows (~6s)
-                if kind == "modifier_add" and ev.get("slot") in enemy_slots:
+                # Track enemy immunity / repel / cold embrace / aeon disk windows (~6s)
+                if kind == "modifier_add" and src_slot in enemy_slots:
                     mod_name = str(ev.get("modifier", "")).lower()
                     for im_kw in IMMUNE_OR_BAD_TARGET_MODS:
                         if im_kw in mod_name:
-                            enemy_immune_until[tgt] = (t + 6, get_ability_cn(mod_name))
+                            im_cn = get_ability_cn(mod_name)
+                            enemy_immune_until[tgt] = (t + 6, im_cn)
+                            rec_s = f"{_fmt_mmss(t)} 敌方【{tgt_cn or slot_to_cn.get(int(src_slot), '敌方')}】开启/获得【{im_cn}】保护"
+                            if rec_s not in enemy_saves_bkbs:
+                                enemy_saves_bkbs.append(rec_s)
                             break
 
                 if kind == "ability":
                     ab_key = str(ev.get("ability", ""))
-                    if ab_key in ("ability_lamp_use", "ability_capture"):
+                    if ab_key in NOISY_OR_TOGGLE_SPELLS:
                         continue
                     ab_cn = get_ability_cn(ab_key)
                     if is_me_actor:
@@ -1014,93 +1099,185 @@ class NarrativeFeatureExtractor:
                             im_lbl = enemy_immune_until[tgt][1]
                             bad_frontline_casts.append(f"{_fmt_mmss(t)} 将【{ab_cn}】交给处于({im_lbl})保护下的【{tgt_cn}】")
                             extra_note = f" ⚠️ 目标正处于{im_lbl}状态!"
-                        desc = f"释放【{ab_cn}】" + (f" → 目标【{tgt_cn}】{extra_note}" if tgt_cn else "")
-                        steps.append(MicroActionStep(t, True, fb.hero_cn, "施法", desc, vit_s, is_warning=warn, is_highlight=not warn))
-                    elif ev.get("slot") in ally_slots and ab_key in MAJOR_ALLY_ULTS:
-                        steps.append(MicroActionStep(t, False, atk_cn, "队友大招", f"队友【{atk_cn}】释放关键先手【{ab_cn}】", "", False, True))
-                    elif is_me_target and ev.get("slot") in enemy_slots:
-                        steps.append(MicroActionStep(t, False, atk_cn, "敌方指向", f"敌方【{atk_cn}】对你施放【{ab_cn}】", "", True, False))
 
-                elif kind == "item" and is_me_actor:
+                        # Check if we followed up an ally's initiation within 2.5s!
+                        for init_t, init_ally, init_ab in reversed(ally_inits_recent):
+                            if 0.0 <= (t_exact - init_t) <= 2.5 and not warn:
+                                fu_txt = f"{_fmt_mmss(t)} 队友【{init_ally}】先手【{init_ab}】后，你在 {t_exact - init_t:.1f}s 内迅速衔接【{ab_cn}】"
+                                if len(ally_followups) < 2 and not any(init_ally in x for x in ally_followups):
+                                    ally_followups.append(fu_txt)
+                                break
+
+                        desc = f"释放【{ab_cn}】" + (f" → 目标【{tgt_cn}】{extra_note}" if tgt_cn else "")
+                        timed_steps.append((t_ms, MicroActionStep(t, True, fb.hero_cn, "施法", desc, vit_s, is_warning=warn, is_highlight=not warn, actor_team="self", involves_me=True)))
+
+                    elif src_slot in ally_slots and atk_cn:
+                        ally_acts_by_hero.setdefault(atk_cn, []).append(ab_cn)
+                        if any(kw in ab_key for kw in ALLY_INITIATION_KEYWORDS):
+                            ally_inits_recent.append((t_exact, atk_cn, ab_cn))
+                        is_high = (ab_key in MAJOR_ALLY_ULTS) or any(kw in ab_key for kw in HIGH_IMPACT_ABILITY_KEYWORDS) or (window_type == "LANING_EXCHANGE") or is_me_target
+                        dkey = (int(src_slot), ab_key, t // 3)
+                        if is_high and dkey not in dedup_other_step:
+                            dedup_other_step.add(dkey)
+                            tgt_s = f" → 目标【{'你' if is_me_target else tgt_cn}】" if (tgt_cn and tgt != atk) else ""
+                            badge = "友军大招" if ab_key in MAJOR_ALLY_ULTS else "友军技能"
+                            timed_steps.append((
+                                t_ms,
+                                MicroActionStep(
+                                    t, False, atk_cn, badge, f"释放【{ab_cn}】{tgt_s}", "",
+                                    is_warning=False, is_highlight=(ab_key in MAJOR_ALLY_ULTS or is_me_target),
+                                    actor_team="ally", involves_me=bool(is_me_target or ab_key in MAJOR_ALLY_ULTS),
+                                ),
+                            ))
+
+                    elif src_slot in enemy_slots and atk_cn:
+                        enemy_acts_by_hero.setdefault(atk_cn, []).append(ab_cn)
+                        if any(kw in ab_key for kw in ("guardian_angel", "martyr", "false_promise", "cold_embrace", "borrowed_time", "aphotic_shield")):
+                            rec_s = f"{_fmt_mmss(t)} 敌方【{atk_cn}】交出救人/减伤技能【{ab_cn}】" + (f"保住【{tgt_cn}】" if tgt_cn else "")
+                            if rec_s not in enemy_saves_bkbs:
+                                enemy_saves_bkbs.append(rec_s)
+                        is_high = is_me_target or (ab_key in MAJOR_ALLY_ULTS) or any(kw in ab_key for kw in HIGH_IMPACT_ABILITY_KEYWORDS) or (window_type == "LANING_EXCHANGE")
+                        dkey = (int(src_slot), ab_key, t // 3)
+                        if is_high and dkey not in dedup_other_step:
+                            dedup_other_step.add(dkey)
+                            if is_me_target:
+                                timed_steps.append((
+                                    t_ms,
+                                    MicroActionStep(
+                                        t, False, atk_cn, "敌方指向", f"对你施放【{ab_cn}】", "",
+                                        is_warning=True, is_highlight=False, actor_team="enemy", involves_me=True,
+                                    ),
+                                ))
+                            else:
+                                tgt_s = f" → 目标【{tgt_cn}】" if (tgt_cn and tgt != atk) else ""
+                                timed_steps.append((
+                                    t_ms,
+                                    MicroActionStep(
+                                        t, False, atk_cn, "敌方技能", f"释放【{ab_cn}】{tgt_s}", "",
+                                        is_warning=(ab_key in MAJOR_ALLY_ULTS), is_highlight=False,
+                                        actor_team="enemy", involves_me=bool(ab_key in MAJOR_ALLY_ULTS),
+                                    ),
+                                ))
+
+                elif kind == "item":
                     it_raw = str(ev.get("item", "")).replace("item_", "")
-                    if it_raw in ("ward_observer", "ward_sentry", "ward_dispenser"):
-                        it_cn = "侦查/岗哨守卫"
-                    else:
+                    if is_me_actor:
+                        if it_raw in ("ward_observer", "ward_sentry", "ward_dispenser"):
+                            it_cn = "侦查/岗哨守卫"
+                        else:
+                            it_cn = get_item_cn(it_raw)
+                        my_items_cn.append(it_cn)
+                        my_items_keys_used.add(it_raw)
+                        tgt_part = f" → 作用于【{tgt_cn}】" if (tgt_cn and tgt != me.hero_npc) else ("（自救/自身）" if tgt == me.hero_npc else "")
+                        timed_steps.append((
+                            t_ms,
+                            MicroActionStep(
+                                t, True, fb.hero_cn, "物品", f"按下物品【{it_cn}】{tgt_part}", vit_s,
+                                is_warning=False,
+                                is_highlight=(it_raw in SAVE_AND_WAND_ITEMS or "blood_grenade" in it_raw or "famango" in it_raw),
+                                actor_team="self", involves_me=True,
+                            ),
+                        ))
+                    elif src_slot in ally_slots and atk_cn and it_raw in KEY_TACTICAL_ITEMS:
                         it_cn = get_item_cn(it_raw)
-                    my_items_cn.append(it_cn)
-                    my_items_keys_used.add(it_raw)
-                    tgt_part = f" → 作用于【{tgt_cn}】" if (tgt_cn and tgt != me.hero_npc) else ("（自救/自身）" if tgt == me.hero_npc else "")
-                    steps.append(
-                        MicroActionStep(
-                            t,
-                            True,
-                            fb.hero_cn,
-                            "物品",
-                            f"按下物品【{it_cn}】{tgt_part}",
-                            vit_s,
-                            is_warning=False,
-                            is_highlight=(it_raw in SAVE_AND_WAND_ITEMS or "blood_grenade" in it_raw or "famango" in it_raw),
-                        )
-                    )
+                        ally_acts_by_hero.setdefault(atk_cn, []).append(it_cn.split("(")[0])
+                        dkey = (int(src_slot), it_raw, t // 3)
+                        if dkey not in dedup_other_step:
+                            dedup_other_step.add(dkey)
+                            tgt_s = f" → 作用于【{'你' if is_me_target else tgt_cn}】" if (tgt_cn and tgt != atk) else ""
+                            timed_steps.append((
+                                t_ms,
+                                MicroActionStep(
+                                    t, False, atk_cn, "友军道具", f"开启关键道具【{it_cn}】{tgt_s}", "",
+                                    is_warning=False, is_highlight=is_me_target,
+                                    actor_team="ally", involves_me=bool(is_me_target or it_raw in ("black_king_bar", "smoke_of_deceit")),
+                                ),
+                            ))
+                    elif src_slot in enemy_slots and atk_cn and it_raw in KEY_TACTICAL_ITEMS:
+                        it_cn = get_item_cn(it_raw)
+                        enemy_acts_by_hero.setdefault(atk_cn, []).append(it_cn.split("(")[0])
+                        if it_raw in ("black_king_bar", "glimmer_cape", "force_staff", "hurricane_pike", "ghost", "cyclone", "wind_waker", "lotus_orb", "aeon_disk", "satanic"):
+                            rec_s = f"{_fmt_mmss(t)} 敌方【{atk_cn}】按出关键道具【{it_cn}】"
+                            if rec_s not in enemy_saves_bkbs:
+                                enemy_saves_bkbs.append(rec_s)
+                        dkey = (int(src_slot), it_raw, t // 3)
+                        if dkey not in dedup_other_step:
+                            dedup_other_step.add(dkey)
+                            tgt_s = f" → 目标【{'你' if is_me_target else tgt_cn}】" if (tgt_cn and tgt != atk) else ""
+                            timed_steps.append((
+                                t_ms,
+                                MicroActionStep(
+                                    t, False, atk_cn, "敌方道具", f"使用关键道具【{it_cn}】{tgt_s}", "",
+                                    is_warning=(is_me_target or it_raw == "black_king_bar"), is_highlight=False,
+                                    actor_team="enemy", involves_me=bool(is_me_target or it_raw in ("black_king_bar", "blink")),
+                                ),
+                            ))
 
                 elif kind == "modifier_add" and is_me_target and ev.get("attacker_slot") in enemy_slots:
                     mod_raw = str(ev.get("modifier", ""))
                     if any(k in mod_raw.lower() for k in ("stun", "root", "silence", "hex", "burrowstrike", "telekinesis", "winters_curse", "shackle", "dismember")):
-                        steps.append(
+                        timed_steps.append((
+                            t_ms,
                             MicroActionStep(
-                                t,
-                                False,
-                                atk_cn or "敌方",
-                                "受控",
+                                t, False, atk_cn or "敌方", "受控",
                                 f"被【{atk_cn or '敌方'}】控制/沉默命中（{get_ability_cn(mod_raw)}）",
-                                vit_s,
-                                is_warning=True,
-                            )
-                        )
+                                vit_s, is_warning=True, actor_team="enemy", involves_me=True,
+                            ),
+                        ))
 
                 elif kind == "smoke_break" and is_me_target:
-                    steps.append(MicroActionStep(t, True, fb.hero_cn, "破雾", "你身上的诡计之雾在此刻破雾显形！", vit_s, is_warning=True))
+                    timed_steps.append((t_ms, MicroActionStep(t, True, fb.hero_cn, "破雾", "你身上的诡计之雾在此刻破雾显形！", vit_s, is_warning=True, actor_team="self", involves_me=True)))
 
                 elif kind == "damage":
                     val = int(ev.get("value", 0))
                     inf_cn = get_ability_cn(str(ev.get("inflictor", "attack")))
-                    if is_me_actor and ev.get("target_slot") in enemy_slots:
+                    if is_me_actor and dst_slot in enemy_slots:
                         dmg_dealt_calc += val
                         if val >= 140 or window_type == "LANING_EXCHANGE":
-                            steps.append(
+                            timed_steps.append((
+                                t_ms,
                                 MicroActionStep(
-                                    t, True, fb.hero_cn, "输出", f"对【{tgt_cn}】打出 {val} 点伤害（{inf_cn}）", ""
-                                )
-                            )
-                    elif is_me_target and ev.get("slot") in enemy_slots:
+                                    t, True, fb.hero_cn, "输出", f"对【{tgt_cn}】打出 {val} 点伤害（{inf_cn}）", "",
+                                    actor_team="self", involves_me=True,
+                                ),
+                            ))
+                    elif is_me_target and src_slot in enemy_slots:
                         dmg_taken += val
                         if val >= 150 or (window_type == "LANING_EXCHANGE" and val >= 75):
-                            steps.append(
+                            timed_steps.append((
+                                t_ms,
                                 MicroActionStep(
-                                    t, False, atk_cn, "承伤", f"承受【{atk_cn}】{val} 点爆发伤害（{inf_cn}）", "", is_warning=(val >= 240)
-                                )
-                            )
+                                    t, False, atk_cn, "承伤", f"承受【{atk_cn}】{val} 点爆发伤害（{inf_cn}）", "",
+                                    is_warning=(val >= 240), actor_team="enemy", involves_me=True,
+                                ),
+                            ))
 
                 elif kind == "kill":
                     if is_me_target:
                         player_died = True
-                        steps.append(
+                        timed_steps.append((
+                            t_ms,
                             MicroActionStep(
-                                t, False, atk_cn or "敌方", "阵亡", f"你遭到【{atk_cn or '敌方'}】击杀阵亡！", "", is_warning=True
-                            )
-                        )
-                    elif ev.get("target_slot") in enemy_slots:
-                        steps.append(
+                                t, False, atk_cn or "敌方", "阵亡", f"你遭到【{atk_cn or '敌方'}】击杀阵亡！", "",
+                                is_warning=True, actor_team="enemy", involves_me=True,
+                            ),
+                        ))
+                    elif dst_slot in enemy_slots:
+                        timed_steps.append((
+                            t_ms,
                             MicroActionStep(
-                                t, is_me_actor, atk_cn or "己方", "击杀", f"集火击杀敌方【{tgt_cn}】！", "", is_highlight=True
-                            )
-                        )
-                    elif ev.get("target_slot") in ally_slots:
-                        steps.append(
+                                t, is_me_actor, atk_cn or "己方", "击杀", f"集火击杀敌方【{tgt_cn}】！", "",
+                                is_highlight=True, actor_team=("self" if is_me_actor else "ally"), involves_me=True,
+                            ),
+                        ))
+                    elif dst_slot in ally_slots:
+                        timed_steps.append((
+                            t_ms,
                             MicroActionStep(
-                                t, False, atk_cn or "敌方", "友军阵亡", f"队友【{tgt_cn}】被【{atk_cn or '敌方'}】击杀", ""
-                            )
-                        )
+                                t, False, atk_cn or "敌方", "友军阵亡", f"队友【{tgt_cn}】被【{atk_cn or '敌方'}】击杀", "",
+                                actor_team="enemy", involves_me=True,
+                            ),
+                        ))
 
             if dmg_dealt_calc > 0 and dmg_dealt == 0:
                 dmg_dealt = dmg_dealt_calc
@@ -1113,7 +1290,8 @@ class NarrativeFeatureExtractor:
                 for ik, iv in tf_obj.player_items_used.items():
                     my_items_cn.extend([get_item_cn(ik)] * int(iv))
                     my_items_keys_used.add(ik)
-                steps.append(
+                timed_steps.append((
+                    tf_obj.start_sec * 1000,
                     MicroActionStep(
                         tf_obj.start_sec,
                         True,
@@ -1122,8 +1300,8 @@ class NarrativeFeatureExtractor:
                         f"本波团战共释放技能 {len(my_spells_cn)} 次（{'、'.join(dict.fromkeys(my_spells_cn)) or '无'}），"
                         f"使用物品（{'、'.join(dict.fromkeys(my_items_cn)) or '无'}），打出 {tf_obj.player_damage} 伤害。",
                         "",
-                    )
-                )
+                    ),
+                ))
 
         # 3. Post-first-rotation kiting check (`first_my_cast_sec` -> `+4s`)
         kited: Optional[bool] = None
@@ -1168,15 +1346,28 @@ class NarrativeFeatureExtractor:
                 if skey not in my_items_keys_used:
                     unused_saves.append(get_item_cn(skey))
 
-        # Keep steps chronologically sorted and bounded to top 22 most informative steps
-        steps.sort(key=lambda s: s.time_sec)
-        if len(steps) > 24:
-            # Always keep self actions, kills, deaths, and warnings
-            prioritized = [s for s in steps if s.actor_is_self or s.is_warning or s.is_highlight or s.badge in ("击杀", "阵亡")]
-            steps = prioritized[:24]
+        # Sort chronologically by millisecond timestamp and bound to 42 rich entries
+        timed_steps.sort(key=lambda pair: pair[0])
+        steps = [pair[1] for pair in timed_steps]
+        if len(steps) > 42:
+            prioritized = [
+                s for s in steps
+                if s.actor_is_self or s.involves_me or s.is_warning or s.is_highlight or "道具" in s.badge or "大招" in s.badge or s.badge in ("击杀", "阵亡", "友军阵亡")
+            ]
+            steps = prioritized[:42]
+
+        ally_summary_list = [
+            f"{hcn}[{'·'.join(list(dict.fromkeys(acts))[:4])}]"
+            for hcn, acts in ally_acts_by_hero.items() if acts
+        ]
+        enemy_summary_list = [
+            f"{hcn}[{'·'.join(list(dict.fromkeys(acts))[:4])}]"
+            for hcn, acts in enemy_acts_by_hero.items() if acts
+        ]
 
         replay_payload = self._build_window_replay_payload(
             bundle=bundle,
+            fb=fb,
             me=me,
             ally_slots=ally_slots,
             enemy_slots=enemy_slots,
@@ -1212,6 +1403,10 @@ class NarrativeFeatureExtractor:
             died_first=died_first,
             damage_dealt=dmg_dealt,
             damage_taken=dmg_taken,
+            ally_key_actions_summary=ally_summary_list[:4],
+            enemy_key_actions_summary=enemy_summary_list[:5],
+            ally_initiations_followed_up=ally_followups[:2],
+            enemy_saves_or_bkbs_triggered=enemy_saves_bkbs[:4],
             steps=steps,
             replay_payload=replay_payload,
         )
@@ -1219,6 +1414,7 @@ class NarrativeFeatureExtractor:
     def _build_window_replay_payload(
         self,
         bundle: RawMatchBundle,
+        fb: MatchFeatureBundle,
         me: RawPlayerRecord,
         ally_slots: Set[int],
         enemy_slots: Set[int],
@@ -1228,7 +1424,7 @@ class NarrativeFeatureExtractor:
         start_sec: int,
         end_sec: int,
     ) -> Optional[Dict[str, Any]]:
-        """Build compact 4Hz/1Hz 2D tactical replay payload (frames, auto-zoom bbox, laser beams, auras, kills, bookmarks)."""
+        """Build 4Hz monotonic 2D tactical replay payload (frames, towers, green/red attacks, 10-hero spells/items, overscan bbox)."""
         if not bundle.tick_positions:
             return None
 
@@ -1246,11 +1442,12 @@ class NarrativeFeatureExtractor:
                 hp_v = int(sn.get("hp", 0))
                 mhp_v = max(1, int(sn.get("max_hp", 1)))
                 hp_pct = max(1, min(100, int(round(hp_v * 100.0 / mhp_v)))) if alive_b else 0
-                units.append([int(sl), round(float(sn["x"]), 1), round(float(sn["y"]), 1), hp_pct, alive_b])
+                units.append([int(sl), round(float(sn["x"]), 2), round(float(sn["y"]), 2), hp_pct, alive_b])
             if units:
                 frame_by_q[t_sec * 4] = units
 
         if bundle.combat_sub_ticks:
+            sub_scale = float(bundle.combat_sub_tick_scale or 100.0)
             q_min, q_max = start_sec * 4, end_sec * 4
             for q_idx in range(q_min, q_max + 1):
                 if q_idx in frame_by_q:
@@ -1259,7 +1456,7 @@ class NarrativeFeatureExtractor:
                 if not sub:
                     continue
                 units_sub = [
-                    [int(row[0]), round(float(row[1]) / 10.0, 1), round(float(row[2]) / 10.0, 1), int(row[3]), int(row[4])]
+                    [int(row[0]), round(float(row[1]) / sub_scale, 2), round(float(row[2]) / sub_scale, 2), int(row[3]), int(row[4])]
                     for row in sub if len(row) >= 5
                 ]
                 if units_sub:
@@ -1283,14 +1480,27 @@ class NarrativeFeatureExtractor:
             for p in sorted(bundle.players, key=lambda item: item.slot)
         ]
 
-        # Extract visual combat beams, status auras, kills, and scrubber bookmarks
+        towers_meta = [
+            {
+                "key": tw.key,
+                "is_ally": tw.is_ally,
+                "tier": tw.tier,
+                "name_cn": tw.name_cn,
+                "x": tw.x,
+                "y": tw.y,
+                "destroyed_sec": tw.destroyed_sec,
+            }
+            for tw in fb.towers
+        ]
+
+        # Extract visual combat beams (10 heroes), green/red basic attacks, status auras, kills, and scrubber bookmarks
         beams: List[Dict[str, Any]] = []
+        attacks: List[List[Any]] = []
         auras: List[Dict[str, Any]] = []
         kills: List[Dict[str, Any]] = []
         bookmarks: List[Dict[str, Any]] = []
         focal_pts: List[Tuple[float, float]] = []
 
-        # Collect my alive positions in frames as primary focal anchors
         all_alive_pts: List[Tuple[float, float]] = []
         for fr in frames:
             for u in fr["u"]:
@@ -1301,6 +1511,7 @@ class NarrativeFeatureExtractor:
 
         enemy_immune_until: Dict[int, Tuple[float, str]] = {}
         first_cast_marked = False
+        beam_dedup: Set[Tuple[int, str, int]] = set()
 
         window_evs = [
             ev for ev in bundle.dem_combat_events
@@ -1319,6 +1530,12 @@ class NarrativeFeatureExtractor:
             tgt_cn = _unit_name_cn(tgt, npc_to_cn)
             is_me_actor = (src_slot == me.slot or atk == me.hero_npc)
             is_me_target = (dst_slot == me.slot or tgt == me.hero_npc)
+
+            # Basic Hero-vs-Hero Auto-Attack Projectiles (1 = Allied Green, 0 = Enemy Red)
+            if kind == "attack" and src_slot is not None and dst_slot is not None:
+                is_ally_atk = 1 if int(src_slot) in ally_slots else 0
+                attacks.append([t_exact, int(src_slot), int(dst_slot), is_ally_atk])
+                continue
 
             if kind == "modifier_add" and src_slot is not None:
                 mod_low = str(ev.get("modifier", "")).lower()
@@ -1339,12 +1556,13 @@ class NarrativeFeatureExtractor:
             elif kind == "smoke_break" and is_me_target:
                 bookmarks.append({"t": t_exact, "color": "amber", "label": f"{_fmt_mmss(t_sec_i)} 破雾显形"})
                 if src_slot is not None:
-                    beams.append({"t": t_exact, "src": int(src_slot), "dst": None, "label": "破雾显形!", "color": "amber", "dur": 1.4})
+                    beams.append({"t": t_exact, "src": int(src_slot), "dst": None, "label": "破雾显形!", "color": "amber", "dur": 1.4, "prio": 3})
 
             elif kind == "ability" and src_slot is not None:
                 ab_key = str(ev.get("ability", ""))
-                if ab_key in ("ability_lamp_use", "ability_capture", "rubick_telekinesis_land"):
+                if ab_key in NOISY_OR_TOGGLE_SPELLS:
                     continue
+                s_slot = int(src_slot)
                 ab_cn = get_ability_cn(ab_key)
                 if is_me_actor:
                     is_ill = bool(ev.get("target_illusion"))
@@ -1355,82 +1573,96 @@ class NarrativeFeatureExtractor:
                         "t": t_exact,
                         "src": me.slot,
                         "dst": int(dst_slot) if dst_slot is not None else None,
-                        "label": f"{ab_cn}{suffix}",
+                        "label": f"你·{ab_cn}{suffix}",
                         "color": "rose" if warn else "indigo",
                         "dur": 1.35,
+                        "prio": 3,
                     })
                     if warn:
                         bookmarks.append({"t": t_exact, "color": "rose", "label": f"{_fmt_mmss(t_sec_i)} {ab_cn}{suffix}"})
                     elif not first_cast_marked:
                         first_cast_marked = True
                         bookmarks.append({"t": t_exact, "color": "indigo", "label": f"{_fmt_mmss(t_sec_i)} 首轮技能 {ab_cn}"})
-                elif int(src_slot) in ally_slots and ab_key in MAJOR_ALLY_ULTS:
-                    beams.append({
-                        "t": t_exact,
-                        "src": int(src_slot),
-                        "dst": int(dst_slot) if dst_slot is not None else None,
-                        "label": f"{atk_cn}·{ab_cn}",
-                        "color": "amber",
-                        "dur": 1.6,
-                    })
-                elif is_me_target and int(src_slot) in enemy_slots:
-                    beams.append({
-                        "t": t_exact,
-                        "src": int(src_slot),
-                        "dst": me.slot,
-                        "label": f"{atk_cn}→{ab_cn}",
-                        "color": "rose",
-                        "dur": 1.25,
-                    })
+                elif s_slot in ally_slots:
+                    bkey = (s_slot, ab_key, int(t_exact))
+                    if bkey not in beam_dedup:
+                        beam_dedup.add(bkey)
+                        is_ult = ab_key in MAJOR_ALLY_ULTS
+                        short_h = (atk_cn or slot_to_cn.get(s_slot, "友"))[:2]
+                        beams.append({
+                            "t": t_exact,
+                            "src": s_slot,
+                            "dst": int(dst_slot) if (dst_slot is not None and int(dst_slot) != s_slot) else None,
+                            "label": f"{short_h}·{ab_cn.split('(')[0]}",
+                            "color": "amber" if is_ult else "teal",
+                            "dur": 1.45 if is_ult else 1.1,
+                            "prio": 2 if is_ult else 1,
+                        })
+                elif s_slot in enemy_slots:
+                    bkey = (s_slot, ab_key, int(t_exact))
+                    if bkey not in beam_dedup:
+                        beam_dedup.add(bkey)
+                        is_ult_or_me = is_me_target or (ab_key in MAJOR_ALLY_ULTS)
+                        short_h = (atk_cn or slot_to_cn.get(s_slot, "敌"))[:2]
+                        beams.append({
+                            "t": t_exact,
+                            "src": s_slot,
+                            "dst": int(dst_slot) if (dst_slot is not None and int(dst_slot) != s_slot) else None,
+                            "label": f"{short_h}→{ab_cn.split('(')[0]}" if is_me_target else f"{short_h}·{ab_cn.split('(')[0]}",
+                            "color": "rose" if is_ult_or_me else "orange",
+                            "dur": 1.35 if is_ult_or_me else 1.05,
+                            "prio": 2 if is_ult_or_me else 1,
+                        })
 
-            elif kind == "item" and is_me_actor:
+            elif kind == "item" and src_slot is not None:
+                s_slot = int(src_slot)
                 it_raw = str(ev.get("item", "")).replace("item_", "")
-                if it_raw in ("tango", "tango_single", "clarity", "enchanted_mango", "branches", "ward_observer", "ward_sentry", "ward_dispenser"):
+                if it_raw in ("tango", "tango_single", "clarity", "enchanted_mango", "branches", "ward_observer", "ward_sentry", "ward_dispenser", "flask", "faerie_fire"):
+                    continue
+                if not is_me_actor and it_raw not in KEY_TACTICAL_ITEMS:
                     continue
                 it_cn = get_item_cn(it_raw).split("(")[0]
-                if it_raw == "ghost":
-                    auras.append({"slot": me.slot, "t0": t_exact, "t1": round(t_exact + 4.0, 2), "tag": "绿杖", "kind": "ghost"})
+                t_holder = int(dst_slot) if dst_slot is not None else s_slot
+                if it_raw == "black_king_bar":
+                    auras.append({"slot": s_slot, "t0": t_exact, "t1": round(t_exact + 6.0, 2), "tag": "BKB", "kind": "bkb"})
+                    if s_slot in enemy_slots:
+                        enemy_immune_until[s_slot] = (t_exact + 6.0, "黑皇杖魔免(BKB)")
+                elif it_raw in ("ghost", "ethereal_blade"):
+                    auras.append({"slot": t_holder, "t0": t_exact, "t1": round(t_exact + 4.0, 2), "tag": "绿杖", "kind": "ghost"})
                 elif it_raw == "glimmer_cape":
-                    t_holder = int(dst_slot) if dst_slot is not None else me.slot
                     auras.append({"slot": t_holder, "t0": t_exact, "t1": round(t_exact + 5.0, 2), "tag": "微光", "kind": "glimmer"})
                 elif it_raw in ("cyclone", "wind_waker"):
-                    t_holder = int(dst_slot) if dst_slot is not None else me.slot
                     auras.append({"slot": t_holder, "t0": t_exact, "t1": round(t_exact + 2.5, 2), "tag": "吹风", "kind": "eul"})
+                elif it_raw == "lotus_orb":
+                    auras.append({"slot": t_holder, "t0": t_exact, "t1": round(t_exact + 6.0, 2), "tag": "莲花", "kind": "eul"})
 
-                beams.append({
-                    "t": t_exact,
-                    "src": me.slot,
-                    "dst": int(dst_slot) if (dst_slot is not None and int(dst_slot) != me.slot) else None,
-                    "label": f"物品·{it_cn}",
-                    "color": "emerald",
-                    "dur": 1.3,
-                })
-                if it_raw in SAVE_AND_WAND_ITEMS and it_raw not in ("magic_stick",):
-                    bookmarks.append({"t": t_exact, "color": "emerald", "label": f"{_fmt_mmss(t_sec_i)} 按出{it_cn}"})
-
-            elif kind == "damage" and src_slot is not None and dst_slot is not None:
-                val = int(ev.get("value", 0))
-                inf_cn = get_ability_cn(str(ev.get("inflictor", "attack")))
-                if is_me_actor and int(dst_slot) in enemy_slots and (val >= 140 or (window_type == "LANING_EXCHANGE" and val >= 75)):
+                if is_me_actor:
                     beams.append({
                         "t": t_exact,
                         "src": me.slot,
-                        "dst": int(dst_slot),
-                        "label": f"-{val}",
-                        "color": "cyan",
-                        "dur": 0.85,
-                        "thin": True,
+                        "dst": int(dst_slot) if (dst_slot is not None and int(dst_slot) != me.slot) else None,
+                        "label": f"你·{it_cn}",
+                        "color": "emerald",
+                        "dur": 1.3,
+                        "prio": 3,
                     })
-                elif is_me_target and int(src_slot) in enemy_slots and (val >= 150 or (window_type == "LANING_EXCHANGE" and val >= 80)):
-                    beams.append({
-                        "t": t_exact,
-                        "src": int(src_slot),
-                        "dst": me.slot,
-                        "label": f"-{val} {inf_cn}",
-                        "color": "coral",
-                        "dur": 0.95,
-                        "thin": True,
-                    })
+                    if it_raw in SAVE_AND_WAND_ITEMS and it_raw not in ("magic_stick",):
+                        bookmarks.append({"t": t_exact, "color": "emerald", "label": f"{_fmt_mmss(t_sec_i)} 按出{it_cn}"})
+                else:
+                    bkey = (s_slot, it_raw, int(t_exact))
+                    if bkey not in beam_dedup:
+                        beam_dedup.add(bkey)
+                        short_h = (atk_cn or slot_to_cn.get(s_slot, ""))[:2]
+                        is_ally_it = (s_slot in ally_slots)
+                        beams.append({
+                            "t": t_exact,
+                            "src": s_slot,
+                            "dst": int(dst_slot) if (dst_slot is not None and int(dst_slot) != s_slot) else None,
+                            "label": f"{short_h}·{it_cn}",
+                            "color": "emerald" if is_ally_it else ("rose" if (is_me_target or it_raw == "black_king_bar") else "orange"),
+                            "dur": 1.25,
+                            "prio": 2,
+                        })
 
             elif kind == "kill" and dst_slot is not None:
                 v_slot = int(dst_slot)
@@ -1445,8 +1677,8 @@ class NarrativeFeatureExtractor:
                     "t": t_exact,
                     "victim": v_slot,
                     "killer": k_slot,
-                    "x": round(kx, 1) if kx is not None else None,
-                    "y": round(ky, 1) if ky is not None else None,
+                    "x": round(kx, 2) if kx is not None else None,
+                    "y": round(ky, 2) if ky is not None else None,
                     "label": f"{v_cn} 阵亡",
                     "is_ally_dead": is_ally_d,
                     "is_me_dead": (v_slot == me.slot),
@@ -1456,7 +1688,12 @@ class NarrativeFeatureExtractor:
                 elif not is_ally_d:
                     bookmarks.append({"t": t_exact, "color": "emerald", "label": f"{_fmt_mmss(t_sec_i)} 击杀{v_cn}"})
 
-        # Compute Auto-Zoom Battleground Bounding Box around focal combat points
+        # Compute Auto-Zoom Battleground Bounding Box with Edge-Safe Overscan Padding!
+        # Allows viewport to extend 9.5 grid cells beyond [MAP_GRID_MIN..MAP_GRID_MAX] so Lotus Pool / outer-edge fights center cleanly without clipping avatars or HP bars!
+        OVERSCAN = 9.5
+        world_min = MAP_GRID_MIN - OVERSCAN
+        world_max = MAP_GRID_MAX + OVERSCAN
+
         anchor_pts = focal_pts if focal_pts else all_alive_pts
         if anchor_pts:
             xs_sorted = sorted(p[0] for p in anchor_pts)
@@ -1465,34 +1702,33 @@ class NarrativeFeatureExtractor:
             med_y = ys_sorted[len(ys_sorted) // 2]
             combat_cluster = [
                 p for p in all_alive_pts
-                if grid_distance(p[0], p[1], med_x, med_y) <= 26.0
+                if grid_distance(p[0], p[1], med_x, med_y) <= 27.0
             ] or anchor_pts
-            min_x = min(p[0] for p in combat_cluster) - 7.0
-            max_x = max(p[0] for p in combat_cluster) + 7.0
-            min_y = min(p[1] for p in combat_cluster) - 7.0
-            max_y = max(p[1] for p in combat_cluster) + 7.0
+            min_x = min(p[0] for p in combat_cluster) - 8.5
+            max_x = max(p[0] for p in combat_cluster) + 8.5
+            min_y = min(p[1] for p in combat_cluster) - 8.5
+            max_y = max(p[1] for p in combat_cluster) + 8.5
         else:
-            min_x, max_x, min_y, max_y = 64.0, 191.0, 64.0, 191.0
+            min_x, max_x, min_y, max_y = MAP_GRID_MIN, MAP_GRID_MAX, MAP_GRID_MIN, MAP_GRID_MAX
 
-        # Enforce square viewport in [28.0 .. 72.0] grid span for distortion-free terrain zoom
         cx_box = (min_x + max_x) / 2.0
         cy_box = (min_y + max_y) / 2.0
-        min_span = 26.0 if window_type == "LANING_EXCHANGE" else 32.0
-        span = max(min_span, min(74.0, max(max_x - min_x, max_y - min_y)))
+        min_span = 28.0 if window_type == "LANING_EXCHANGE" else 34.0
+        span = max(min_span, min(80.0, max(max_x - min_x, max_y - min_y)))
         half = span / 2.0
-        bx0 = max(64.0, min(191.0 - span, cx_box - half))
-        by0 = max(64.0, min(191.0 - span, cy_box - half))
+        bx0_r = round(max(world_min, min(world_max - span, cx_box - half)), 1)
+        by0_r = round(max(world_min, min(world_max - span, cy_box - half)), 1)
+        span_r = round(span, 1)
         bbox = {
-            "min_x": round(bx0, 1),
-            "max_x": round(bx0 + span, 1),
-            "min_y": round(by0, 1),
-            "max_y": round(by0 + span, 1),
+            "min_x": bx0_r,
+            "max_x": round(bx0_r + span_r, 1),
+            "min_y": by0_r,
+            "max_y": round(by0_r + span_r, 1),
         }
 
         goto_tick = max(0, int((max(30, bundle.game_start_time) + max(0, start_sec - 2)) * 30))
         console_cmd = f"playdemo replays/{bundle.match_id}.dem; demo_gototick {goto_tick}"
 
-        # Deduplicate bookmarks by rounded 0.5s bucket so scrubber pins stay clean
         dedup_bm: List[Dict[str, Any]] = []
         seen_bm: Set[Tuple[int, str]] = set()
         for bm in bookmarks:
@@ -1501,17 +1737,25 @@ class NarrativeFeatureExtractor:
                 seen_bm.add(bkey)
                 dedup_bm.append(bm)
 
+        # Keep highest-priority beams if fight is extraordinarily dense
+        if len(beams) > 160:
+            beams.sort(key=lambda b: (int(b.get("prio", 1)), -float(b["t"])), reverse=True)
+            beams = sorted(beams[:160], key=lambda b: float(b["t"]))
+
         return {
             "match_id": bundle.match_id,
             "start_sec": start_sec,
             "end_sec": end_sec,
             "fps_mode": "4Hz (0.25s)" if bundle.combat_sub_ticks else "1Hz (1.0s)",
             "console_cmd": console_cmd,
+            "map_bounds": [MAP_GRID_MIN, MAP_GRID_MAX],
             "bbox": bbox,
             "heroes": heroes_meta,
+            "towers": towers_meta,
             "frames": frames,
-            "beams": beams[:90],
-            "auras": auras[:60],
+            "attacks": attacks[:350],
+            "beams": beams,
+            "auras": auras[:90],
             "kills": kills,
-            "bookmarks": dedup_bm[:12],
+            "bookmarks": dedup_bm[:14],
         }

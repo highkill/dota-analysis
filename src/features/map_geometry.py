@@ -7,7 +7,41 @@ from __future__ import annotations
 import math
 from typing import Tuple
 
-# Known standard high-ground ward cliff pillars in [64..192] grid coordinates
+# Calibrated Patch 7.33+/7.42 "New Frontiers" playable terrain bounds matching OpenDota 900x900 `dota_map_740.webp`
+MAP_GRID_MIN: float = 58.5
+MAP_GRID_MAX: float = 197.5
+MAP_GRID_SPAN: float = 139.0  # MAP_GRID_MAX - MAP_GRID_MIN
+
+# Exact ground-truth Patch 7.42 coordinates for all 22 towers (extracted from .dem CDOTA_BaseNPC_Tower entities):
+# (canonical_key, is_radiant_tower, tier, short_lane_cn, gx, gy)
+STANDARD_742_TOWERS: Tuple[Tuple[str, bool, int, str, float, float], ...] = (
+    # Radiant (goodguys, 11 towers)
+    ("npc_dota_goodguys_tower1_top", True, 1, "上路一塔", 78.50, 142.50),
+    ("npc_dota_goodguys_tower2_top", True, 2, "上路二塔", 77.21, 121.19),
+    ("npc_dota_goodguys_tower3_top", True, 3, "上路高地塔", 76.50, 101.38),
+    ("npc_dota_goodguys_tower1_mid", True, 1, "中路一塔", 118.36, 118.38),
+    ("npc_dota_goodguys_tower2_mid", True, 2, "中路二塔", 104.50, 106.56),
+    ("npc_dota_goodguys_tower3_mid", True, 3, "中路高地塔", 91.75, 95.63),
+    ("npc_dota_goodguys_tower1_bot", True, 1, "下路一塔", 165.97, 78.16),
+    ("npc_dota_goodguys_tower2_bot", True, 2, "下路二塔", 125.19, 79.13),
+    ("npc_dota_goodguys_tower3_bot", True, 3, "下路高地塔", 97.13, 80.25),
+    ("npc_dota_goodguys_tower4_1", True, 4, "基地上四塔", 83.38, 90.00),
+    ("npc_dota_goodguys_tower4_2", True, 4, "基地下四塔", 85.88, 87.44),
+    # Dire (badguys, 11 towers)
+    ("npc_dota_badguys_tower1_top", False, 1, "上路一塔", 86.79, 175.16),
+    ("npc_dota_badguys_tower2_top", False, 2, "上路二塔", 127.00, 175.00),
+    ("npc_dota_badguys_tower3_top", False, 3, "上路高地塔", 155.75, 173.13),
+    ("npc_dota_badguys_tower1_mid", False, 1, "中路一塔", 134.50, 134.63),
+    ("npc_dota_badguys_tower2_mid", False, 2, "中路二塔", 149.13, 145.75),
+    ("npc_dota_badguys_tower3_mid", False, 3, "中路高地塔", 161.38, 157.37),
+    ("npc_dota_badguys_tower1_bot", False, 1, "下路一塔", 176.98, 110.50),
+    ("npc_dota_badguys_tower2_bot", False, 2, "下路二塔", 178.00, 131.00),
+    ("npc_dota_badguys_tower3_bot", False, 3, "下路高地塔", 177.50, 151.69),
+    ("npc_dota_badguys_tower4_1", False, 4, "基地上四塔", 166.63, 165.31),
+    ("npc_dota_badguys_tower4_2", False, 4, "基地下四塔", 169.25, 162.63),
+)
+
+# Known standard high-ground ward cliff pillars in [58.5..197.5] grid coordinates
 CLIFF_WARD_PILLARS: Tuple[Tuple[float, float, str], ...] = (
     (110.0, 100.0, "天辉主野区高台"),
     (134.0, 97.0, "天辉下路野区高台"),

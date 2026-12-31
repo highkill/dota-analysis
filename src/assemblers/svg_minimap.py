@@ -1,4 +1,4 @@
-"""Flagship Tactical Minimap (Gaussian Heatmap + Interactive Layer Toggles over Real 7.40+ Terrain)
+"""Flagship Tactical Minimap (Gaussian Heatmap + 22 Dynamic Towers + Interactive Layer Toggles + Click-to-Zoom Lightbox)
 & Dual-Clipped Smooth Spline Networth Graph (Stratz / Dota Plus style, emerald above 0 / rose below 0).
 """
 
@@ -7,16 +7,16 @@ from __future__ import annotations
 import html
 from typing import List, Tuple
 
-from src.features.entities import MacroState, MatchFeatureBundle, TimelineChapter
-from src.features.map_geometry import CLIFF_WARD_PILLARS
+from src.features.entities import MacroState, MatchFeatureBundle, TimelineChapter, TowerStatus
+from src.features.map_geometry import CLIFF_WARD_PILLARS, MAP_GRID_MAX, MAP_GRID_MIN, MAP_GRID_SPAN
 from src.strategies.base import fmt_clock
 
 
 def _grid_to_svg(gx: float, gy: float) -> Tuple[float, float]:
-    """Convert Dota 2 `[64..191]` grid coordinates to `[0..320]` SVG canvas matching OpenDota `gameCoordToUV`."""
-    scale = 320.0 / 127.0
-    sx = max(5.0, min(315.0, (gx - 64.0) * scale))
-    sy = max(5.0, min(315.0, (127.0 - (gy - 64.0)) * scale))
+    """Convert Dota 2 7.42 `[58.5..197.5]` grid coordinates to `[0..320]` SVG canvas matching 900x900 `dota_map_740.webp`."""
+    scale = 320.0 / MAP_GRID_SPAN
+    sx = max(4.0, min(316.0, (gx - MAP_GRID_MIN) * scale))
+    sy = max(4.0, min(316.0, (MAP_GRID_MAX - gy) * scale))
     return round(sx, 1), round(sy, 1)
 
 
@@ -44,23 +44,107 @@ def _catmull_rom_svg_path(points: List[Tuple[float, float]]) -> str:
     return " ".join(d)
 
 
+def _render_global_towers_svg(towers: List[TowerStatus], pin_filter_id: str) -> List[str]:
+    marks: List[str] = []
+    for tw in towers:
+        sx, sy = _grid_to_svg(tw.x, tw.y)
+        sz = 7.2 if tw.tier < 4 else 6.0
+        half = sz / 2.0
+        if tw.destroyed_sec is None:
+            fill = "#10b981" if tw.is_ally else "#f43f5e"
+            tip = f"🛡️ {tw.name_cn} · 终局仍存活矗立"
+            tip_esc = html.escape(tip)
+            marks.append(
+                f'<g class="ch-pin" data-tip="{tip_esc}" filter="url(#{pin_filter_id})">'
+                f'<rect x="{sx-half:.1f}" y="{sy-half:.1f}" width="{sz:.1f}" height="{sz:.1f}" rx="1.8" '
+                f'fill="{fill}" stroke="#ffffff" stroke-width="1.35"/>'
+                f'<circle cx="{sx}" cy="{sy}" r="1.4" fill="#ffffff"/>'
+                f'<title>{tip_esc}</title></g>'
+            )
+        else:
+            by_s = f"（被{tw.destroyed_by_cn}摧毁）" if tw.destroyed_by_cn else ""
+            tip = f"✖ {tw.name_cn} · 于 {fmt_clock(tw.destroyed_sec)} 告破{by_s}"
+            tip_esc = html.escape(tip)
+            rim = "#6ee7b7" if tw.is_ally else "#fda4af"
+            marks.append(
+                f'<g class="ch-pin" data-tip="{tip_esc}">'
+                f'<rect x="{sx-half:.1f}" y="{sy-half:.1f}" width="{sz:.1f}" height="{sz:.1f}" rx="1.6" '
+                f'fill="rgba(15,23,42,0.78)" stroke="{rim}" stroke-width="1.15" stroke-dasharray="2,1.4"/>'
+                f'<line x1="{sx-2.0:.1f}" y1="{sy-2.0:.1f}" x2="{sx+2.0:.1f}" y2="{sy+2.0:.1f}" stroke="{rim}" stroke-width="1.2"/>'
+                f'<line x1="{sx+2.0:.1f}" y1="{sy-2.0:.1f}" x2="{sx-2.0:.1f}" y2="{sy+2.0:.1f}" stroke="{rim}" stroke-width="1.2"/>'
+                f'<title>{tip_esc}</title></g>'
+            )
+    return marks
+
+
+def _render_chapter_towers_svg(towers: List[TowerStatus], ch: TimelineChapter, pin_filter_id: str) -> List[str]:
+    """Render 3-state towers for `[ch.start_sec, ch.end_sec)`: Alive / Destroyed in this phase / Already fallen earlier."""
+    marks: List[str] = []
+    for tw in towers:
+        sx, sy = _grid_to_svg(tw.x, tw.y)
+        sz = 7.2 if tw.tier < 4 else 5.8
+        half = sz / 2.0
+        d_sec = tw.destroyed_sec
+
+        if d_sec is not None and ch.start_sec <= d_sec < ch.end_sec:
+            # Destroyed DURING this exact phase -> High-visibility amber-orange collapse halo!
+            by_s = f"（被{tw.destroyed_by_cn}摧毁）" if tw.destroyed_by_cn else ""
+            tip = f"💥 {tw.name_cn} · 本阶段 {fmt_clock(d_sec)} 告破{by_s}！"
+            tip_esc = html.escape(tip)
+            marks.append(
+                f'<g class="ch-pin" data-tip="{tip_esc}" filter="url(#{pin_filter_id})">'
+                f'<circle cx="{sx}" cy="{sy}" r="8.2" fill="rgba(245,158,11,0.26)" stroke="#fbbf24" stroke-width="1.35"/>'
+                f'<rect x="{sx-half:.1f}" y="{sy-half:.1f}" width="{sz:.1f}" height="{sz:.1f}" rx="1.6" '
+                f'fill="#f97316" stroke="#ffffff" stroke-width="1.3"/>'
+                f'<line x1="{sx-2.1:.1f}" y1="{sy-2.1:.1f}" x2="{sx+2.1:.1f}" y2="{sy+2.1:.1f}" stroke="#ffffff" stroke-width="1.4"/>'
+                f'<line x1="{sx+2.1:.1f}" y1="{sy-2.1:.1f}" x2="{sx-2.1:.1f}" y2="{sy+2.1:.1f}" stroke="#ffffff" stroke-width="1.4"/>'
+                f'<title>{tip_esc}</title></g>'
+            )
+        elif d_sec is not None and d_sec < ch.start_sec:
+            # Already destroyed BEFORE this phase -> Faded dark hollow ruin
+            tip = f"✖ {tw.name_cn} · 已于 {fmt_clock(d_sec)} 掉落（本阶段已无此塔保护）"
+            tip_esc = html.escape(tip)
+            marks.append(
+                f'<g class="ch-pin" data-tip="{tip_esc}" opacity="0.76">'
+                f'<rect x="{sx-half:.1f}" y="{sy-half:.1f}" width="{sz:.1f}" height="{sz:.1f}" rx="1.5" '
+                f'fill="rgba(15,23,42,0.7)" stroke="#94a3b8" stroke-width="1.1" stroke-dasharray="1.8,1.4"/>'
+                f'<line x1="{sx-1.8:.1f}" y1="{sy-1.8:.1f}" x2="{sx+1.8:.1f}" y2="{sy+1.8:.1f}" stroke="#94a3b8" stroke-width="1.1"/>'
+                f'<line x1="{sx+1.8:.1f}" y1="{sy-1.8:.1f}" x2="{sx-1.8:.1f}" y2="{sy+1.8:.1f}" stroke="#94a3b8" stroke-width="1.1"/>'
+                f'<title>{tip_esc}</title></g>'
+            )
+        else:
+            # Alive through the end of this phase!
+            fill = "#10b981" if tw.is_ally else "#f43f5e"
+            later_s = f"（后续于 {fmt_clock(d_sec)} 告破）" if d_sec is not None else "（全场未掉）"
+            tip = f"🛡️ {tw.name_cn} · 本阶段存活矗立{later_s}"
+            tip_esc = html.escape(tip)
+            marks.append(
+                f'<g class="ch-pin" data-tip="{tip_esc}" filter="url(#{pin_filter_id})">'
+                f'<rect x="{sx-half:.1f}" y="{sy-half:.1f}" width="{sz:.1f}" height="{sz:.1f}" rx="1.8" '
+                f'fill="{fill}" stroke="#ffffff" stroke-width="1.3"/>'
+                f'<circle cx="{sx}" cy="{sy}" r="1.3" fill="#ffffff"/>'
+                f'<title>{tip_esc}</title></g>'
+            )
+    return marks
+
+
 def render_tactical_minimap_svg(
     fb: MatchFeatureBundle,
     map_image_href: str = "./assets/dota_map_740.webp",
 ) -> str:
-    """Render 320x320 high-clarity tactical minimap with Gaussian heatmap & interactive layer toggles."""
+    """Render 320x320 high-clarity tactical minimap with 22 dynamic towers, Gaussian heatmap & interactive layer toggles."""
     mid = fb.match_id
 
-    # Cliff pillar subtle markers
     cliff_rings = []
     for px, py, p_cn in CLIFF_WARD_PILLARS:
         sx, sy = _grid_to_svg(px, py)
+        tip_c = f"标准高台眼位: {p_cn}"
         cliff_rings.append(
-            f'<circle cx="{sx}" cy="{sy}" r="7.5" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="1" stroke-dasharray="2.5,2.5">'
-            f'<title>标准高台眼位: {html.escape(p_cn)}</title></circle>'
+            f'<circle cx="{sx}" cy="{sy}" r="7.5" fill="none" stroke="rgba(255,255,255,0.34)" '
+            f'stroke-width="1" stroke-dasharray="2.5,2.5" data-tip="{html.escape(tip_c)}">'
+            f'<title>{html.escape(tip_c)}</title></circle>'
         )
 
-    # Smooth Gaussian-blurred thermal heatmap for 0-10m positioning
     heat_blobs = []
     if fb.laning and fb.laning.heatmap_cells:
         max_w = max(1, max(int(c["weight"]) for c in fb.laning.heatmap_cells))
@@ -72,6 +156,8 @@ def render_tactical_minimap_svg(
             color = "34, 211, 238" if ratio < 0.65 else "250, 204, 21"
             heat_blobs.append(f'<circle cx="{sx}" cy="{sy}" r="{rad}" fill="rgba({color}, {alpha})"/>')
 
+    tower_marks = _render_global_towers_svg(fb.towers, f"pin-drop-{mid}")
+
     obs_marks = []
     sen_marks = []
     for w in fb.wards:
@@ -81,27 +167,30 @@ def render_tactical_minimap_svg(
             life_s = f"{w.lifespan_sec}s" if w.lifespan_sec is not None else "未知"
             if w.was_dewarded_early:
                 tip = f"假眼 {t_str} · {w.zone_cn} | 仅存活 {life_s} 被{w.destroyed_by_cn or '敌方'}反掉"
+                tip_esc = html.escape(tip)
                 obs_marks.append(
-                    f'<g filter="url(#pin-drop-{mid})">'
+                    f'<g class="ch-pin" data-tip="{tip_esc}" filter="url(#pin-drop-{mid})">'
                     f'<circle cx="{sx}" cy="{sy}" r="6.8" fill="#f43f5e" stroke="#ffffff" stroke-width="1.8"/>'
                     f'<text x="{sx}" y="{sy+3.2}" font-size="9.5" fill="#ffffff" text-anchor="middle" font-weight="800">×</text>'
-                    f'<title>{html.escape(tip)}</title></g>'
+                    f'<title>{tip_esc}</title></g>'
                 )
             else:
                 tip = f"假眼 {t_str} · {w.zone_cn} | 存活 {life_s} {'(非标高存活)' if not w.is_cliff_pillar else '(高台)'}"
+                tip_esc = html.escape(tip)
                 obs_marks.append(
-                    f'<g>'
+                    f'<g class="ch-pin" data-tip="{tip_esc}">'
                     f'<circle cx="{sx}" cy="{sy}" r="18" fill="rgba(250, 204, 21, 0.13)" stroke="rgba(250, 204, 21, 0.6)" stroke-width="1" stroke-dasharray="3,2.5"/>'
                     f'<circle cx="{sx}" cy="{sy}" r="6.0" fill="#facc15" stroke="#ffffff" stroke-width="1.6" filter="url(#pin-drop-{mid})"/>'
                     f'<circle cx="{sx}" cy="{sy}" r="2.2" fill="#0f172a"/>'
-                    f'<title>{html.escape(tip)}</title></g>'
+                    f'<title>{tip_esc}</title></g>'
                 )
         else:
             tip = f"真眼 {t_str} · {w.zone_cn}"
+            tip_esc = html.escape(tip)
             sen_marks.append(
-                f'<rect x="{sx-3.8:.1f}" y="{sy-3.8:.1f}" width="7.6" height="7.6" rx="1.5" fill="#38bdf8" stroke="#0f172a" stroke-width="1.3" '
+                f'<rect class="ch-pin" data-tip="{tip_esc}" x="{sx-3.8:.1f}" y="{sy-3.8:.1f}" width="7.6" height="7.6" rx="1.5" fill="#38bdf8" stroke="#0f172a" stroke-width="1.3" '
                 f'transform="rotate(45 {sx} {sy})" filter="url(#pin-drop-{mid})">'
-                f'<title>{html.escape(tip)}</title></rect>'
+                f'<title>{tip_esc}</title></rect>'
             )
 
     death_marks = []
@@ -109,12 +198,13 @@ def render_tactical_minimap_svg(
         if d.x is not None and d.y is not None:
             sx, sy = _grid_to_svg(d.x, d.y)
             tip = f"阵亡 {fmt_clock(d.time_sec)} · 被{d.killer_cn}击杀 ({'1800码孤立无友军' if d.isolated_no_ally_1800 else '团战交火区'})"
+            tip_esc = html.escape(tip)
             death_marks.append(
-                f'<g filter="url(#pin-drop-{mid})">'
+                f'<g class="ch-pin" data-tip="{tip_esc}" filter="url(#pin-drop-{mid})">'
                 f'<circle cx="{sx}" cy="{sy}" r="6.5" fill="rgba(15,23,42,0.78)" stroke="#fb7185" stroke-width="1.4"/>'
                 f'<line x1="{sx-2.7}" y1="{sy-2.7}" x2="{sx+2.7}" y2="{sy+2.7}" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/>'
                 f'<line x1="{sx+2.7}" y1="{sy-2.7}" x2="{sx-2.7}" y2="{sy+2.7}" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/>'
-                f'<title>{html.escape(tip)}</title></g>'
+                f'<title>{tip_esc}</title></g>'
             )
 
     side_badge = "己方 · 天辉 (左下)" if fb.is_radiant else "己方 · 夜魇 (右上)"
@@ -129,10 +219,11 @@ def render_tactical_minimap_svg(
         <span class="minimap-caption">7.42 战术地形沙盘</span>
         <div class="layer-pills">
           <button type="button" class="lp-btn active" onclick="filterMapLayer('{mid}','all',this)">全部</button>
+          <button type="button" class="lp-btn" onclick="filterMapLayer('{mid}','tower',this)">塔(22)</button>
           <button type="button" class="lp-btn" onclick="filterMapLayer('{mid}','heat',this)">热区</button>
-          <button type="button" class="lp-btn" onclick="filterMapLayer('{mid}','obs',this)">假眼({obs_total})</button>
-          <button type="button" class="lp-btn" onclick="filterMapLayer('{mid}','sen',this)">真眼({sen_total})</button>
-          <button type="button" class="lp-btn" onclick="filterMapLayer('{mid}','death',this)">阵亡({death_total})</button>
+          <button type="button" class="lp-btn" onclick="filterMapLayer('{mid}','obs',this)">假({obs_total})</button>
+          <button type="button" class="lp-btn" onclick="filterMapLayer('{mid}','sen',this)">真({sen_total})</button>
+          <button type="button" class="lp-btn" onclick="filterMapLayer('{mid}','death',this)">死({death_total})</button>
           <button type="button" class="lp-btn lp-zoom-btn" onclick="openMapLightbox('{mid}',event)" title="点击放大查看高清战术地图">🔍 放大</button>
         </div>
       </div>
@@ -157,6 +248,8 @@ def render_tactical_minimap_svg(
 
             <!-- Thermal Heatmap Layer -->
             <g class="mlayer mlayer-heat" filter="url(#heat-blur-{mid})">{''.join(heat_blobs)}</g>
+            <!-- 22 Dynamic Towers Layer -->
+            <g class="mlayer mlayer-tower">{''.join(tower_marks)}</g>
             <!-- Cliff Reference Rings -->
             <g class="mlayer mlayer-obs">{''.join(cliff_rings)}</g>
             <!-- Sentry Layer -->
@@ -176,12 +269,15 @@ def render_tactical_minimap_svg(
           </g>
         </svg>
       </div>
+      <div class="ch-map-live-tip">悬停防御塔/假眼/阵亡图标查看掉落与事件时间</div>
       <div class="minimap-legend-html">
-        <span><i class="lg-dot lg-heat"></i>0-10m对线热区</span>
+        <span><i class="lg-dot lg-tw-alive"></i>存活塔</span>
+        <span><i class="lg-dot lg-tw-dead"></i>已掉塔</span>
+        <span><i class="lg-dot lg-heat"></i>对线热区</span>
         <span><i class="lg-dot lg-obs"></i>高存活假眼</span>
-        <span><i class="lg-dot lg-deward"></i>被秒反假眼</span>
-        <span><i class="lg-dot lg-sen"></i>排眼真眼</span>
-        <span><i class="lg-dot lg-death"></i>阵亡坐标</span>
+        <span><i class="lg-dot lg-deward"></i>被反假眼</span>
+        <span><i class="lg-dot lg-sen"></i>真眼</span>
+        <span><i class="lg-dot lg-death"></i>阵亡</span>
       </div>
     </div>
     """
@@ -192,13 +288,12 @@ def render_chapter_minimap_svg(
     ch: TimelineChapter,
     map_image_href: str = "../assets/dota_map_740.webp",
 ) -> str:
-    """Render a per-chapter (`[start_sec, end_sec)`) tactical minimap showing phase heatmap, kills/assists, deaths, wards & tactical nodes."""
+    """Render a per-chapter (`[start_sec, end_sec)`) tactical minimap showing 3-state towers, phase heatmap, kills/assists, deaths, wards & tactical nodes."""
     map_id = f"{fb.match_id}-ch{ch.chapter_index}"
     href_esc = html.escape(map_image_href)
     side_badge = "己方·天辉(左下)" if fb.is_radiant else "己方·夜魇(右上)"
     range_lbl = f"{fmt_clock(ch.start_sec)}–{fmt_clock(ch.end_sec)}"
 
-    # 1. Per-chapter thermal activity heatmap
     heat_blobs: List[str] = []
     hotspot_beacon = ""
     if ch.heatmap_cells:
@@ -224,7 +319,8 @@ def render_chapter_minimap_svg(
                     f'<title>{html.escape(tip_hot)}</title></circle>'
                 )
 
-    # 2. Spatial event pins
+    tower_marks = _render_chapter_towers_svg(fb.towers, ch, f"pin-drop-{map_id}")
+
     obs_marks: List[str] = []
     sen_marks: List[str] = []
     ka_marks: List[str] = []
@@ -311,21 +407,16 @@ def render_chapter_minimap_svg(
     vis_total = len(obs_marks) + len(sen_marks)
     ka_total = len(ka_marks)
     death_total = len(death_marks)
-    empty_overlay = ""
-    if not heat_blobs and not (vis_total + ka_total + death_total + len(node_marks)):
-        empty_overlay = (
-            '<rect x="52" y="142" width="216" height="34" rx="8" fill="rgba(15,23,42,0.78)"/>'
-            '<text x="160" y="163" font-size="11.5" fill="#e2e8f0" text-anchor="middle">本段无特殊坐标点位记录</text>'
-        )
 
     return f"""
     <div class="minimap-widget ch-minimap-widget" data-map-id="{map_id}">
       <div class="minimap-toolbar ch-map-toolbar">
-        <span class="minimap-caption">本段地图 · {range_lbl}</span>
+        <span class="minimap-caption">{range_lbl}</span>
         <div class="layer-pills">
           <button type="button" class="lp-btn active" onclick="filterMapLayer('{map_id}','all',this)">全部</button>
+          <button type="button" class="lp-btn" onclick="filterMapLayer('{map_id}','tower',this)">塔</button>
           <button type="button" class="lp-btn" onclick="filterMapLayer('{map_id}','heat',this)">热区</button>
-          <button type="button" class="lp-btn" onclick="filterMapLayer('{map_id}','ka',this)">击杀({ka_total})</button>
+          <button type="button" class="lp-btn" onclick="filterMapLayer('{map_id}','ka',this)">杀({ka_total})</button>
           <button type="button" class="lp-btn" onclick="filterMapLayer('{map_id}','vision',this)">眼({vis_total})</button>
           <button type="button" class="lp-btn" onclick="filterMapLayer('{map_id}','death',this)">死({death_total})</button>
           <button type="button" class="lp-btn lp-zoom-btn" onclick="openMapLightbox('{map_id}',event)" title="点击放大查看本段高清沙盘">🔍 放大</button>
@@ -353,6 +444,8 @@ def render_chapter_minimap_svg(
             <!-- Phase Thermal Activity Heatmap -->
             <g class="mlayer mlayer-heat" filter="url(#heat-blur-{map_id})">{''.join(heat_blobs)}</g>
             <g class="mlayer mlayer-heat">{hotspot_beacon}</g>
+            <!-- 3-State Dynamic Towers (Standing / Destroyed This Phase / Already Fallen) -->
+            <g class="mlayer mlayer-tower">{''.join(tower_marks)}</g>
             <!-- Vision Work (Sentries + Observers) -->
             <g class="mlayer mlayer-vision">{''.join(sen_marks)}{''.join(obs_marks)}</g>
             <!-- Tactical Nodes (Smoke / Wisdom / Rune / Lotus / Gate) -->
@@ -361,7 +454,6 @@ def render_chapter_minimap_svg(
             <g class="mlayer mlayer-ka">{''.join(ka_marks)}</g>
             <!-- Deaths -->
             <g class="mlayer mlayer-death">{''.join(death_marks)}</g>
-            {empty_overlay}
 
             <!-- Corner Orientation Badges -->
             <rect x="8" y="8" width="96" height="20" rx="5" fill="rgba(15,23,42,0.76)"/>
@@ -373,13 +465,15 @@ def render_chapter_minimap_svg(
           </g>
         </svg>
       </div>
-      <div class="ch-map-live-tip">悬停地图标记查看秒级事件详情</div>
+      <div class="ch-map-live-tip">悬停防御塔或标记查看掉落与事件秒数</div>
       <div class="minimap-legend-html ch-map-legend">
-        <span><i class="lg-dot lg-heat"></i>活动热区</span>
-        <span><i class="lg-dot lg-kill"></i>击杀/助攻</span>
+        <span><i class="lg-dot lg-tw-alive"></i>存活塔</span>
+        <span><i class="lg-dot lg-tw-burst"></i>本段破塔</span>
+        <span><i class="lg-dot lg-tw-dead"></i>已掉塔</span>
+        <span><i class="lg-dot lg-heat"></i>热区</span>
+        <span><i class="lg-dot lg-kill"></i>击杀</span>
         <span><i class="lg-dot lg-obs"></i>假眼</span>
         <span><i class="lg-dot lg-sen"></i>真眼</span>
-        <span><i class="lg-dot lg-node"></i>雾/符/莲</span>
         <span><i class="lg-dot lg-death"></i>阵亡</span>
       </div>
     </div>
@@ -419,7 +513,6 @@ def render_gold_macro_curve_svg(fb: MatchFeatureBundle) -> str:
     even_m = sum(1 for s in fb.minute_slices if s.macro_state == MacroState.EVEN)
     def_m = sum(1 for s in fb.minute_slices if s.macro_state == MacroState.DEFICIT)
 
-    # Quarter x-axis ticks
     ticks_svg = []
     for frac in (0.0, 0.25, 0.5, 0.75, 1.0):
         idx = min(n - 1, int(round(frac * (n - 1))))
@@ -459,7 +552,6 @@ def render_gold_macro_curve_svg(fb: MatchFeatureBundle) -> str:
           </linearGradient>
         </defs>
         {''.join(ticks_svg)}
-        <!-- Threshold guide lines -->
         <line x1="{pad_l}" y1="{y_ahead:.1f}" x2="{w-pad_r}" y2="{y_ahead:.1f}" stroke="#a7f3d0" stroke-width="1" stroke-dasharray="4,4"/>
         <text x="{pad_l-8}" y="{y_ahead+3.5:.1f}" font-size="10.5" fill="#059669" text-anchor="end" font-weight="600">+3k</text>
         <line x1="{pad_l}" y1="{y_zero:.1f}" x2="{w-pad_r}" y2="{y_zero:.1f}" stroke="#cbd5e1" stroke-width="1.3"/>
@@ -467,12 +559,10 @@ def render_gold_macro_curve_svg(fb: MatchFeatureBundle) -> str:
         <line x1="{pad_l}" y1="{y_def:.1f}" x2="{w-pad_r}" y2="{y_def:.1f}" stroke="#fecdd3" stroke-width="1" stroke-dasharray="4,4"/>
         <text x="{pad_l-8}" y="{y_def+3.5:.1f}" font-size="10.5" fill="#e11d48" text-anchor="end" font-weight="600">-3k</text>
 
-        <!-- Dual-clipped green advantage & rose deficit fills + crisp strokes -->
         <path d="{area_d}" fill="url(#gain-grad-{mid})" clip-path="url(#above-zero-{mid})"/>
         <path d="{area_d}" fill="url(#loss-grad-{mid})" clip-path="url(#below-zero-{mid})"/>
         <path d="{spline_d}" fill="none" stroke="#10b981" stroke-width="2.4" clip-path="url(#above-zero-{mid})"/>
         <path d="{spline_d}" fill="none" stroke="#f43f5e" stroke-width="2.4" clip-path="url(#below-zero-{mid})"/>
-        <!-- Invisible polyline for backwards-compatible unit test hook -->
         <polyline points="{poly_fallback}" fill="none" stroke="none"/>
       </svg>
     </div>

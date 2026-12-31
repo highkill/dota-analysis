@@ -181,7 +181,12 @@ class TestModule2Features(unittest.TestCase):
         self.assertEqual(states[3], MacroState.AHEAD)
         self.assertEqual(states[6], MacroState.DEFICIT)
 
-        # Per-chapter spatial heatmap & map_events verification
+        # Per-chapter spatial heatmap & map_events + 22 towers verification
+        self.assertEqual(len(fb.towers), 22)
+        mid_t1 = next(tw for tw in fb.towers if tw.key == "npc_dota_goodguys_tower1_mid")
+        self.assertEqual(mid_t1.destroyed_sec, 300)
+        self.assertTrue(mid_t1.is_ally)
+
         self.assertGreaterEqual(len(fb.timeline_chapters), 4)
         ch2 = fb.timeline_chapters[1]  # 03:00 - 07:30 (180..450s)
         self.assertGreaterEqual(len(ch2.heatmap_cells), 1)
@@ -193,6 +198,7 @@ class TestModule2Features(unittest.TestCase):
         restored = MatchFeatureBundle.from_dict(fb.to_dict())
         self.assertEqual(len(restored.teamfights), 1)
         self.assertEqual(len(restored.deaths_list), 2)
+        self.assertEqual(len(restored.towers), 22)
         self.assertEqual(len(restored.timeline_chapters[1].map_events), len(ch2.map_events))
 
     def test_real_match_9159817415_feature_extraction(self) -> None:
@@ -219,11 +225,14 @@ class TestModule2Features(unittest.TestCase):
             tf_windows = [w for w in fb.micro_windows if w.window_type == "KEY_TEAMFIGHT"]
             self.assertGreaterEqual(len(tf_windows), 2)
             self.assertTrue(any(len(w.steps) >= 3 for w in tf_windows))
-            # Verify 2D Combat Replay payload generation (frames, auto-zoom bbox, heroes, console_cmd)
+            # Verify 2D Combat Replay payload generation (frames, auto-zoom bbox, heroes, towers, attacks, 10-hero actions)
             rp = tf_windows[0].replay_payload
             self.assertIsNotNone(rp)
             self.assertGreaterEqual(len(rp["frames"]), 5)
             self.assertEqual(len(rp["heroes"]), 10)
+            self.assertEqual(len(rp["towers"]), 22)
+            self.assertGreater(len(rp["attacks"]), 0)
+            self.assertTrue(len(tf_windows[0].ally_key_actions_summary) > 0 or len(tf_windows[0].enemy_key_actions_summary) > 0)
             self.assertIn("demo_gototick", rp["console_cmd"])
             bbox = rp["bbox"]
             self.assertLess(bbox["max_x"] - bbox["min_x"], 90.0)

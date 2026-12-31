@@ -942,7 +942,209 @@
           "updated_at": "2026-12-31 21:56:21"
         }
       ]
+    },
+    {
+      "snapshot_tag": "2027-01-01_v4_towers_combat",
+      "updated_at": "2027-01-01 04:45:12",
+      "dimension_scores": {
+        "hero_pool": 62,
+        "laning": 72,
+        "tempo_timing": 71,
+        "teamfight_survival": 59,
+        "vision_objective": 77
+      },
+      "tactical_summary": {
+        "deep_evaluated_count": 19,
+        "avg_laning_score": 78.3,
+        "avg_rotation_score": 82.1,
+        "avg_ahead_score": 84.3,
+        "avg_even_score": 77.3,
+        "avg_deficit_score": 71.8,
+        "avg_dark_vision_score": 72.4,
+        "avg_teamfight_score": 60.0,
+        "avg_obs_lifespan_sec": 298.9,
+        "avg_idle_wander_minutes": 2.3,
+        "avg_farm_wave_minutes": 1.6,
+        "wisdom_7m_rate_pct": 78.9,
+        "avg_watcher_captures": 8.4,
+        "avg_lotus_count": 0.7,
+        "recurring_tactical_strengths": [
+          [
+            "7 分钟首颗智慧神符（经验节点）精准拿下",
+            15
+          ],
+          [
+            "顺风期视野前压与半场窒息控图执行到位",
+            11
+          ],
+          [
+            "均势期关键装到手第一时间开雾抓信息差（强势期捕捉敏锐）",
+            11
+          ],
+          [
+            "外塔失守后暗图做眼纪律严明（零做眼暴毙，善用开雾眼与非标眼）",
+            8
+          ],
+          [
+            "对线期压制与站位拉扯稳健，成功帮 3 号位打出优势线",
+            7
+          ]
+        ],
+        "recurring_tactical_weaknesses": [
+          [
+            "前 3 分钟缺少野点封野/反封野真眼博弈",
+            5
+          ],
+          [
+            "【暗图做眼送头】外塔失守后孤身进黑区插/排眼并在 20 秒内被抓死（1 次）",
+            4
+          ],
+          [
+            "【装备死在包里】阵亡时身上已成型的保命/功能装未按出",
+            3
+          ],
+          [
+            "【团战站位越界】在 2 波大团战中成为己方第一个暴毙的人",
+            3
+          ],
+          [
+            "中后期非团战单抓白给偏多（3 次无换命阵亡）",
+            3
+          ]
+        ]
+      },
+      "key_metrics": {
+        "avg_kda": 5.05,
+        "avg_deaths": 9.18,
+        "avg_deaths_win": 6.95,
+        "avg_deaths_loss": 12.62,
+        "avg_kp_pct": 67.1,
+        "avg_gpm": 326.0,
+        "avg_xpm": 663.5,
+        "avg_damage_share_pct": 11.9,
+        "avg_stuns_sec": 31.8,
+        "avg_healing": 524.0,
+        "avg_tower_damage": 713.0,
+        "avg_lh10": 4.9,
+        "avg_xp10": 2895.0,
+        "avg_gold10": 2021.0,
+        "avg_deaths_before_10": 1.56,
+        "avg_deaths_10_to_25": 3.44,
+        "avg_deaths_after_25": 3.06,
+        "avg_obs_placed": 8.12,
+        "avg_sen_placed": 11.24,
+        "avg_obs_killed": 1.71,
+        "deward_per_sentry": 0.15,
+        "avg_camps_stacked": 1.59,
+        "avg_teamfight_pct": 67.3,
+        "avg_boots_min": 9.0,
+        "avg_first_core_min": 17.42,
+        "avg_first_core_sec": 1045.3,
+        "avg_shard_min": 28.45,
+        "top_first_cores": [
+          {
+            "item": "essence_distiller",
+            "item_cn": "精华蒸馏器(Essence Distiller)",
+            "count": 5
+          },
+          {
+            "item": "blink",
+            "item_cn": "闪烁匕首(跳刀)",
+            "count": 5
+          },
+          {
+            "item": "glimmer_cape",
+            "item_cn": "微光披风",
+            "count": 4
+          },
+          {
+            "item": "ghost",
+            "item_cn": "幽魂权杖(绿杖)",
+            "count": 2
+          }
+        ]
+      },
+      "global_strengths": [
+        {
+          "title": "正式团队体系/对黑联赛统治力极强（6场胜率 83.3%，场均死亡仅 4.5）",
+          "evidence": "在“阿哇杯”等高组织度对黑联赛中战绩 5胜1负，平均 KDA 高达 11.63。",
+          "keep_doing": "证明你在有明确沟通、有人喊开雾与退撤纪律的对局中完全具备超凡（Divine）水准；把对黑时的站位克制感迁移到路人组排即可大幅提分。"
+        },
+        {
+          "title": "主修 4 号位胜率坚实（33 场高达 60.6% 胜率），参战连接活跃",
+          "evidence": "4 号位场均参战率高达 67.1%（高于超凡门槛 63%），绝活代表：天涯墨客(13胜9负/59.1%)、邪影芳灵(5胜2负/71.4%)、斯温(3胜1负/75.0%)。",
+          "keep_doing": "继续锁定小花仙、天涯墨客、风行者等高上限远距离控制4号位作为天梯主力上分池，停止跨位置客串1/2号位。"
+        },
+        {
+          "title": "现代地图资源意识领先同分段（7分钟经验符、侦查灯台与主动开雾高频执行）",
+          "evidence": "在深度解析样本中：7分钟首颗智慧神符控下率 78.9%，场均点亮侦查灯台 8.4 次，场均个人开雾 3.6 次，场均控莲花 0.7 颗。",
+          "keep_doing": "抢7分钟智慧神符、随手翻灯台和主动买雾破局是你非常突出的高分辅助底子，务必继续保持！"
+        },
+        {
+          "title": "一旦控制住阵亡（≤6次），终结比赛能力极强（10场高达 100.0% 胜率）",
+          "evidence": "只要不进入中期连死雪崩节奏，你的技能释放准确度与团战助攻转化率极高（胜局场均死 6.95 次）。",
+          "keep_doing": "把“单场死亡不超过6次”当作局内头号KPI，每少死2次就能直接把胜率拉高一个档次。"
+        }
+      ],
+      "goals": [
+        {
+          "goal_id": 5,
+          "created_snapshot_tag": "2026-12-25_baseline_60g",
+          "category": "团战生存与拉扯",
+          "metric_key": "avg_deaths",
+          "operator": "<=",
+          "baseline_value": 9.23,
+          "target_value": 8.0,
+          "current_value": 9.18,
+          "status": "needs_work",
+          "description": "将4号位场均死亡从 9.23 压低至 ≤ 8.0 次",
+          "action_plan": "1) 12分钟后绝不独自踏入河道/敌方三角区无视野黑区插排眼；2) 团战站位保持在3号位侧后方 600-900 码，打完第一套技能立刻进树林/阴影拉扯等第二套CD。",
+          "updated_at": "2027-01-01 04:45:12"
+        },
+        {
+          "goal_id": 6,
+          "created_snapshot_tag": "2026-12-25_baseline_60g",
+          "category": "对线期换血与止损",
+          "metric_key": "avg_deaths_before_10",
+          "operator": "<=",
+          "baseline_value": 1.08,
+          "target_value": 0.8,
+          "current_value": 1.56,
+          "status": "needs_work",
+          "description": "前10分钟场均死亡从 1.08 降至 ≤ 0.8 次",
+          "action_plan": "出门必带真眼封敌方5号位小野+带足补给/榴弹；3分钟抢莲花前不盲目越兵线硬拼；若边路组合天然劣势，利用拉大野和6分钟控符游中破局。",
+          "updated_at": "2027-01-01 04:45:12"
+        },
+        {
+          "goal_id": 7,
+          "created_snapshot_tag": "2026-12-25_baseline_60g",
+          "category": "中期经济与关键装Timing",
+          "metric_key": "avg_first_core_min",
+          "operator": "<=",
+          "baseline_value": 17.93,
+          "target_value": 16.4,
+          "current_value": 17.42,
+          "status": "improving",
+          "description": "第一件核心装平均成型时间从 17.9 分钟提前至 ≤ 16.4 分钟",
+          "action_plan": "固定“鞋子+魔杖 -> 首件2100~2700金功能装（推推/微光/吹风/阿托斯/以太）”平滑路线，10~15分钟利用远距离技能顺路收无人吃的一塔前兵线，减少买活死或频繁阵亡断存款。",
+          "updated_at": "2027-01-01 04:45:12"
+        },
+        {
+          "goal_id": 8,
+          "created_snapshot_tag": "2026-12-25_baseline_60g",
+          "category": "视野命中率与顺路囤野",
+          "metric_key": "avg_obs_killed",
+          "operator": ">=",
+          "baseline_value": 1.67,
+          "target_value": 2.3,
+          "current_value": 1.71,
+          "status": "improving",
+          "description": "减少无效盲插真眼，将场均反掉假眼从 1.67 提升至 ≥ 2.3 个（囤野 ≥ 1.5 组）",
+          "action_plan": "真眼只插在“确认敌方刚路过/团战必争口/封关键野点”位置，拒绝孤身去暗区排眼；每分钟45秒看一眼表，顺路远程囤大野/远古。",
+          "updated_at": "2027-01-01 04:45:12"
+        }
+      ]
     }
   ],
-  "latest_snapshot": "2026-12-31_combat_replay"
+  "latest_snapshot": "2027-01-01_v4_towers_combat"
 }
