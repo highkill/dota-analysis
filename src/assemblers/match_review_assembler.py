@@ -16,6 +16,11 @@ from pathlib import Path
 from typing import Dict, List, Optional
 
 from src.assemblers.asset_manager import AssetManager, MASTER_ASSETS_DIR
+from src.assemblers.combat_player import (
+    COMBAT_PLAYER_CSS,
+    COMBAT_PLAYER_JS,
+    render_combat_replay_widget,
+)
 from src.assemblers.svg_minimap import (
     render_chapter_minimap_svg,
     render_gold_macro_curve_svg,
@@ -782,28 +787,38 @@ class DeepMatchReviewAssembler:
         self,
         fb: MatchFeatureBundle,
         report: MatchStrategyReport,
+        am: AssetManager,
     ) -> str:
         if not fb.micro_windows or not report.micro_evaluations:
             return ""
         cards = []
-        for mw, mev in zip(fb.micro_windows, report.micro_evaluations):
-            cards.append(self._render_single_micro_card(mw, mev))
+        for idx, (mw, mev) in enumerate(zip(fb.micro_windows, report.micro_evaluations), start=1):
+            cards.append(self._render_single_micro_card(fb, mw, mev, idx, am))
 
         return f"""
         <section id="ch3-micro" class="surface-card chapter-section">
-          <div class="ch-eyebrow">CHAPTER 03 · SECOND-BY-SECOND MICROSCOPE</div>
-          <h2 class="ch-heading">重点时段逐秒（MM:SS）操作显微镜</h2>
-          <p class="ch-lead">聚焦对线期生死交锋回合与决定全场比赛走向的 Top 关键大团战，基于 `.dem` 战斗日志逐秒还原你的走位距离、技能目标、物品按键与拉扯选择：</p>
+          <div class="ch-eyebrow">CHAPTER 03 · 2D TACTICAL REPLAY &amp; SECOND-BY-SECOND MICROSCOPE</div>
+          <h2 class="ch-heading">重点团战/对线 2D 动态视频复盘与逐秒操作显微镜</h2>
+          <p class="ch-lead">每段关键交锋配备 4Hz `.dem` 驱动的 2D 局部变焦动态回放器（支持点击放大全屏剧院模式、滚轮缩放、技能激光连线、BKB/保命光环及点击右侧任意秒级日志跳帧定格）：</p>
           <div class="micro-stack">
             {''.join(cards)}
           </div>
         </section>
         """
 
-    def _render_single_micro_card(self, mw: MicroSequenceWindow, mev: MicroCoachEvaluation) -> str:
-        w_tag = "对线交锋显微镜" if mw.window_type == "LANING_EXCHANGE" else "关键胜负团显微镜"
+    def _render_single_micro_card(
+        self,
+        fb: MatchFeatureBundle,
+        mw: MicroSequenceWindow,
+        mev: MicroCoachEvaluation,
+        window_idx: int,
+        am: AssetManager,
+    ) -> str:
+        w_tag = "对线交锋回放" if mw.window_type == "LANING_EXCHANGE" else "关键胜负团回放"
         w_tag_cls = "tier-tag" if mw.window_type == "LANING_EXCHANGE" else "neutral-pill"
         v_cls = _tier_pill_cls(mev.verdict_tier)
+        player_id = f"{fb.match_id}-mw{window_idx}"
+        has_player = bool(mw.replay_payload and mw.replay_payload.get("frames"))
 
         step_rows = []
         for st in mw.steps:
@@ -815,8 +830,13 @@ class DeepMatchReviewAssembler:
             badge_cls = "msb-self" if st.actor_is_self else ("msb-warn" if st.is_warning else "msb-other")
             vit_html = f'<span class="ms-vit">{_esc(st.vitals_note)}</span>' if st.vitals_note else ""
             actor_prefix = "你" if st.actor_is_self else st.actor_cn
+            seek_attrs = (
+                f' data-sec="{st.time_sec}" onclick="seekCombatPlayer(\'{player_id}\',{st.time_sec},event)" title="点击跳至 {fmt_clock(st.time_sec)} 画面"'
+                if has_player
+                else ""
+            )
             step_rows.append(
-                f'<div class="{row_cls}">'
+                f'<div class="{row_cls}"{seek_attrs}>'
                 f'<span class="ms-time">{fmt_clock(st.time_sec)}</span>'
                 f'<span class="ms-badge {badge_cls}">{_esc(st.badge)}</span>'
                 f'<div class="ms-desc"><b>{_esc(actor_prefix)}</b> {_esc(st.description_cn)} {vit_html}</div>'
@@ -834,6 +854,65 @@ class DeepMatchReviewAssembler:
         hl_html = "".join(f'<div class="mc-bullet"><i class="dot dot-emerald"></i><div>{_esc(h)}</div></div>' for h in mev.operation_highlights) or '<div class="muted-note">无显著正向高光</div>'
         fl_html = "".join(f'<div class="mc-bullet"><i class="dot dot-amber"></i><div>{_esc(f)}</div></div>' for f in mev.operation_flaws_and_fixes) or '<div class="mc-bullet"><i class="dot dot-emerald"></i><div>本波操作干净利落，无明显微操失误！</div></div>'
 
+        kpi_strip_html = f"""
+              <div class="mc-kpi-strip">
+                <div><span>放技能</span><strong>{len(mw.my_spells_cast_cn)} 次</strong></div>
+                <div><span>按物品</span><strong>{len(mw.my_items_used_cn)} 次</strong></div>
+                <div><span>输出/承伤</span><strong>{mw.damage_dealt} / {mw.damage_taken}</strong></div>
+                <div><span>首轮后拉扯</span><strong class="{kite_cls}">{kite_txt}</strong></div>
+                <div style="grid-column:span 2;"><span>未按出的保命/魔杖</span><strong class="{unused_cls}">{_esc(unused_txt)}</strong></div>
+              </div>
+        """
+
+        if has_player:
+            player_html = render_combat_replay_widget(
+                mw,
+                player_id=player_id,
+                am=am,
+                map_image_href="../assets/dota_map_740.webp",
+                rel_assets_prefix="../assets",
+            )
+            split_inner = f"""
+            <div class="mc-player-col">
+              {player_html}
+              <div style="margin-top:11px;">{kpi_strip_html}</div>
+            </div>
+            <div class="mc-coach-col">
+              <div class="mc-feed-col" style="margin-bottom:11px;">
+                <div class="mc-subhead">逐秒操作序列（共 {len(mw.steps)} 帧 · 点击任意行立刻跳至该秒画面）</div>
+                <div class="ms-feed" style="max-height:295px;">{''.join(step_rows)}</div>
+              </div>
+              <div class="mc-critique-box">
+                <h5>本波操作亮点</h5>
+                {hl_html}
+              </div>
+              <div class="mc-critique-box" style="margin-top:10px;">
+                <h5>微操败笔与正确操作推演</h5>
+                {fl_html}
+              </div>
+            </div>
+            """
+            split_cls = "mc-split mc-with-player"
+        else:
+            split_inner = f"""
+            <div class="mc-feed-col">
+              <div class="mc-subhead">逐秒操作与交互序列（共 {len(mw.steps)} 帧关键事件）</div>
+              <div class="ms-feed">{''.join(step_rows)}</div>
+            </div>
+            <div class="mc-coach-col">
+              {kpi_strip_html}
+              <div class="mc-critique-box">
+                <h5>本波操作亮点</h5>
+                {hl_html}
+              </div>
+              <div class="mc-critique-box" style="margin-top:10px;">
+                <h5>微操败笔与正确操作推演</h5>
+                {fl_html}
+              </div>
+            </div>
+            """
+            split_cls = "mc-split"
+
         return f"""
         <div class="micro-card">
           <div class="mc-header">
@@ -850,30 +929,8 @@ class DeepMatchReviewAssembler:
             <div>{_esc(mev.positioning_audit)}</div>
           </div>
 
-          <div class="mc-split">
-            <div class="mc-feed-col">
-              <div class="mc-subhead">逐秒操作与交互序列（共 {len(mw.steps)} 帧关键事件）</div>
-              <div class="ms-feed">{''.join(step_rows)}</div>
-            </div>
-
-            <div class="mc-coach-col">
-              <div class="mc-kpi-strip">
-                <div><span>放技能</span><strong>{len(mw.my_spells_cast_cn)} 次</strong></div>
-                <div><span>按物品</span><strong>{len(mw.my_items_used_cn)} 次</strong></div>
-                <div><span>输出/承伤</span><strong>{mw.damage_dealt} / {mw.damage_taken}</strong></div>
-                <div><span>首轮后拉扯</span><strong class="{kite_cls}">{kite_txt}</strong></div>
-                <div style="grid-column:span 2;"><span>未按出的保命/魔杖</span><strong class="{unused_cls}">{_esc(unused_txt)}</strong></div>
-              </div>
-
-              <div class="mc-critique-box">
-                <h5>本波操作亮点</h5>
-                {hl_html}
-              </div>
-              <div class="mc-critique-box" style="margin-top:10px;">
-                <h5>微操败笔与正确操作推演</h5>
-                {fl_html}
-              </div>
-            </div>
+          <div class="{split_cls}">
+            {split_inner}
           </div>
         </div>
         """
@@ -946,7 +1003,7 @@ class DeepMatchReviewAssembler:
 
         ch1_html = self._render_chapter1_draft_html(fb, report, am)
         ch2_html = self._render_chapter2_timeline_html(fb, report)
-        ch3_html = self._render_chapter3_micro_html(fb, report)
+        ch3_html = self._render_chapter3_micro_html(fb, report, am)
         ch4_html = self._render_chapter4_closing_html(report)
 
         visual_bento_html = ""
@@ -1074,6 +1131,7 @@ class DeepMatchReviewAssembler:
 <style>
   {SHARED_V2_REVIEW_CSS}
   {STANDALONE_V3_NARRATIVE_CSS}
+  {COMBAT_PLAYER_CSS}
 </style>
 </head>
 <body>
@@ -1127,6 +1185,7 @@ class DeepMatchReviewAssembler:
 </div>
 <script>
 {SHARED_MAP_JS}
+{COMBAT_PLAYER_JS}
 function switchAuditTab(mode, btn) {{
   btn.parentElement.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
@@ -1154,7 +1213,8 @@ function switchAuditTab(mode, btn) {{
         od = Path(out_dir)
         od.mkdir(parents=True, exist_ok=True)
         ensure_minimap_asset(od.parent)
-        am = asset_mgr or AssetManager(reports_root=od.parent, allow_download=False)
+        am = asset_mgr or AssetManager(reports_root=od.parent, allow_download=True)
+        am.prewarm_batch(hero_ids=[fb.hero_id], hero_cns=fb.ally_lineup_cn + fb.enemy_lineup_cn)
 
         md_txt = self.assemble_markdown(fb, report, archetype_tag=archetype_tag)
         standalone_html = self.assemble_standalone_html_page(fb, report, archetype_tag=archetype_tag, asset_mgr=am)
@@ -1170,7 +1230,7 @@ SHARED_MAP_JS = """
 function filterMapLayer(matchId, layer, btn) {
   const widget = document.querySelector('.minimap-widget[data-map-id="' + matchId + '"]');
   if (!widget) return;
-  widget.querySelectorAll('.lp-btn').forEach(b => b.classList.remove('active'));
+  widget.querySelectorAll('.lp-btn:not(.lp-zoom-btn)').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
   widget.querySelectorAll('.mlayer').forEach(g => {
     if (layer === 'all') {
@@ -1180,24 +1240,195 @@ function filterMapLayer(matchId, layer, btn) {
     }
   });
 }
-document.addEventListener('DOMContentLoaded', function() {
-  document.querySelectorAll('.ch-minimap-widget').forEach(function(widget) {
-    const tipBox = widget.querySelector('.ch-map-live-tip');
-    if (!tipBox) return;
-    const defaultTxt = tipBox.textContent;
-    widget.querySelectorAll('[data-tip]').forEach(function(pin) {
-      pin.style.cursor = 'pointer';
-      pin.addEventListener('mouseenter', function() {
-        tipBox.textContent = '📍 ' + pin.getAttribute('data-tip');
-        tipBox.classList.add('is-active');
-      });
-      pin.addEventListener('mouseleave', function() {
-        tipBox.textContent = defaultTxt;
-        tipBox.classList.remove('is-active');
+
+(function() {
+  let mlbZoom = 1.0, mlbPanX = 0, mlbPanY = 0;
+  let mlbDragging = false, mlbLastX = 0, mlbLastY = 0;
+
+  function applyMlbTransform() {
+    const inner = document.getElementById('mlb-svg-inner');
+    const readout = document.getElementById('mlb-zoom-readout');
+    if (inner) {
+      inner.style.transform = 'translate(' + mlbPanX.toFixed(1) + 'px,' + mlbPanY.toFixed(1) + 'px) scale(' + mlbZoom.toFixed(2) + ')';
+    }
+    if (readout) {
+      readout.textContent = Math.round(mlbZoom * 100) + '%';
+    }
+  }
+
+  function ensureMapLightbox() {
+    let lb = document.getElementById('universal-map-lightbox');
+    if (lb) return lb;
+    lb = document.createElement('div');
+    lb.id = 'universal-map-lightbox';
+    lb.className = 'map-lb-backdrop';
+    lb.innerHTML = `
+      <div class="map-lb-dialog" onclick="event.stopPropagation()">
+        <div class="map-lb-header">
+          <strong class="map-lb-title" id="mlb-title">战术地形沙盘 · 高清放大检视</strong>
+          <div class="layer-pills" id="mlb-layer-pills"></div>
+          <div class="map-lb-zoom-bar">
+            <button type="button" class="mlb-zbtn" id="mlb-zout" title="缩小">➖</button>
+            <span id="mlb-zoom-readout">100%</span>
+            <button type="button" class="mlb-zbtn" id="mlb-zin" title="放大">➕</button>
+            <button type="button" class="mlb-zbtn" id="mlb-zreset" title="重置缩放位置">重置</button>
+            <button type="button" class="mlb-close-btn" onclick="closeMapLightbox()">✕ 关闭 (ESC)</button>
+          </div>
+        </div>
+        <div class="map-lb-viewport" id="mlb-viewport">
+          <div class="map-lb-svg-inner" id="mlb-svg-inner"></div>
+        </div>
+        <div class="map-lb-tip-bar" id="mlb-tip-bar">💡 滚轮自由缩放（最高 450%）· 按住拖拽平移地图 · 鼠标悬停任意图标查看秒级事件详情</div>
+        <div class="minimap-legend-html" id="mlb-legend"></div>
+      </div>
+    `;
+    lb.addEventListener('click', () => window.closeMapLightbox());
+    document.body.appendChild(lb);
+
+    const vp = document.getElementById('mlb-viewport');
+    vp.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const factor = e.deltaY < 0 ? 1.22 : (1 / 1.22);
+      mlbZoom = Math.max(1.0, Math.min(4.5, mlbZoom * factor));
+      if (mlbZoom <= 1.02) { mlbPanX = 0; mlbPanY = 0; }
+      applyMlbTransform();
+    }, { passive: false });
+
+    vp.addEventListener('mousedown', (e) => {
+      mlbDragging = true;
+      mlbLastX = e.clientX;
+      mlbLastY = e.clientY;
+    });
+    window.addEventListener('mousemove', (e) => {
+      if (!mlbDragging) return;
+      mlbPanX += (e.clientX - mlbLastX);
+      mlbPanY += (e.clientY - mlbLastY);
+      mlbLastX = e.clientX;
+      mlbLastY = e.clientY;
+      applyMlbTransform();
+    });
+    window.addEventListener('mouseup', () => { mlbDragging = false; });
+
+    document.getElementById('mlb-zin').onclick = () => { mlbZoom = Math.min(4.5, mlbZoom * 1.32); applyMlbTransform(); };
+    document.getElementById('mlb-zout').onclick = () => {
+      mlbZoom = Math.max(1.0, mlbZoom / 1.32);
+      if (mlbZoom <= 1.02) { mlbPanX = 0; mlbPanY = 0; }
+      applyMlbTransform();
+    };
+    document.getElementById('mlb-zreset').onclick = () => { mlbZoom = 1.0; mlbPanX = 0; mlbPanY = 0; applyMlbTransform(); };
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && lb.classList.contains('open')) {
+        window.closeMapLightbox();
+      }
+    });
+    return lb;
+  }
+
+  window.openMapLightbox = function(mapId, ev) {
+    if (ev) ev.stopPropagation();
+    const widget = document.querySelector('.minimap-widget[data-map-id="' + mapId + '"]');
+    if (!widget) return;
+    const svgOrig = widget.querySelector('svg.minimap-svg');
+    if (!svgOrig) return;
+
+    const lb = ensureMapLightbox();
+    mlbZoom = 1.0;
+    mlbPanX = 0;
+    mlbPanY = 0;
+    applyMlbTransform();
+
+    const cap = widget.querySelector('.minimap-caption');
+    document.getElementById('mlb-title').textContent = (cap ? cap.textContent : '7.42 战术地形沙盘') + ' · 高清放大检视';
+
+    // Clone SVG and rewrite internal defs IDs to prevent duplicate ID conflicts with inline SVG
+    const svgClone = svgOrig.cloneNode(true);
+    let rawHtml = svgClone.innerHTML;
+    rawHtml = rawHtml.replace(/id="([^"]+)"/g, 'id="$1-mlb"');
+    rawHtml = rawHtml.replace(/url\\(#([^)]+)\\)/g, 'url(#$1-mlb)');
+    svgClone.innerHTML = rawHtml;
+    svgClone.querySelectorAll('.mlayer').forEach(g => { g.style.display = ''; });
+
+    const stage = document.getElementById('mlb-svg-inner');
+    stage.innerHTML = '';
+    stage.appendChild(svgClone);
+
+    // Clone interactive layer filter buttons into modal header
+    const pillsBox = document.getElementById('mlb-layer-pills');
+    pillsBox.innerHTML = '';
+    widget.querySelectorAll('.lp-btn:not(.lp-zoom-btn)').forEach((b, idx) => {
+      const mAttr = b.getAttribute('onclick') || '';
+      const matchLayer = mAttr.match(/filterMapLayer\\([^,]+,\\s*'([^']+)'/);
+      const layerName = matchLayer ? matchLayer[1] : 'all';
+      const nb = document.createElement('button');
+      nb.type = 'button';
+      nb.className = 'lp-btn' + (idx === 0 ? ' active' : '');
+      nb.textContent = b.textContent;
+      nb.onclick = () => {
+        pillsBox.querySelectorAll('.lp-btn').forEach(x => x.classList.remove('active'));
+        nb.classList.add('active');
+        svgClone.querySelectorAll('.mlayer').forEach(g => {
+          g.style.display = (layerName === 'all' || g.classList.contains('mlayer-' + layerName)) ? '' : 'none';
+        });
+      };
+      pillsBox.appendChild(nb);
+    });
+
+    // Wire hover tooltip banner for every pin with data-tip or <title>
+    const tipBar = document.getElementById('mlb-tip-bar');
+    const defaultTip = '💡 滚轮自由缩放（最高 450%）· 按住拖拽平移地图 · 鼠标悬停任意图标查看秒级事件详情';
+    tipBar.textContent = defaultTip;
+    tipBar.classList.remove('is-active');
+
+    svgClone.querySelectorAll('[data-tip], g, circle, rect').forEach(el => {
+      let tipTxt = el.getAttribute('data-tip');
+      if (!tipTxt) {
+        const directTitle = Array.from(el.children || []).find(c => c.tagName && c.tagName.toLowerCase() === 'title');
+        if (directTitle) tipTxt = directTitle.textContent;
+      }
+      if (tipTxt) {
+        el.style.cursor = 'pointer';
+        el.addEventListener('mouseenter', () => {
+          tipBar.textContent = '📍 ' + tipTxt;
+          tipBar.classList.add('is-active');
+        });
+        el.addEventListener('mouseleave', () => {
+          tipBar.textContent = defaultTip;
+          tipBar.classList.remove('is-active');
+        });
+      }
+    });
+
+    const legOrig = widget.querySelector('.minimap-legend-html');
+    document.getElementById('mlb-legend').innerHTML = legOrig ? legOrig.innerHTML : '';
+
+    lb.classList.add('open');
+  };
+
+  window.closeMapLightbox = function() {
+    const lb = document.getElementById('universal-map-lightbox');
+    if (lb) lb.classList.remove('open');
+  };
+
+  document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.ch-minimap-widget').forEach(function(widget) {
+      const tipBox = widget.querySelector('.ch-map-live-tip');
+      if (!tipBox) return;
+      const defaultTxt = tipBox.textContent;
+      widget.querySelectorAll('[data-tip]').forEach(function(pin) {
+        pin.style.cursor = 'pointer';
+        pin.addEventListener('mouseenter', function() {
+          tipBox.textContent = '📍 ' + pin.getAttribute('data-tip');
+          tipBox.classList.add('is-active');
+        });
+        pin.addEventListener('mouseleave', function() {
+          tipBox.textContent = defaultTxt;
+          tipBox.classList.remove('is-active');
+        });
       });
     });
   });
-});
+})();
 """
 
 
@@ -1333,6 +1564,8 @@ STANDALONE_V3_NARRATIVE_CSS = """
   .pos-lbl { font-size:11px; font-weight:800; color:#4f46e5; background:#eef2ff; padding:2px 8px; border-radius:5px; flex-shrink:0; }
 
   .mc-split { display:grid; grid-template-columns:1.28fr 1fr; gap:16px; align-items:start; }
+  .mc-split.mc-with-player { grid-template-columns:minmax(360px, 1.12fr) 1fr; }
+  .mc-player-col { min-width:0; }
   .mc-feed-col { background:#ffffff; border:1px solid #e5e9f0; border-radius:12px; padding:12px 14px; }
   .mc-subhead { font-size:11.5px; font-weight:700; color:#64748b; margin-bottom:8px; }
   .ms-feed { display:flex; flex-direction:column; gap:5px; max-height:430px; overflow-y:auto; padding-right:4px; }
@@ -1516,7 +1749,58 @@ SHARED_V2_REVIEW_CSS = """
   .layer-pills { display:flex; gap:3px; background:#f1f5f9; padding:2px; border-radius:8px; }
   .lp-btn { border:none; background:transparent; color:#64748b; font-size:11px; font-weight:600; padding:3px 7px; border-radius:6px; cursor:pointer; }
   .lp-btn.active { background:#ffffff; color:#0f172a; box-shadow:0 1px 2px rgba(15,23,42,0.08); }
-  .minimap-frame { width:100%; max-width:324px; margin:0 auto; border-radius:14px; overflow:hidden; box-shadow:0 4px 14px rgba(15,23,42,0.1); }
+  .lp-zoom-btn { color:#4f46e5 !important; font-weight:700 !important; background:#eef2ff !important; }
+  .lp-zoom-btn:hover { background:#e0e7ff !important; }
+  .minimap-frame { position:relative; width:100%; max-width:324px; margin:0 auto; border-radius:14px; overflow:hidden; box-shadow:0 4px 14px rgba(15,23,42,0.1); }
+  .minimap-zoomable { cursor:zoom-in; }
+  .map-zoom-fab {
+    position:absolute; right:8px; bottom:8px; pointer-events:none;
+    background:rgba(15,23,42,0.78); color:#f8fafc; font-size:10.5px; font-weight:700;
+    padding:3px 8px; border-radius:6px; border:1px solid rgba(255,255,255,0.2);
+    opacity:0; transition:opacity 0.15s;
+  }
+  .minimap-zoomable:hover .map-zoom-fab { opacity:1; }
+
+  /* Universal Tactical Map Enlargement & Zoom/Pan Lightbox */
+  .map-lb-backdrop {
+    position:fixed; inset:0; z-index:9998;
+    background:rgba(15,23,42,0.82); backdrop-filter:blur(7px);
+    display:none; align-items:center; justify-content:center; padding:18px;
+  }
+  .map-lb-backdrop.open { display:flex; }
+  .map-lb-dialog {
+    width:min(94vw, 900px); max-height:94vh;
+    background:#ffffff; border:1px solid #e2e8f0; border-radius:18px;
+    padding:16px 20px; display:flex; flex-direction:column; gap:11px;
+    box-shadow:0 25px 60px -15px rgba(0,0,0,0.6);
+  }
+  .map-lb-header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding-bottom:8px; border-bottom:1px solid #f1f5f9; }
+  .map-lb-title { font-size:15.5px; color:#0f172a; }
+  .map-lb-zoom-bar { display:flex; align-items:center; gap:6px; }
+  .map-lb-zoom-bar span { font-size:12px; font-weight:700; color:#475569; min-width:42px; text-align:center; }
+  .mlb-zbtn {
+    border:1px solid #cbd5e1; background:#f8fafc; color:#0f172a;
+    font-size:12px; font-weight:700; padding:4px 9px; border-radius:7px; cursor:pointer;
+  }
+  .mlb-zbtn:hover { background:#eef2ff; border-color:#818cf8; color:#4f46e5; }
+  .mlb-close-btn {
+    border:1px solid #fecdd3; background:#fff1f2; color:#e11d48;
+    font-size:12px; font-weight:700; padding:5px 12px; border-radius:8px; cursor:pointer;
+  }
+  .mlb-close-btn:hover { background:#e11d48; color:#ffffff; }
+  .map-lb-viewport {
+    width:min(74vh, 720px); height:min(74vh, 720px); max-width:100%;
+    margin:0 auto; border-radius:14px; overflow:hidden; background:#0f172a;
+    border:1px solid #cbd5e1; cursor:grab; position:relative;
+  }
+  .map-lb-viewport:active { cursor:grabbing; }
+  .map-lb-svg-inner { width:100%; height:100%; transform-origin:center center; will-change:transform; }
+  .map-lb-svg-inner svg { width:100%; height:100%; display:block; }
+  .map-lb-tip-bar {
+    font-size:12.5px; color:#475569; background:#f8fafc; border:1px solid #e2e8f0;
+    border-radius:9px; padding:7px 12px; text-align:center; transition:all 0.14s;
+  }
+  .map-lb-tip-bar.is-active { background:#eef2ff; border-color:#818cf8; color:#1e1b4b; font-weight:700; }
   .minimap-svg { width:100%; height:auto; display:block; }
   .minimap-legend-html { display:flex; justify-content:center; flex-wrap:wrap; gap:10px; font-size:11px; color:#64748b; }
   .minimap-legend-html span { display:inline-flex; align-items:center; gap:4px; }

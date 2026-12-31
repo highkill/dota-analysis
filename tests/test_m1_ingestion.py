@@ -90,16 +90,20 @@ class TestModule1Ingestion(unittest.TestCase):
             trace_file.write_text(
                 json.dumps(
                     {
+                        "schema_version": 3,
                         "game_start_time": 90,
                         "tick_count": 2,
                         "tick_positions": {
                             "100": [{"slot": 3, "hero_id": 121, "x": 85.4, "y": 162.1, "hp": 620, "max_hp": 680, "mana": 310, "max_mana": 400, "alive": True, "level": 2}]
                         },
+                        "combat_sub_ticks": {
+                            "401": [[3, 856, 1623, 91, 1], [5, 880, 1600, 100, 1]]
+                        },
                         "dem_lane_events": [
                             {"time_sec": 105, "event_type": "neutral_pull", "wave_side": "radiant_wave", "detail": "pull"}
                         ],
                         "dem_combat_events": [
-                            {"time_sec": 102, "kind": "ability", "slot": 3, "attacker": "npc_dota_hero_grimstroke", "ability": "grimstroke_dark_artistry", "target": "npc_dota_hero_slark", "target_illusion": False}
+                            {"time_sec": 102, "time_ms": 102250, "kind": "ability", "slot": 3, "attacker": "npc_dota_hero_grimstroke", "ability": "grimstroke_dark_artistry", "target": "npc_dota_hero_slark", "target_illusion": False}
                         ],
                     }
                 ),
@@ -107,7 +111,9 @@ class TestModule1Ingestion(unittest.TestCase):
             )
             dem_ing.enrich_bundle(bundle, auto_download=False)
             self.assertEqual(bundle.data_tier, DataTier.L3_DEM)
+            self.assertEqual(bundle.game_start_time, 90)
             self.assertIn("100", bundle.tick_positions)
+            self.assertIn("401", bundle.combat_sub_ticks)
             self.assertEqual(len(bundle.dem_lane_events), 1)
             self.assertEqual(len(bundle.dem_combat_events), 1)
             self.assertEqual(bundle.dem_combat_events[0]["ability"], "grimstroke_dark_artistry")

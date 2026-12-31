@@ -219,6 +219,15 @@ class TestModule2Features(unittest.TestCase):
             tf_windows = [w for w in fb.micro_windows if w.window_type == "KEY_TEAMFIGHT"]
             self.assertGreaterEqual(len(tf_windows), 2)
             self.assertTrue(any(len(w.steps) >= 3 for w in tf_windows))
+            # Verify 2D Combat Replay payload generation (frames, auto-zoom bbox, heroes, console_cmd)
+            rp = tf_windows[0].replay_payload
+            self.assertIsNotNone(rp)
+            self.assertGreaterEqual(len(rp["frames"]), 5)
+            self.assertEqual(len(rp["heroes"]), 10)
+            self.assertIn("demo_gototick", rp["console_cmd"])
+            bbox = rp["bbox"]
+            self.assertLess(bbox["max_x"] - bbox["min_x"], 90.0)
+            self.assertAlmostEqual(bbox["max_x"] - bbox["min_x"], bbox["max_y"] - bbox["min_y"], places=1)
 
         # Verify round-trip dict serialization with new V3 entities
         roundtrip = MatchFeatureBundle.from_dict(fb.to_dict())

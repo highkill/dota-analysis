@@ -282,6 +282,7 @@ class MicroSequenceWindow:
     damage_dealt: int = 0
     damage_taken: int = 0
     steps: List[MicroActionStep] = field(default_factory=list)
+    replay_payload: Optional[Dict[str, Any]] = None
 
 
 @dataclass

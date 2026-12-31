@@ -14,11 +14,12 @@ from src.assemblers import (
     DeepMatchReviewAssembler,
     ReviewFactVerifier,
     render_chapter_minimap_svg,
+    render_combat_replay_widget,
     render_gold_macro_curve_svg,
     render_tactical_minimap_svg,
 )
 from src.features import FeatureBuilder
-from src.ingestion import OpenDotaIngestor
+from src.ingestion import DemIngestor, OpenDotaIngestor
 from src.strategies import FindingPolarity, StrategyFinding, StrategyRegistry
 
 
@@ -58,6 +59,7 @@ class TestModule4Assemblers(unittest.TestCase):
         if not real_path.exists():
             return
         bundle = OpenDotaIngestor().normalize_match_json(json.loads(real_path.read_text(encoding="utf-8")))
+        DemIngestor().enrich_bundle(bundle, auto_download=False)
         fb = FeatureBuilder().build_features(bundle, account_id=173389887)
         rep = StrategyRegistry().evaluate_match(fb)
 
@@ -65,8 +67,9 @@ class TestModule4Assemblers(unittest.TestCase):
         self.assertIn("<svg", svg_map)
         self.assertIn("dota_map_740.webp", svg_map)
         self.assertIn("假眼", svg_map)
+        self.assertIn("openMapLightbox", svg_map)
 
-        # Verify per-chapter tactical minimap rendering
+        # Verify per-chapter tactical minimap rendering + click-to-zoom lightbox trigger
         self.assertGreaterEqual(len(fb.timeline_chapters), 5)
         ch_svg = render_chapter_minimap_svg(fb, fb.timeline_chapters[0])
         self.assertIn("ch-minimap-widget", ch_svg)
@@ -74,6 +77,7 @@ class TestModule4Assemblers(unittest.TestCase):
         self.assertIn("mlayer-heat", ch_svg)
         self.assertIn("mlayer-ka", ch_svg)
         self.assertIn("mlayer-vision", ch_svg)
+        self.assertIn("openMapLightbox", ch_svg)
 
         svg_curve = render_gold_macro_curve_svg(fb)
         self.assertIn("<polyline", svg_curve)
@@ -106,6 +110,12 @@ class TestModule4Assemblers(unittest.TestCase):
             self.assertIn("ch-minimap-widget", html_content)
             self.assertIn("tl-body-with-map", html_content)
             self.assertIn("ch3-micro", html_content)
+            self.assertIn("universal-map-lightbox", html_content)
+            if bundle.tick_positions:
+                self.assertIn("combat-replay-card", html_content)
+                self.assertIn("openCombatTheater", html_content)
+                self.assertIn("cr-theater-modal", html_content)
+                self.assertIn("seekCombatPlayer", html_content)
             self.assertIn("ch4-summary", html_content)
 
     def test_generated_reports_have_zero_broken_local_assets(self) -> None:
@@ -117,7 +127,9 @@ class TestModule4Assemblers(unittest.TestCase):
         total_refs = 0
         for fp in files:
             txt = fp.read_text(encoding="utf-8")
-            for ref in re.findall(r'(?:src|href)="(\.\.?/assets/[^"]+)"', txt):
+            refs = re.findall(r'(?:src|href)="(\.\.?/assets/[^"]+)"', txt)
+            refs += re.findall(r'"(?:icon|map_href)":"(\.\.?/assets/[^"]+)"', txt)
+            for ref in refs:
                 total_refs += 1
                 resolved = (fp.parent / ref).resolve()
                 self.assertTrue(resolved.exists() and resolved.stat().st_size > 0, f"Missing asset {ref} in {fp}")

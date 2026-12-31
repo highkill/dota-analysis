@@ -136,7 +136,58 @@
   .layer-pills { display:flex; gap:3px; background:#f1f5f9; padding:2px; border-radius:8px; }
   .lp-btn { border:none; background:transparent; color:#64748b; font-size:11px; font-weight:600; padding:3px 7px; border-radius:6px; cursor:pointer; }
   .lp-btn.active { background:#ffffff; color:#0f172a; box-shadow:0 1px 2px rgba(15,23,42,0.08); }
-  .minimap-frame { width:100%; max-width:324px; margin:0 auto; border-radius:14px; overflow:hidden; box-shadow:0 4px 14px rgba(15,23,42,0.1); }
+  .lp-zoom-btn { color:#4f46e5 !important; font-weight:700 !important; background:#eef2ff !important; }
+  .lp-zoom-btn:hover { background:#e0e7ff !important; }
+  .minimap-frame { position:relative; width:100%; max-width:324px; margin:0 auto; border-radius:14px; overflow:hidden; box-shadow:0 4px 14px rgba(15,23,42,0.1); }
+  .minimap-zoomable { cursor:zoom-in; }
+  .map-zoom-fab {
+    position:absolute; right:8px; bottom:8px; pointer-events:none;
+    background:rgba(15,23,42,0.78); color:#f8fafc; font-size:10.5px; font-weight:700;
+    padding:3px 8px; border-radius:6px; border:1px solid rgba(255,255,255,0.2);
+    opacity:0; transition:opacity 0.15s;
+  }
+  .minimap-zoomable:hover .map-zoom-fab { opacity:1; }
+
+  /* Universal Tactical Map Enlargement & Zoom/Pan Lightbox */
+  .map-lb-backdrop {
+    position:fixed; inset:0; z-index:9998;
+    background:rgba(15,23,42,0.82); backdrop-filter:blur(7px);
+    display:none; align-items:center; justify-content:center; padding:18px;
+  }
+  .map-lb-backdrop.open { display:flex; }
+  .map-lb-dialog {
+    width:min(94vw, 900px); max-height:94vh;
+    background:#ffffff; border:1px solid #e2e8f0; border-radius:18px;
+    padding:16px 20px; display:flex; flex-direction:column; gap:11px;
+    box-shadow:0 25px 60px -15px rgba(0,0,0,0.6);
+  }
+  .map-lb-header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding-bottom:8px; border-bottom:1px solid #f1f5f9; }
+  .map-lb-title { font-size:15.5px; color:#0f172a; }
+  .map-lb-zoom-bar { display:flex; align-items:center; gap:6px; }
+  .map-lb-zoom-bar span { font-size:12px; font-weight:700; color:#475569; min-width:42px; text-align:center; }
+  .mlb-zbtn {
+    border:1px solid #cbd5e1; background:#f8fafc; color:#0f172a;
+    font-size:12px; font-weight:700; padding:4px 9px; border-radius:7px; cursor:pointer;
+  }
+  .mlb-zbtn:hover { background:#eef2ff; border-color:#818cf8; color:#4f46e5; }
+  .mlb-close-btn {
+    border:1px solid #fecdd3; background:#fff1f2; color:#e11d48;
+    font-size:12px; font-weight:700; padding:5px 12px; border-radius:8px; cursor:pointer;
+  }
+  .mlb-close-btn:hover { background:#e11d48; color:#ffffff; }
+  .map-lb-viewport {
+    width:min(74vh, 720px); height:min(74vh, 720px); max-width:100%;
+    margin:0 auto; border-radius:14px; overflow:hidden; background:#0f172a;
+    border:1px solid #cbd5e1; cursor:grab; position:relative;
+  }
+  .map-lb-viewport:active { cursor:grabbing; }
+  .map-lb-svg-inner { width:100%; height:100%; transform-origin:center center; will-change:transform; }
+  .map-lb-svg-inner svg { width:100%; height:100%; display:block; }
+  .map-lb-tip-bar {
+    font-size:12.5px; color:#475569; background:#f8fafc; border:1px solid #e2e8f0;
+    border-radius:9px; padding:7px 12px; text-align:center; transition:all 0.14s;
+  }
+  .map-lb-tip-bar.is-active { background:#eef2ff; border-color:#818cf8; color:#1e1b4b; font-weight:700; }
   .minimap-svg { width:100%; height:auto; display:block; }
   .minimap-legend-html { display:flex; justify-content:center; flex-wrap:wrap; gap:10px; font-size:11px; color:#64748b; }
   .minimap-legend-html span { display:inline-flex; align-items:center; gap:4px; }
@@ -341,7 +392,7 @@
           <span class="tier-tag">Patch 7.42</span>
         </div>
         <div class="profile-sub">
-          主修 4 号位战术追踪档案 · ID 173389887 · 快照 <code>2026-12-30_recent_update</code>
+          主修 4 号位战术追踪档案 · ID 173389887 · 快照 <code>2026-12-31_combat_replay</code>
         </div>
       </div>
     </div>
@@ -484,9 +535,11 @@
           <button type="button" class="lp-btn" onclick="filterMapLayer('9170301136','obs',this)">假眼(10)</button>
           <button type="button" class="lp-btn" onclick="filterMapLayer('9170301136','sen',this)">真眼(23)</button>
           <button type="button" class="lp-btn" onclick="filterMapLayer('9170301136','death',this)">阵亡(9)</button>
+          <button type="button" class="lp-btn lp-zoom-btn" onclick="openMapLightbox('9170301136',event)" title="点击放大查看高清战术地图">🔍 放大</button>
         </div>
       </div>
-      <div class="minimap-frame">
+      <div class="minimap-frame minimap-zoomable" onclick="openMapLightbox('9170301136',event)" title="点击放大查看高清沙盘（支持滚轮缩放与拖拽平移）">
+        <span class="map-zoom-fab">⛶ 点击放大</span>
         <svg viewBox="0 0 320 320" class="minimap-svg" role="img" aria-label="Dota 2 战术地形迷你地图">
           <defs>
             <clipPath id="mclip-9170301136">
@@ -505,7 +558,7 @@
             <rect x="0" y="0" width="320" height="320" fill="rgba(15, 23, 42, 0.06)"/>
 
             <!-- Thermal Heatmap Layer -->
-            <g class="mlayer mlayer-heat" filter="url(#heat-blur-9170301136)"><circle cx="50.4" cy="93.2" r="17.0" fill="rgba(250, 204, 21, 0.62)"/><circle cx="73.1" cy="151.2" r="16.2" fill="rgba(250, 204, 21, 0.59)"/><circle cx="58.0" cy="78.1" r="14.6" fill="rgba(250, 204, 21, 0.52)"/><circle cx="52.9" cy="80.6" r="12.2" fill="rgba(34, 211, 238, 0.42)"/><circle cx="52.9" cy="73.1" r="12.2" fill="rgba(34, 211, 238, 0.42)"/><circle cx="50.4" cy="83.1" r="11.3" fill="rgba(34, 211, 238, 0.38)"/><circle cx="123.5" cy="123.5" r="10.5" fill="rgba(34, 211, 238, 0.35)"/><circle cx="55.4" cy="70.6" r="10.5" fill="rgba(34, 211, 238, 0.35)"/><circle cx="60.5" cy="73.1" r="10.5" fill="rgba(34, 211, 238, 0.35)"/><circle cx="55.4" cy="83.1" r="10.5" fill="rgba(34, 211, 238, 0.35)"/><circle cx="27.7" cy="282.2" r="10.5" fill="rgba(34, 211, 238, 0.35)"/><circle cx="42.8" cy="83.1" r="10.5" fill="rgba(34, 211, 238, 0.35)"/><circle cx="47.9" cy="80.6" r="10.5" fill="rgba(34, 211, 238, 0.35)"/><circle cx="131.0" cy="136.1" r="9.7" fill="rgba(34, 211, 238, 0.32)"/><circle cx="55.4" cy="65.5" r="9.7" fill="rgba(34, 211, 238, 0.32)"/><circle cx="55.4" cy="78.1" r="9.7" fill="rgba(34, 211, 238, 0.32)"/><circle cx="52.9" cy="88.2" r="9.7" fill="rgba(34, 211, 238, 0.32)"/><circle cx="55.4" cy="90.7" r="9.7" fill="rgba(34, 211, 238, 0.32)"/><circle cx="60.5" cy="78.1" r="9.7" fill="rgba(34, 211, 238, 0.32)"/><circle cx="47.9" cy="78.1" r="9.7" fill="rgba(34, 211, 238, 0.32)"/><circle cx="47.9" cy="75.6" r="9.7" fill="rgba(34, 211, 238, 0.32)"/><circle cx="65.5" cy="88.2" r="9.7" fill="rgba(34, 211, 238, 0.32)"/><circle cx="141.1" cy="131.0" r="9.7" fill="rgba(34, 211, 238, 0.32)"/><circle cx="211.7" cy="315.0" r="9.7" fill="rgba(34, 211, 238, 0.32)"/><circle cx="52.9" cy="78.1" r="8.9" fill="rgba(34, 211, 238, 0.28)"/><circle cx="55.4" cy="68.0" r="8.9" fill="rgba(34, 211, 238, 0.28)"/><circle cx="55.4" cy="110.9" r="8.9" fill="rgba(34, 211, 238, 0.28)"/><circle cx="55.4" cy="108.3" r="8.9" fill="rgba(34, 211, 238, 0.28)"/><circle cx="42.8" cy="68.0" r="8.9" fill="rgba(34, 211, 238, 0.28)"/><circle cx="47.9" cy="100.8" r="8.9" fill="rgba(34, 211, 238, 0.28)"/><circle cx="55.4" cy="80.6" r="8.9" fill="rgba(34, 211, 238, 0.28)"/><circle cx="58.0" cy="90.7" r="8.9" fill="rgba(34, 211, 238, 0.28)"/><circle cx="70.6" cy="70.6" r="8.9" fill="rgba(34, 211, 238, 0.28)"/><circle cx="153.7" cy="166.3" r="8.9" fill="rgba(34, 211, 238, 0.28)"/><circle cx="63.0" cy="90.7" r="8.9" fill="rgba(34, 211, 238, 0.28)"/><circle cx="141.1" cy="133.5" r="8.9" fill="rgba(34, 211, 238, 0.28)"/><circle cx="40.3" cy="143.6" r="8.9" fill="rgba(34, 211, 238, 0.28)"/><circle cx="128.5" cy="133.5" r="8.1" fill="rgba(34, 211, 238, 0.25)"/><circle cx="131.0" cy="85.7" r="8.1" fill="rgba(34, 211, 238, 0.25)"/><circle cx="52.9" cy="83.1" r="8.1" fill="rgba(34, 211, 238, 0.25)"/><circle cx="47.9" cy="68.0" r="8.1" fill="rgba(34, 211, 238, 0.25)"/><circle cx="47.9" cy="73.1" r="8.1" fill="rgba(34, 211, 238, 0.25)"/><circle cx="52.9" cy="70.6" r="8.1" fill="rgba(34, 211, 238, 0.25)"/><circle cx="52.9" cy="68.0" r="8.1" fill="rgba(34, 211, 238, 0.25)"/><circle cx="55.4" cy="73.1" r="8.1" fill="rgba(34, 211, 238, 0.25)"/></g>
+            <g class="mlayer mlayer-heat" filter="url(#heat-blur-9170301136)"><circle cx="50.4" cy="93.2" r="17.0" fill="rgba(250, 204, 21, 0.62)"/><circle cx="73.1" cy="151.2" r="16.2" fill="rgba(250, 204, 21, 0.59)"/><circle cx="58.0" cy="78.1" r="14.6" fill="rgba(250, 204, 21, 0.52)"/><circle cx="52.9" cy="80.6" r="11.3" fill="rgba(34, 211, 238, 0.38)"/><circle cx="52.9" cy="73.1" r="11.3" fill="rgba(34, 211, 238, 0.38)"/><circle cx="55.4" cy="83.1" r="11.3" fill="rgba(34, 211, 238, 0.38)"/><circle cx="50.4" cy="83.1" r="11.3" fill="rgba(34, 211, 238, 0.38)"/><circle cx="123.5" cy="123.5" r="10.5" fill="rgba(34, 211, 238, 0.35)"/><circle cx="55.4" cy="70.6" r="10.5" fill="rgba(34, 211, 238, 0.35)"/><circle cx="27.7" cy="282.2" r="10.5" fill="rgba(34, 211, 238, 0.35)"/><circle cx="47.9" cy="80.6" r="10.5" fill="rgba(34, 211, 238, 0.35)"/><circle cx="55.4" cy="90.7" r="10.5" fill="rgba(34, 211, 238, 0.35)"/><circle cx="52.9" cy="78.1" r="9.7" fill="rgba(34, 211, 238, 0.32)"/><circle cx="55.4" cy="68.0" r="9.7" fill="rgba(34, 211, 238, 0.32)"/><circle cx="55.4" cy="78.1" r="9.7" fill="rgba(34, 211, 238, 0.32)"/><circle cx="42.8" cy="83.1" r="9.7" fill="rgba(34, 211, 238, 0.32)"/><circle cx="60.5" cy="78.1" r="9.7" fill="rgba(34, 211, 238, 0.32)"/><circle cx="128.5" cy="138.6" r="9.7" fill="rgba(34, 211, 238, 0.32)"/><circle cx="65.5" cy="88.2" r="9.7" fill="rgba(34, 211, 238, 0.32)"/><circle cx="141.1" cy="133.5" r="9.7" fill="rgba(34, 211, 238, 0.32)"/><circle cx="141.1" cy="131.0" r="9.7" fill="rgba(34, 211, 238, 0.32)"/><circle cx="40.3" cy="143.6" r="9.7" fill="rgba(34, 211, 238, 0.32)"/><circle cx="211.7" cy="315.0" r="9.7" fill="rgba(34, 211, 238, 0.32)"/><circle cx="75.6" cy="78.1" r="8.9" fill="rgba(34, 211, 238, 0.28)"/><circle cx="47.9" cy="75.6" r="8.9" fill="rgba(34, 211, 238, 0.28)"/><circle cx="52.9" cy="70.6" r="8.9" fill="rgba(34, 211, 238, 0.28)"/><circle cx="55.4" cy="65.5" r="8.9" fill="rgba(34, 211, 238, 0.28)"/><circle cx="58.0" cy="73.1" r="8.9" fill="rgba(34, 211, 238, 0.28)"/><circle cx="60.5" cy="73.1" r="8.9" fill="rgba(34, 211, 238, 0.28)"/><circle cx="47.9" cy="73.1" r="8.9" fill="rgba(34, 211, 238, 0.28)"/><circle cx="52.9" cy="88.2" r="8.9" fill="rgba(34, 211, 238, 0.28)"/><circle cx="55.4" cy="115.9" r="8.9" fill="rgba(34, 211, 238, 0.28)"/><circle cx="55.4" cy="110.9" r="8.9" fill="rgba(34, 211, 238, 0.28)"/><circle cx="55.4" cy="100.8" r="8.9" fill="rgba(34, 211, 238, 0.28)"/><circle cx="55.4" cy="93.2" r="8.9" fill="rgba(34, 211, 238, 0.28)"/><circle cx="40.3" cy="78.1" r="8.9" fill="rgba(34, 211, 238, 0.28)"/><circle cx="42.8" cy="68.0" r="8.9" fill="rgba(34, 211, 238, 0.28)"/><circle cx="58.0" cy="80.6" r="8.9" fill="rgba(34, 211, 238, 0.28)"/><circle cx="47.9" cy="78.1" r="8.9" fill="rgba(34, 211, 238, 0.28)"/><circle cx="70.6" cy="70.6" r="8.9" fill="rgba(34, 211, 238, 0.28)"/><circle cx="143.6" cy="143.6" r="8.9" fill="rgba(34, 211, 238, 0.28)"/><circle cx="115.9" cy="158.7" r="8.9" fill="rgba(34, 211, 238, 0.28)"/><circle cx="95.7" cy="158.7" r="8.9" fill="rgba(34, 211, 238, 0.28)"/><circle cx="131.0" cy="136.1" r="8.1" fill="rgba(34, 211, 238, 0.25)"/><circle cx="123.5" cy="115.9" r="8.1" fill="rgba(34, 211, 238, 0.25)"/></g>
             <!-- Cliff Reference Rings -->
             <g class="mlayer mlayer-obs"><circle cx="115.9" cy="229.3" r="7.5" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="1" stroke-dasharray="2.5,2.5"><title>标准高台眼位: 天辉主野区高台</title></circle><circle cx="176.4" cy="236.9" r="7.5" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="1" stroke-dasharray="2.5,2.5"><title>标准高台眼位: 天辉下路野区高台</title></circle><circle cx="98.3" cy="163.8" r="7.5" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="1" stroke-dasharray="2.5,2.5"><title>标准高台眼位: 天辉三角区高台</title></circle><circle cx="206.6" cy="88.2" r="7.5" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="1" stroke-dasharray="2.5,2.5"><title>标准高台眼位: 夜魇主野区高台</title></circle><circle cx="146.1" cy="80.6" r="7.5" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="1" stroke-dasharray="2.5,2.5"><title>标准高台眼位: 夜魇上路野区高台</title></circle><circle cx="224.3" cy="153.7" r="7.5" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="1" stroke-dasharray="2.5,2.5"><title>标准高台眼位: 夜魇三角区高台</title></circle><circle cx="110.9" cy="115.9" r="7.5" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="1" stroke-dasharray="2.5,2.5"><title>标准高台眼位: 上河道符点高台</title></circle><circle cx="211.7" cy="201.6" r="7.5" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="1" stroke-dasharray="2.5,2.5"><title>标准高台眼位: 下河道符点高台</title></circle></g>
             <!-- Sentry Layer -->
@@ -513,7 +566,7 @@
             <!-- Observer Layer -->
             <g class="mlayer mlayer-obs"><g><circle cx="103.8" cy="5.0" r="18" fill="rgba(250, 204, 21, 0.13)" stroke="rgba(250, 204, 21, 0.6)" stroke-width="1" stroke-dasharray="3,2.5"/><circle cx="103.8" cy="5.0" r="6.0" fill="#facc15" stroke="#ffffff" stroke-width="1.6" filter="url(#pin-drop-9170301136)"/><circle cx="103.8" cy="5.0" r="2.2" fill="#0f172a"/><title>假眼 08:34 · 上路兵线与树林带 | 存活 360s (非标高存活)</title></g><g><circle cx="131.3" cy="77.4" r="18" fill="rgba(250, 204, 21, 0.13)" stroke="rgba(250, 204, 21, 0.6)" stroke-width="1" stroke-dasharray="3,2.5"/><circle cx="131.3" cy="77.4" r="6.0" fill="#facc15" stroke="#ffffff" stroke-width="1.6" filter="url(#pin-drop-9170301136)"/><circle cx="131.3" cy="77.4" r="2.2" fill="#0f172a"/><title>假眼 15:12 · 敌方主野区(夜魇) | 存活 360s (非标高存活)</title></g><g><circle cx="218.2" cy="315.0" r="18" fill="rgba(250, 204, 21, 0.13)" stroke="rgba(250, 204, 21, 0.6)" stroke-width="1" stroke-dasharray="3,2.5"/><circle cx="218.2" cy="315.0" r="6.0" fill="#facc15" stroke="#ffffff" stroke-width="1.6" filter="url(#pin-drop-9170301136)"/><circle cx="218.2" cy="315.0" r="2.2" fill="#0f172a"/><title>假眼 16:14 · 下路兵线与树林带 | 存活 360s (非标高存活)</title></g><g><circle cx="180.7" cy="13.6" r="18" fill="rgba(250, 204, 21, 0.13)" stroke="rgba(250, 204, 21, 0.6)" stroke-width="1" stroke-dasharray="3,2.5"/><circle cx="180.7" cy="13.6" r="6.0" fill="#facc15" stroke="#ffffff" stroke-width="1.6" filter="url(#pin-drop-9170301136)"/><circle cx="180.7" cy="13.6" r="2.2" fill="#0f172a"/><title>假眼 26:24 · 上路兵线与树林带 | 存活 360s (非标高存活)</title></g><g><circle cx="200.8" cy="71.1" r="18" fill="rgba(250, 204, 21, 0.13)" stroke="rgba(250, 204, 21, 0.6)" stroke-width="1" stroke-dasharray="3,2.5"/><circle cx="200.8" cy="71.1" r="6.0" fill="#facc15" stroke="#ffffff" stroke-width="1.6" filter="url(#pin-drop-9170301136)"/><circle cx="200.8" cy="71.1" r="2.2" fill="#0f172a"/><title>假眼 29:47 · 上路兵线与树林带 | 存活 360s (非标高存活)</title></g><g><circle cx="314.2" cy="143.4" r="18" fill="rgba(250, 204, 21, 0.13)" stroke="rgba(250, 204, 21, 0.6)" stroke-width="1" stroke-dasharray="3,2.5"/><circle cx="314.2" cy="143.4" r="6.0" fill="#facc15" stroke="#ffffff" stroke-width="1.6" filter="url(#pin-drop-9170301136)"/><circle cx="314.2" cy="143.4" r="2.2" fill="#0f172a"/><title>假眼 30:27 · 下路兵线与树林带 | 存活 361s (非标高存活)</title></g><g filter="url(#pin-drop-9170301136)"><circle cx="252.7" cy="142.9" r="6.8" fill="#f43f5e" stroke="#ffffff" stroke-width="1.8"/><text x="252.7" y="146.1" font-size="9.5" fill="#ffffff" text-anchor="middle" font-weight="800">×</text><title>假眼 45:02 · 下路兵线与树林带 | 仅存活 131s 被天穹守望者反掉</title></g><g><circle cx="70.0" cy="233.6" r="18" fill="rgba(250, 204, 21, 0.13)" stroke="rgba(250, 204, 21, 0.6)" stroke-width="1" stroke-dasharray="3,2.5"/><circle cx="70.0" cy="233.6" r="6.0" fill="#facc15" stroke="#ffffff" stroke-width="1.6" filter="url(#pin-drop-9170301136)"/><circle cx="70.0" cy="233.6" r="2.2" fill="#0f172a"/><title>假眼 54:05 · 上路兵线与树林带 | 存活 360s (非标高存活)</title></g><g><circle cx="33.3" cy="222.5" r="18" fill="rgba(250, 204, 21, 0.13)" stroke="rgba(250, 204, 21, 0.6)" stroke-width="1" stroke-dasharray="3,2.5"/><circle cx="33.3" cy="222.5" r="6.0" fill="#facc15" stroke="#ffffff" stroke-width="1.6" filter="url(#pin-drop-9170301136)"/><circle cx="33.3" cy="222.5" r="2.2" fill="#0f172a"/><title>假眼 64:30 · 上路兵线与树林带 | 存活 360s (非标高存活)</title></g><g><circle cx="88.7" cy="280.4" r="18" fill="rgba(250, 204, 21, 0.13)" stroke="rgba(250, 204, 21, 0.6)" stroke-width="1" stroke-dasharray="3,2.5"/><circle cx="88.7" cy="280.4" r="6.0" fill="#facc15" stroke="#ffffff" stroke-width="1.6" filter="url(#pin-drop-9170301136)"/><circle cx="88.7" cy="280.4" r="2.2" fill="#0f172a"/><title>假眼 70:57 · 下路兵线与树林带 | 存活 未知 (非标高存活)</title></g></g>
             <!-- Death Layer -->
-            <g class="mlayer mlayer-death"><g filter="url(#pin-drop-9170301136)"><circle cx="52.1" cy="87.2" r="6.5" fill="rgba(15,23,42,0.78)" stroke="#fb7185" stroke-width="1.4"/><line x1="49.4" y1="84.5" x2="54.800000000000004" y2="89.9" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><line x1="54.800000000000004" y1="84.5" x2="49.4" y2="89.9" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><title>阵亡 01:05 · 被主宰击杀 (团战交火区)</title></g><g filter="url(#pin-drop-9170301136)"><circle cx="104.6" cy="53.5" r="6.5" fill="rgba(15,23,42,0.78)" stroke="#fb7185" stroke-width="1.4"/><line x1="101.89999999999999" y1="50.8" x2="107.3" y2="56.2" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><line x1="107.3" y1="50.8" x2="101.89999999999999" y2="56.2" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><title>阵亡 23:23 · 被天穹守望者击杀 (团战交火区)</title></g><g filter="url(#pin-drop-9170301136)"><circle cx="197.0" cy="34.8" r="6.5" fill="rgba(15,23,42,0.78)" stroke="#fb7185" stroke-width="1.4"/><line x1="194.3" y1="32.099999999999994" x2="199.7" y2="37.5" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><line x1="199.7" y1="32.099999999999994" x2="194.3" y2="37.5" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><title>阵亡 32:45 · 被天穹守望者击杀 (团战交火区)</title></g><g filter="url(#pin-drop-9170301136)"><circle cx="172.1" cy="111.5" r="6.5" fill="rgba(15,23,42,0.78)" stroke="#fb7185" stroke-width="1.4"/><line x1="169.4" y1="108.8" x2="174.79999999999998" y2="114.2" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><line x1="174.79999999999998" y1="108.8" x2="169.4" y2="114.2" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><title>阵亡 34:19 · 被主宰击杀 (团战交火区)</title></g><g filter="url(#pin-drop-9170301136)"><circle cx="223.2" cy="111.4" r="6.5" fill="rgba(15,23,42,0.78)" stroke="#fb7185" stroke-width="1.4"/><line x1="220.5" y1="108.7" x2="225.89999999999998" y2="114.10000000000001" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><line x1="225.89999999999998" y1="108.7" x2="220.5" y2="114.10000000000001" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><title>阵亡 39:43 · 被主宰击杀 (团战交火区)</title></g><g filter="url(#pin-drop-9170301136)"><circle cx="68.5" cy="276.8" r="6.5" fill="rgba(15,23,42,0.78)" stroke="#fb7185" stroke-width="1.4"/><line x1="65.8" y1="274.1" x2="71.2" y2="279.5" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><line x1="71.2" y1="274.1" x2="65.8" y2="279.5" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><title>阵亡 64:48 · 被天穹守望者击杀 (1800码孤立无友军)</title></g><g filter="url(#pin-drop-9170301136)"><circle cx="57.0" cy="255.6" r="6.5" fill="rgba(15,23,42,0.78)" stroke="#fb7185" stroke-width="1.4"/><line x1="54.3" y1="252.9" x2="59.7" y2="258.3" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><line x1="59.7" y1="252.9" x2="54.3" y2="258.3" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><title>阵亡 66:37 · 被天穹守望者击杀 (1800码孤立无友军)</title></g><g filter="url(#pin-drop-9170301136)"><circle cx="74.7" cy="274.9" r="6.5" fill="rgba(15,23,42,0.78)" stroke="#fb7185" stroke-width="1.4"/><line x1="72.0" y1="272.2" x2="77.4" y2="277.59999999999997" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><line x1="77.4" y1="272.2" x2="72.0" y2="277.59999999999997" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><title>阵亡 72:58 · 被天穹守望者击杀 (1800码孤立无友军)</title></g><g filter="url(#pin-drop-9170301136)"><circle cx="55.1" cy="270.3" r="6.5" fill="rgba(15,23,42,0.78)" stroke="#fb7185" stroke-width="1.4"/><line x1="52.4" y1="267.6" x2="57.800000000000004" y2="273.0" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><line x1="57.800000000000004" y1="267.6" x2="52.4" y2="273.0" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><title>阵亡 75:30 · 被工程师击杀 (团战交火区)</title></g></g>
+            <g class="mlayer mlayer-death"><g filter="url(#pin-drop-9170301136)"><circle cx="51.8" cy="87.8" r="6.5" fill="rgba(15,23,42,0.78)" stroke="#fb7185" stroke-width="1.4"/><line x1="49.099999999999994" y1="85.1" x2="54.5" y2="90.5" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><line x1="54.5" y1="85.1" x2="49.099999999999994" y2="90.5" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><title>阵亡 01:05 · 被主宰击杀 (团战交火区)</title></g><g filter="url(#pin-drop-9170301136)"><circle cx="104.5" cy="52.9" r="6.5" fill="rgba(15,23,42,0.78)" stroke="#fb7185" stroke-width="1.4"/><line x1="101.8" y1="50.199999999999996" x2="107.2" y2="55.6" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><line x1="107.2" y1="50.199999999999996" x2="101.8" y2="55.6" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><title>阵亡 23:23 · 被天穹守望者击杀 (团战交火区)</title></g><g filter="url(#pin-drop-9170301136)"><circle cx="196.1" cy="34.5" r="6.5" fill="rgba(15,23,42,0.78)" stroke="#fb7185" stroke-width="1.4"/><line x1="193.4" y1="31.8" x2="198.79999999999998" y2="37.2" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><line x1="198.79999999999998" y1="31.8" x2="193.4" y2="37.2" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><title>阵亡 32:45 · 被天穹守望者击杀 (团战交火区)</title></g><g filter="url(#pin-drop-9170301136)"><circle cx="171.3" cy="111.9" r="6.5" fill="rgba(15,23,42,0.78)" stroke="#fb7185" stroke-width="1.4"/><line x1="168.60000000000002" y1="109.2" x2="174.0" y2="114.60000000000001" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><line x1="174.0" y1="109.2" x2="168.60000000000002" y2="114.60000000000001" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><title>阵亡 34:19 · 被主宰击杀 (团战交火区)</title></g><g filter="url(#pin-drop-9170301136)"><circle cx="223.7" cy="110.6" r="6.5" fill="rgba(15,23,42,0.78)" stroke="#fb7185" stroke-width="1.4"/><line x1="221.0" y1="107.89999999999999" x2="226.39999999999998" y2="113.3" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><line x1="226.39999999999998" y1="107.89999999999999" x2="221.0" y2="113.3" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><title>阵亡 39:43 · 被主宰击杀 (团战交火区)</title></g><g filter="url(#pin-drop-9170301136)"><circle cx="69.0" cy="276.9" r="6.5" fill="rgba(15,23,42,0.78)" stroke="#fb7185" stroke-width="1.4"/><line x1="66.3" y1="274.2" x2="71.7" y2="279.59999999999997" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><line x1="71.7" y1="274.2" x2="66.3" y2="279.59999999999997" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><title>阵亡 64:48 · 被天穹守望者击杀 (1800码孤立无友军)</title></g><g filter="url(#pin-drop-9170301136)"><circle cx="57.0" cy="255.6" r="6.5" fill="rgba(15,23,42,0.78)" stroke="#fb7185" stroke-width="1.4"/><line x1="54.3" y1="252.9" x2="59.7" y2="258.3" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><line x1="59.7" y1="252.9" x2="54.3" y2="258.3" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><title>阵亡 66:37 · 被天穹守望者击杀 (1800码孤立无友军)</title></g><g filter="url(#pin-drop-9170301136)"><circle cx="74.7" cy="274.9" r="6.5" fill="rgba(15,23,42,0.78)" stroke="#fb7185" stroke-width="1.4"/><line x1="72.0" y1="272.2" x2="77.4" y2="277.59999999999997" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><line x1="77.4" y1="272.2" x2="72.0" y2="277.59999999999997" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><title>阵亡 72:58 · 被天穹守望者击杀 (1800码孤立无友军)</title></g><g filter="url(#pin-drop-9170301136)"><circle cx="55.1" cy="270.3" r="6.5" fill="rgba(15,23,42,0.78)" stroke="#fb7185" stroke-width="1.4"/><line x1="52.4" y1="267.6" x2="57.800000000000004" y2="273.0" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><line x1="57.800000000000004" y1="267.6" x2="52.4" y2="273.0" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><title>阵亡 75:30 · 被工程师击杀 (团战交火区)</title></g></g>
 
             <!-- Subtle Glass Corner Badges -->
             <rect x="10" y="10" width="102" height="22" rx="6" fill="rgba(15,23,42,0.76)"/>
@@ -612,7 +665,7 @@
                         <strong>对线期压制与站位拉扯稳健，成功帮 3 号位打出优势线</strong>
                       </div>
                       <div class="fc-rows">
-                        <div class="fc-row"><span class="fc-lbl">实证</span><div>分路（天涯墨客+斧王 vs 工程师/主宰）前10分钟阵亡 1 次、参与击杀 1 次，10分钟等级 6 级（补刀 5/2），帮己方核心【斧王】在10分钟建立 +596 经济差（走位热区：上路大小野封拉区(36.9%)、上路兵线与树林带(24.5%)、河道符点/肉山走廊(8.3%)）。</div></div>
+                        <div class="fc-row"><span class="fc-lbl">实证</span><div>分路（天涯墨客+斧王 vs 工程师/主宰）前10分钟阵亡 1 次、参与击杀 1 次，10分钟等级 6 级（补刀 5/2），帮己方核心【斧王】在10分钟建立 +596 经济差（走位热区：上路大小野封拉区(37.1%)、上路兵线与树林带(24.6%)、河道符点/肉山走廊(8.7%)）。</div></div>
                         <div class="fc-row"><span class="fc-lbl">价值</span><div>利用树林侧翼站位消耗敌方血量且自身不死，不仅压低了敌方1号位补刀效率，还保住了自己准时拿绿鞋/秘法的节奏。</div></div>
                         <div class="fc-row"><span class="fc-lbl">保持</span><div>对线打出优势后，可在 7~9 分钟配合 3 号位压掉敌方优势路一塔，尽早解放自己去钻敌方野区做深眼。</div></div>
                       </div>
@@ -736,9 +789,11 @@
           <button type="button" class="lp-btn" onclick="filterMapLayer('9173528142','obs',this)">假眼(7)</button>
           <button type="button" class="lp-btn" onclick="filterMapLayer('9173528142','sen',this)">真眼(18)</button>
           <button type="button" class="lp-btn" onclick="filterMapLayer('9173528142','death',this)">阵亡(12)</button>
+          <button type="button" class="lp-btn lp-zoom-btn" onclick="openMapLightbox('9173528142',event)" title="点击放大查看高清战术地图">🔍 放大</button>
         </div>
       </div>
-      <div class="minimap-frame">
+      <div class="minimap-frame minimap-zoomable" onclick="openMapLightbox('9173528142',event)" title="点击放大查看高清沙盘（支持滚轮缩放与拖拽平移）">
+        <span class="map-zoom-fab">⛶ 点击放大</span>
         <svg viewBox="0 0 320 320" class="minimap-svg" role="img" aria-label="Dota 2 战术地形迷你地图">
           <defs>
             <clipPath id="mclip-9173528142">
@@ -757,7 +812,7 @@
             <rect x="0" y="0" width="320" height="320" fill="rgba(15, 23, 42, 0.06)"/>
 
             <!-- Thermal Heatmap Layer -->
-            <g class="mlayer mlayer-heat" filter="url(#heat-blur-9173528142)"><circle cx="292.3" cy="264.6" r="17.0" fill="rgba(250, 204, 21, 0.62)"/><circle cx="294.8" cy="249.4" r="16.1" fill="rgba(250, 204, 21, 0.58)"/><circle cx="272.1" cy="259.5" r="11.1" fill="rgba(34, 211, 238, 0.37)"/><circle cx="294.8" cy="47.9" r="11.1" fill="rgba(34, 211, 238, 0.37)"/><circle cx="262.0" cy="236.9" r="9.7" fill="rgba(34, 211, 238, 0.31)"/><circle cx="267.1" cy="249.4" r="9.2" fill="rgba(34, 211, 238, 0.29)"/><circle cx="272.1" cy="216.7" r="9.2" fill="rgba(34, 211, 238, 0.29)"/><circle cx="264.6" cy="257.0" r="8.8" fill="rgba(34, 211, 238, 0.28)"/><circle cx="267.1" cy="257.0" r="8.8" fill="rgba(34, 211, 238, 0.28)"/><circle cx="264.6" cy="241.9" r="8.8" fill="rgba(34, 211, 238, 0.28)"/><circle cx="264.6" cy="234.3" r="8.8" fill="rgba(34, 211, 238, 0.28)"/><circle cx="264.6" cy="259.5" r="8.8" fill="rgba(34, 211, 238, 0.28)"/><circle cx="272.1" cy="239.4" r="8.8" fill="rgba(34, 211, 238, 0.28)"/><circle cx="262.0" cy="241.9" r="8.3" fill="rgba(34, 211, 238, 0.26)"/><circle cx="264.6" cy="246.9" r="8.3" fill="rgba(34, 211, 238, 0.26)"/><circle cx="262.0" cy="252.0" r="8.3" fill="rgba(34, 211, 238, 0.26)"/><circle cx="269.6" cy="257.0" r="8.3" fill="rgba(34, 211, 238, 0.26)"/><circle cx="272.1" cy="257.0" r="8.3" fill="rgba(34, 211, 238, 0.26)"/><circle cx="269.6" cy="254.5" r="8.3" fill="rgba(34, 211, 238, 0.26)"/><circle cx="264.6" cy="252.0" r="8.3" fill="rgba(34, 211, 238, 0.26)"/><circle cx="267.1" cy="239.4" r="8.3" fill="rgba(34, 211, 238, 0.26)"/><circle cx="269.6" cy="234.3" r="8.3" fill="rgba(34, 211, 238, 0.26)"/><circle cx="272.1" cy="262.0" r="8.3" fill="rgba(34, 211, 238, 0.26)"/><circle cx="274.6" cy="269.6" r="8.3" fill="rgba(34, 211, 238, 0.26)"/><circle cx="262.0" cy="246.9" r="8.3" fill="rgba(34, 211, 238, 0.26)"/><circle cx="292.3" cy="47.9" r="8.3" fill="rgba(34, 211, 238, 0.26)"/><circle cx="267.1" cy="226.8" r="7.9" fill="rgba(34, 211, 238, 0.24)"/><circle cx="269.6" cy="241.9" r="7.9" fill="rgba(34, 211, 238, 0.24)"/><circle cx="252.0" cy="257.0" r="7.9" fill="rgba(34, 211, 238, 0.24)"/><circle cx="264.6" cy="254.5" r="7.9" fill="rgba(34, 211, 238, 0.24)"/><circle cx="272.1" cy="267.1" r="7.9" fill="rgba(34, 211, 238, 0.24)"/><circle cx="267.1" cy="244.4" r="7.9" fill="rgba(34, 211, 238, 0.24)"/><circle cx="277.2" cy="252.0" r="7.9" fill="rgba(34, 211, 238, 0.24)"/><circle cx="277.2" cy="254.5" r="7.9" fill="rgba(34, 211, 238, 0.24)"/><circle cx="267.1" cy="254.5" r="7.9" fill="rgba(34, 211, 238, 0.24)"/><circle cx="259.5" cy="234.3" r="7.9" fill="rgba(34, 211, 238, 0.24)"/><circle cx="259.5" cy="257.0" r="7.9" fill="rgba(34, 211, 238, 0.24)"/><circle cx="262.0" cy="259.5" r="7.9" fill="rgba(34, 211, 238, 0.24)"/><circle cx="269.6" cy="246.9" r="7.9" fill="rgba(34, 211, 238, 0.24)"/><circle cx="264.6" cy="262.0" r="7.9" fill="rgba(34, 211, 238, 0.24)"/><circle cx="267.1" cy="262.0" r="7.9" fill="rgba(34, 211, 238, 0.24)"/><circle cx="269.6" cy="269.6" r="7.9" fill="rgba(34, 211, 238, 0.24)"/><circle cx="274.6" cy="272.1" r="7.9" fill="rgba(34, 211, 238, 0.24)"/><circle cx="254.5" cy="264.6" r="7.9" fill="rgba(34, 211, 238, 0.24)"/><circle cx="264.6" cy="236.9" r="7.9" fill="rgba(34, 211, 238, 0.24)"/></g>
+            <g class="mlayer mlayer-heat" filter="url(#heat-blur-9173528142)"><circle cx="292.3" cy="264.6" r="17.0" fill="rgba(250, 204, 21, 0.62)"/><circle cx="294.8" cy="249.4" r="16.1" fill="rgba(250, 204, 21, 0.58)"/><circle cx="272.1" cy="259.5" r="11.5" fill="rgba(34, 211, 238, 0.39)"/><circle cx="294.8" cy="47.9" r="10.6" fill="rgba(34, 211, 238, 0.35)"/><circle cx="262.0" cy="236.9" r="9.7" fill="rgba(34, 211, 238, 0.31)"/><circle cx="267.1" cy="249.4" r="9.2" fill="rgba(34, 211, 238, 0.29)"/><circle cx="264.6" cy="241.9" r="9.2" fill="rgba(34, 211, 238, 0.29)"/><circle cx="264.6" cy="257.0" r="8.8" fill="rgba(34, 211, 238, 0.28)"/><circle cx="267.1" cy="257.0" r="8.8" fill="rgba(34, 211, 238, 0.28)"/><circle cx="264.6" cy="234.3" r="8.8" fill="rgba(34, 211, 238, 0.28)"/><circle cx="264.6" cy="259.5" r="8.8" fill="rgba(34, 211, 238, 0.28)"/><circle cx="272.1" cy="239.4" r="8.8" fill="rgba(34, 211, 238, 0.28)"/><circle cx="272.1" cy="219.2" r="8.8" fill="rgba(34, 211, 238, 0.28)"/><circle cx="267.1" cy="226.8" r="8.3" fill="rgba(34, 211, 238, 0.26)"/><circle cx="262.0" cy="241.9" r="8.3" fill="rgba(34, 211, 238, 0.26)"/><circle cx="264.6" cy="246.9" r="8.3" fill="rgba(34, 211, 238, 0.26)"/><circle cx="269.6" cy="257.0" r="8.3" fill="rgba(34, 211, 238, 0.26)"/><circle cx="267.1" cy="244.4" r="8.3" fill="rgba(34, 211, 238, 0.26)"/><circle cx="269.6" cy="254.5" r="8.3" fill="rgba(34, 211, 238, 0.26)"/><circle cx="267.1" cy="239.4" r="8.3" fill="rgba(34, 211, 238, 0.26)"/><circle cx="272.1" cy="262.0" r="8.3" fill="rgba(34, 211, 238, 0.26)"/><circle cx="272.1" cy="216.7" r="8.3" fill="rgba(34, 211, 238, 0.26)"/><circle cx="292.3" cy="47.9" r="8.3" fill="rgba(34, 211, 238, 0.26)"/><circle cx="262.0" cy="252.0" r="7.9" fill="rgba(34, 211, 238, 0.24)"/><circle cx="252.0" cy="259.5" r="7.9" fill="rgba(34, 211, 238, 0.24)"/><circle cx="254.5" cy="264.6" r="7.9" fill="rgba(34, 211, 238, 0.24)"/><circle cx="259.5" cy="259.5" r="7.9" fill="rgba(34, 211, 238, 0.24)"/><circle cx="264.6" cy="254.5" r="7.9" fill="rgba(34, 211, 238, 0.24)"/><circle cx="272.1" cy="267.1" r="7.9" fill="rgba(34, 211, 238, 0.24)"/><circle cx="269.6" cy="264.6" r="7.9" fill="rgba(34, 211, 238, 0.24)"/><circle cx="272.1" cy="257.0" r="7.9" fill="rgba(34, 211, 238, 0.24)"/><circle cx="272.1" cy="254.5" r="7.9" fill="rgba(34, 211, 238, 0.24)"/><circle cx="264.6" cy="252.0" r="7.9" fill="rgba(34, 211, 238, 0.24)"/><circle cx="267.1" cy="254.5" r="7.9" fill="rgba(34, 211, 238, 0.24)"/><circle cx="269.6" cy="234.3" r="7.9" fill="rgba(34, 211, 238, 0.24)"/><circle cx="259.5" cy="234.3" r="7.9" fill="rgba(34, 211, 238, 0.24)"/><circle cx="274.6" cy="269.6" r="7.9" fill="rgba(34, 211, 238, 0.24)"/><circle cx="274.6" cy="267.1" r="7.9" fill="rgba(34, 211, 238, 0.24)"/><circle cx="262.0" cy="246.9" r="7.9" fill="rgba(34, 211, 238, 0.24)"/><circle cx="269.6" cy="246.9" r="7.9" fill="rgba(34, 211, 238, 0.24)"/><circle cx="264.6" cy="262.0" r="7.9" fill="rgba(34, 211, 238, 0.24)"/><circle cx="267.1" cy="262.0" r="7.9" fill="rgba(34, 211, 238, 0.24)"/><circle cx="274.6" cy="272.1" r="7.9" fill="rgba(34, 211, 238, 0.24)"/><circle cx="264.6" cy="236.9" r="7.9" fill="rgba(34, 211, 238, 0.24)"/><circle cx="264.6" cy="231.8" r="7.9" fill="rgba(34, 211, 238, 0.24)"/></g>
             <!-- Cliff Reference Rings -->
             <g class="mlayer mlayer-obs"><circle cx="115.9" cy="229.3" r="7.5" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="1" stroke-dasharray="2.5,2.5"><title>标准高台眼位: 天辉主野区高台</title></circle><circle cx="176.4" cy="236.9" r="7.5" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="1" stroke-dasharray="2.5,2.5"><title>标准高台眼位: 天辉下路野区高台</title></circle><circle cx="98.3" cy="163.8" r="7.5" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="1" stroke-dasharray="2.5,2.5"><title>标准高台眼位: 天辉三角区高台</title></circle><circle cx="206.6" cy="88.2" r="7.5" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="1" stroke-dasharray="2.5,2.5"><title>标准高台眼位: 夜魇主野区高台</title></circle><circle cx="146.1" cy="80.6" r="7.5" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="1" stroke-dasharray="2.5,2.5"><title>标准高台眼位: 夜魇上路野区高台</title></circle><circle cx="224.3" cy="153.7" r="7.5" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="1" stroke-dasharray="2.5,2.5"><title>标准高台眼位: 夜魇三角区高台</title></circle><circle cx="110.9" cy="115.9" r="7.5" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="1" stroke-dasharray="2.5,2.5"><title>标准高台眼位: 上河道符点高台</title></circle><circle cx="211.7" cy="201.6" r="7.5" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="1" stroke-dasharray="2.5,2.5"><title>标准高台眼位: 下河道符点高台</title></circle></g>
             <!-- Sentry Layer -->
@@ -765,7 +820,7 @@
             <!-- Observer Layer -->
             <g class="mlayer mlayer-obs"><g filter="url(#pin-drop-9173528142)"><circle cx="180.7" cy="87.4" r="6.8" fill="#f43f5e" stroke="#ffffff" stroke-width="1.8"/><text x="180.7" y="90.60000000000001" font-size="9.5" fill="#ffffff" text-anchor="middle" font-weight="800">×</text><title>假眼 16:24 · 己方主野区 | 仅存活 242s 被神谕者反掉</title></g><g filter="url(#pin-drop-9173528142)"><circle cx="252.2" cy="143.1" r="6.8" fill="#f43f5e" stroke="#ffffff" stroke-width="1.8"/><text x="252.2" y="146.29999999999998" font-size="9.5" fill="#ffffff" text-anchor="middle" font-weight="800">×</text><title>假眼 21:10 · 下路兵线与树林带 | 仅存活 60s 被食人魔魔法师反掉</title></g><g><circle cx="315.0" cy="145.1" r="18" fill="rgba(250, 204, 21, 0.13)" stroke="rgba(250, 204, 21, 0.6)" stroke-width="1" stroke-dasharray="3,2.5"/><circle cx="315.0" cy="145.1" r="6.0" fill="#facc15" stroke="#ffffff" stroke-width="1.6" filter="url(#pin-drop-9173528142)"/><circle cx="315.0" cy="145.1" r="2.2" fill="#0f172a"/><title>假眼 27:37 · 下路兵线与树林带 | 存活 361s (非标高存活)</title></g><g filter="url(#pin-drop-9173528142)"><circle cx="141.4" cy="113.6" r="6.8" fill="#f43f5e" stroke="#ffffff" stroke-width="1.8"/><text x="141.4" y="116.8" font-size="9.5" fill="#ffffff" text-anchor="middle" font-weight="800">×</text><title>假眼 31:18 · 己方主野区 | 仅存活 104s 被食人魔魔法师反掉</title></g><g><circle cx="101.5" cy="5.0" r="18" fill="rgba(250, 204, 21, 0.13)" stroke="rgba(250, 204, 21, 0.6)" stroke-width="1" stroke-dasharray="3,2.5"/><circle cx="101.5" cy="5.0" r="6.0" fill="#facc15" stroke="#ffffff" stroke-width="1.6" filter="url(#pin-drop-9173528142)"/><circle cx="101.5" cy="5.0" r="2.2" fill="#0f172a"/><title>假眼 34:19 · 上路兵线与树林带 | 存活 360s (非标高存活)</title></g><g filter="url(#pin-drop-9173528142)"><circle cx="135.3" cy="244.2" r="6.8" fill="#f43f5e" stroke="#ffffff" stroke-width="1.8"/><text x="135.3" y="247.39999999999998" font-size="9.5" fill="#ffffff" text-anchor="middle" font-weight="800">×</text><title>假眼 37:06 · 下路兵线与树林带 | 仅存活 40s 被神谕者反掉</title></g><g><circle cx="129.5" cy="105.8" r="18" fill="rgba(250, 204, 21, 0.13)" stroke="rgba(250, 204, 21, 0.6)" stroke-width="1" stroke-dasharray="3,2.5"/><circle cx="129.5" cy="105.8" r="6.0" fill="#facc15" stroke="#ffffff" stroke-width="1.6" filter="url(#pin-drop-9173528142)"/><circle cx="129.5" cy="105.8" r="2.2" fill="#0f172a"/><title>假眼 37:51 · 己方主野区 | 存活 未知 (非标高存活)</title></g></g>
             <!-- Death Layer -->
-            <g class="mlayer mlayer-death"><g filter="url(#pin-drop-9173528142)"><circle cx="284.0" cy="245.5" r="6.5" fill="rgba(15,23,42,0.78)" stroke="#fb7185" stroke-width="1.4"/><line x1="281.3" y1="242.8" x2="286.7" y2="248.2" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><line x1="286.7" y1="242.8" x2="281.3" y2="248.2" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><title>阵亡 04:34 · 被圣堂刺客击杀 (1800码孤立无友军)</title></g><g filter="url(#pin-drop-9173528142)"><circle cx="283.9" cy="266.3" r="6.5" fill="rgba(15,23,42,0.78)" stroke="#fb7185" stroke-width="1.4"/><line x1="281.2" y1="263.6" x2="286.59999999999997" y2="269.0" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><line x1="286.59999999999997" y1="263.6" x2="281.2" y2="269.0" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><title>阵亡 06:58 · 被神谕者击杀 (团战交火区)</title></g><g filter="url(#pin-drop-9173528142)"><circle cx="162.7" cy="146.2" r="6.5" fill="rgba(15,23,42,0.78)" stroke="#fb7185" stroke-width="1.4"/><line x1="160.0" y1="143.5" x2="165.39999999999998" y2="148.89999999999998" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><line x1="165.39999999999998" y1="143.5" x2="160.0" y2="148.89999999999998" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><title>阵亡 11:54 · 被斧王击杀 (团战交火区)</title></g><g filter="url(#pin-drop-9173528142)"><circle cx="171.9" cy="137.1" r="6.5" fill="rgba(15,23,42,0.78)" stroke="#fb7185" stroke-width="1.4"/><line x1="169.20000000000002" y1="134.4" x2="174.6" y2="139.79999999999998" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><line x1="174.6" y1="134.4" x2="169.20000000000002" y2="139.79999999999998" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><title>阵亡 13:11 · 被全能骑士击杀 (团战交火区)</title></g><g filter="url(#pin-drop-9173528142)"><circle cx="315.0" cy="164.6" r="6.5" fill="rgba(15,23,42,0.78)" stroke="#fb7185" stroke-width="1.4"/><line x1="312.3" y1="161.9" x2="317.7" y2="167.29999999999998" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><line x1="317.7" y1="161.9" x2="312.3" y2="167.29999999999998" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><title>阵亡 14:19 · 被圣堂刺客击杀 (团战交火区)</title></g><g filter="url(#pin-drop-9173528142)"><circle cx="241.8" cy="174.2" r="6.5" fill="rgba(15,23,42,0.78)" stroke="#fb7185" stroke-width="1.4"/><line x1="239.10000000000002" y1="171.5" x2="244.5" y2="176.89999999999998" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><line x1="244.5" y1="171.5" x2="239.10000000000002" y2="176.89999999999998" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><title>阵亡 18:09 · 被神谕者击杀 (1800码孤立无友军)</title></g><g filter="url(#pin-drop-9173528142)"><circle cx="151.1" cy="91.6" r="6.5" fill="rgba(15,23,42,0.78)" stroke="#fb7185" stroke-width="1.4"/><line x1="148.4" y1="88.89999999999999" x2="153.79999999999998" y2="94.3" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><line x1="153.79999999999998" y1="88.89999999999999" x2="148.4" y2="94.3" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><title>阵亡 19:58 · 被食人魔魔法师击杀 (团战交火区)</title></g><g filter="url(#pin-drop-9173528142)"><circle cx="290.7" cy="149.7" r="6.5" fill="rgba(15,23,42,0.78)" stroke="#fb7185" stroke-width="1.4"/><line x1="288.0" y1="147.0" x2="293.4" y2="152.39999999999998" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><line x1="293.4" y1="147.0" x2="288.0" y2="152.39999999999998" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><title>阵亡 21:57 · 被全能骑士击杀 (1800码孤立无友军)</title></g><g filter="url(#pin-drop-9173528142)"><circle cx="125.8" cy="47.1" r="6.5" fill="rgba(15,23,42,0.78)" stroke="#fb7185" stroke-width="1.4"/><line x1="123.1" y1="44.4" x2="128.5" y2="49.800000000000004" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><line x1="128.5" y1="44.4" x2="123.1" y2="49.800000000000004" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><title>阵亡 25:54 · 被全能骑士击杀 (团战交火区)</title></g><g filter="url(#pin-drop-9173528142)"><circle cx="213.5" cy="112.7" r="6.5" fill="rgba(15,23,42,0.78)" stroke="#fb7185" stroke-width="1.4"/><line x1="210.8" y1="110.0" x2="216.2" y2="115.4" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><line x1="216.2" y1="110.0" x2="210.8" y2="115.4" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><title>阵亡 28:46 · 被全能骑士击杀 (团战交火区)</title></g><g filter="url(#pin-drop-9173528142)"><circle cx="182.7" cy="217.5" r="6.5" fill="rgba(15,23,42,0.78)" stroke="#fb7185" stroke-width="1.4"/><line x1="180.0" y1="214.8" x2="185.39999999999998" y2="220.2" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><line x1="185.39999999999998" y1="214.8" x2="180.0" y2="220.2" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><title>阵亡 39:16 · 被圣堂刺客击杀 (团战交火区)</title></g><g filter="url(#pin-drop-9173528142)"><circle cx="279.1" cy="159.2" r="6.5" fill="rgba(15,23,42,0.78)" stroke="#fb7185" stroke-width="1.4"/><line x1="276.40000000000003" y1="156.5" x2="281.8" y2="161.89999999999998" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><line x1="281.8" y1="156.5" x2="276.40000000000003" y2="161.89999999999998" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><title>阵亡 40:27 · 被斧王击杀 (团战交火区)</title></g></g>
+            <g class="mlayer mlayer-death"><g filter="url(#pin-drop-9173528142)"><circle cx="284.4" cy="245.5" r="6.5" fill="rgba(15,23,42,0.78)" stroke="#fb7185" stroke-width="1.4"/><line x1="281.7" y1="242.8" x2="287.09999999999997" y2="248.2" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><line x1="287.09999999999997" y1="242.8" x2="281.7" y2="248.2" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><title>阵亡 04:34 · 被圣堂刺客击杀 (1800码孤立无友军)</title></g><g filter="url(#pin-drop-9173528142)"><circle cx="283.9" cy="266.3" r="6.5" fill="rgba(15,23,42,0.78)" stroke="#fb7185" stroke-width="1.4"/><line x1="281.2" y1="263.6" x2="286.59999999999997" y2="269.0" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><line x1="286.59999999999997" y1="263.6" x2="281.2" y2="269.0" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><title>阵亡 06:58 · 被神谕者击杀 (团战交火区)</title></g><g filter="url(#pin-drop-9173528142)"><circle cx="162.7" cy="146.2" r="6.5" fill="rgba(15,23,42,0.78)" stroke="#fb7185" stroke-width="1.4"/><line x1="160.0" y1="143.5" x2="165.39999999999998" y2="148.89999999999998" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><line x1="165.39999999999998" y1="143.5" x2="160.0" y2="148.89999999999998" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><title>阵亡 11:54 · 被斧王击杀 (团战交火区)</title></g><g filter="url(#pin-drop-9173528142)"><circle cx="172.1" cy="136.7" r="6.5" fill="rgba(15,23,42,0.78)" stroke="#fb7185" stroke-width="1.4"/><line x1="169.4" y1="134.0" x2="174.79999999999998" y2="139.39999999999998" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><line x1="174.79999999999998" y1="134.0" x2="169.4" y2="139.39999999999998" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><title>阵亡 13:11 · 被全能骑士击杀 (团战交火区)</title></g><g filter="url(#pin-drop-9173528142)"><circle cx="315.0" cy="164.2" r="6.5" fill="rgba(15,23,42,0.78)" stroke="#fb7185" stroke-width="1.4"/><line x1="312.3" y1="161.5" x2="317.7" y2="166.89999999999998" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><line x1="317.7" y1="161.5" x2="312.3" y2="166.89999999999998" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><title>阵亡 14:19 · 被圣堂刺客击杀 (团战交火区)</title></g><g filter="url(#pin-drop-9173528142)"><circle cx="242.0" cy="174.0" r="6.5" fill="rgba(15,23,42,0.78)" stroke="#fb7185" stroke-width="1.4"/><line x1="239.3" y1="171.3" x2="244.7" y2="176.7" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><line x1="244.7" y1="171.3" x2="239.3" y2="176.7" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><title>阵亡 18:09 · 被神谕者击杀 (1800码孤立无友军)</title></g><g filter="url(#pin-drop-9173528142)"><circle cx="151.0" cy="91.4" r="6.5" fill="rgba(15,23,42,0.78)" stroke="#fb7185" stroke-width="1.4"/><line x1="148.3" y1="88.7" x2="153.7" y2="94.10000000000001" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><line x1="153.7" y1="88.7" x2="148.3" y2="94.10000000000001" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><title>阵亡 19:58 · 被食人魔魔法师击杀 (团战交火区)</title></g><g filter="url(#pin-drop-9173528142)"><circle cx="291.1" cy="149.4" r="6.5" fill="rgba(15,23,42,0.78)" stroke="#fb7185" stroke-width="1.4"/><line x1="288.40000000000003" y1="146.70000000000002" x2="293.8" y2="152.1" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><line x1="293.8" y1="146.70000000000002" x2="288.40000000000003" y2="152.1" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><title>阵亡 21:57 · 被全能骑士击杀 (1800码孤立无友军)</title></g><g filter="url(#pin-drop-9173528142)"><circle cx="125.8" cy="47.1" r="6.5" fill="rgba(15,23,42,0.78)" stroke="#fb7185" stroke-width="1.4"/><line x1="123.1" y1="44.4" x2="128.5" y2="49.800000000000004" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><line x1="128.5" y1="44.4" x2="123.1" y2="49.800000000000004" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><title>阵亡 25:54 · 被全能骑士击杀 (团战交火区)</title></g><g filter="url(#pin-drop-9173528142)"><circle cx="213.4" cy="112.5" r="6.5" fill="rgba(15,23,42,0.78)" stroke="#fb7185" stroke-width="1.4"/><line x1="210.70000000000002" y1="109.8" x2="216.1" y2="115.2" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><line x1="216.1" y1="109.8" x2="210.70000000000002" y2="115.2" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><title>阵亡 28:46 · 被全能骑士击杀 (团战交火区)</title></g><g filter="url(#pin-drop-9173528142)"><circle cx="183.1" cy="217.7" r="6.5" fill="rgba(15,23,42,0.78)" stroke="#fb7185" stroke-width="1.4"/><line x1="180.4" y1="215.0" x2="185.79999999999998" y2="220.39999999999998" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><line x1="185.79999999999998" y1="215.0" x2="180.4" y2="220.39999999999998" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><title>阵亡 39:16 · 被圣堂刺客击杀 (团战交火区)</title></g><g filter="url(#pin-drop-9173528142)"><circle cx="279.1" cy="159.2" r="6.5" fill="rgba(15,23,42,0.78)" stroke="#fb7185" stroke-width="1.4"/><line x1="276.40000000000003" y1="156.5" x2="281.8" y2="161.89999999999998" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><line x1="281.8" y1="156.5" x2="276.40000000000003" y2="161.89999999999998" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><title>阵亡 40:27 · 被斧王击杀 (团战交火区)</title></g></g>
 
             <!-- Subtle Glass Corner Badges -->
             <rect x="10" y="10" width="102" height="22" rx="6" fill="rgba(15,23,42,0.76)"/>
@@ -846,7 +901,7 @@
             <div class="ts-tile"><span>7m智慧符</span><strong class="bad">丢失</strong></div>
             <div class="ts-tile"><span>占领灯台</span><strong>8 次</strong></div>
             <div class="ts-tile"><span>夺取莲花</span><strong>0 颗</strong></div>
-            <div class="ts-tile"><span>拉野/勾兵</span><strong>2 / 8</strong></div>
+            <div class="ts-tile"><span>拉野/勾兵</span><strong>2 / 7</strong></div>
             <div class="ts-tile"><span>个人开雾</span><strong>1 次</strong></div>
           </div>
         </div>
@@ -864,7 +919,7 @@
                         <strong>高压劣势线及时通过控符/双生门游走换取外路节奏</strong>
                       </div>
                       <div class="fc-rows">
-                        <div class="fc-row"><span class="fc-lbl">实证</span><div>面对高压对线（邪影芳灵+兽王 vs 圣堂刺客/神谕者，6分钟经济差 -511），没有盲目死磕，而是通过跨路游走收获 0 次外路击杀/助攻、双生门使用 3 次、控符 0 次（热区：下路大小野封拉区(36.6%)、下路莲花/双生门角(20.1%)、下路兵线与树林带(18.6%)）。</div></div>
+                        <div class="fc-row"><span class="fc-lbl">实证</span><div>面对高压对线（邪影芳灵+兽王 vs 圣堂刺客/神谕者，6分钟经济差 -511），没有盲目死磕，而是通过跨路游走收获 0 次外路击杀/助攻、双生门使用 3 次、控符 0 次（热区：下路大小野封拉区(35.9%)、下路莲花/双生门角(20.5%)、下路兵线与树林带(19.0%)）。</div></div>
                         <div class="fc-row"><span class="fc-lbl">价值</span><div>天然劣势组合强打只会连送；主动游走中路/下路能逼迫敌方5号位离开优势路TP支援，反而给自家3号位创造出安全的 1v1 补经济空间。</div></div>
                         <div class="fc-row"><span class="fc-lbl">保持</span><div>注意弃线离开前最好先帮3号位拉一波大野把兵线重置回塔前，避免3号位被控线。</div></div>
                       </div>
@@ -876,7 +931,7 @@
                         <strong>逆风期蹲守己方核心破雾反打站位意识好</strong>
                       </div>
                       <div class="fc-rows">
-                        <div class="fc-row"><span class="fc-lbl">实证</span><div>在经济落后 ≥3k 的 32 分钟逆风期内，你有 39.3% 的存活时间保持在己方头号核心侧后方 400–1400 码掩护圈内。</div></div>
+                        <div class="fc-row"><span class="fc-lbl">实证</span><div>在经济落后 ≥3k 的 32 分钟逆风期内，你有 38.9% 的存活时间保持在己方头号核心侧后方 400–1400 码掩护圈内。</div></div>
                         <div class="fc-row"><span class="fc-lbl">价值</span><div>逆风局敌方必然高频开雾抓你们唯一能刷钱的大哥，4号位提前蹲在侧后树林替大哥破雾+给救人装是翻盘的核心保障。</div></div>
                         <div class="fc-row"><span class="fc-lbl">保持</span><div>蹲大哥时注意不要站进同一个AOE圈，保持一屏半施法极限距离最佳。</div></div>
                       </div>
@@ -988,9 +1043,11 @@
           <button type="button" class="lp-btn" onclick="filterMapLayer('9175760629','obs',this)">假眼(8)</button>
           <button type="button" class="lp-btn" onclick="filterMapLayer('9175760629','sen',this)">真眼(12)</button>
           <button type="button" class="lp-btn" onclick="filterMapLayer('9175760629','death',this)">阵亡(2)</button>
+          <button type="button" class="lp-btn lp-zoom-btn" onclick="openMapLightbox('9175760629',event)" title="点击放大查看高清战术地图">🔍 放大</button>
         </div>
       </div>
-      <div class="minimap-frame">
+      <div class="minimap-frame minimap-zoomable" onclick="openMapLightbox('9175760629',event)" title="点击放大查看高清沙盘（支持滚轮缩放与拖拽平移）">
+        <span class="map-zoom-fab">⛶ 点击放大</span>
         <svg viewBox="0 0 320 320" class="minimap-svg" role="img" aria-label="Dota 2 战术地形迷你地图">
           <defs>
             <clipPath id="mclip-9175760629">
@@ -1009,7 +1066,7 @@
             <rect x="0" y="0" width="320" height="320" fill="rgba(15, 23, 42, 0.06)"/>
 
             <!-- Thermal Heatmap Layer -->
-            <g class="mlayer mlayer-heat" filter="url(#heat-blur-9175760629)"><circle cx="272.1" cy="257.0" r="17.0" fill="rgba(250, 204, 21, 0.62)"/><circle cx="269.6" cy="254.5" r="15.1" fill="rgba(250, 204, 21, 0.54)"/><circle cx="269.6" cy="257.0" r="14.1" fill="rgba(250, 204, 21, 0.5)"/><circle cx="272.1" cy="254.5" r="14.1" fill="rgba(250, 204, 21, 0.5)"/><circle cx="264.6" cy="236.9" r="12.2" fill="rgba(34, 211, 238, 0.42)"/><circle cx="282.2" cy="239.4" r="12.2" fill="rgba(34, 211, 238, 0.42)"/><circle cx="264.6" cy="221.7" r="11.3" fill="rgba(34, 211, 238, 0.38)"/><circle cx="267.1" cy="231.8" r="11.3" fill="rgba(34, 211, 238, 0.38)"/><circle cx="264.6" cy="254.5" r="11.3" fill="rgba(34, 211, 238, 0.38)"/><circle cx="272.1" cy="259.5" r="11.3" fill="rgba(34, 211, 238, 0.38)"/><circle cx="269.6" cy="252.0" r="11.3" fill="rgba(34, 211, 238, 0.38)"/><circle cx="279.7" cy="246.9" r="11.3" fill="rgba(34, 211, 238, 0.38)"/><circle cx="264.6" cy="226.8" r="10.3" fill="rgba(34, 211, 238, 0.34)"/><circle cx="264.6" cy="229.3" r="10.3" fill="rgba(34, 211, 238, 0.34)"/><circle cx="264.6" cy="234.3" r="10.3" fill="rgba(34, 211, 238, 0.34)"/><circle cx="262.0" cy="236.9" r="10.3" fill="rgba(34, 211, 238, 0.34)"/><circle cx="274.6" cy="249.4" r="10.3" fill="rgba(34, 211, 238, 0.34)"/><circle cx="267.1" cy="249.4" r="10.3" fill="rgba(34, 211, 238, 0.34)"/><circle cx="259.5" cy="254.5" r="10.3" fill="rgba(34, 211, 238, 0.34)"/><circle cx="267.1" cy="244.4" r="10.3" fill="rgba(34, 211, 238, 0.34)"/><circle cx="262.0" cy="254.5" r="10.3" fill="rgba(34, 211, 238, 0.34)"/><circle cx="262.0" cy="244.4" r="10.3" fill="rgba(34, 211, 238, 0.34)"/><circle cx="279.7" cy="229.3" r="10.3" fill="rgba(34, 211, 238, 0.34)"/><circle cx="267.1" cy="226.8" r="10.3" fill="rgba(34, 211, 238, 0.34)"/><circle cx="183.9" cy="153.7" r="10.3" fill="rgba(34, 211, 238, 0.34)"/><circle cx="315.0" cy="186.5" r="10.3" fill="rgba(34, 211, 238, 0.34)"/><circle cx="264.6" cy="244.4" r="9.4" fill="rgba(34, 211, 238, 0.3)"/><circle cx="267.1" cy="254.5" r="9.4" fill="rgba(34, 211, 238, 0.3)"/><circle cx="274.6" cy="252.0" r="9.4" fill="rgba(34, 211, 238, 0.3)"/><circle cx="272.1" cy="246.9" r="9.4" fill="rgba(34, 211, 238, 0.3)"/><circle cx="272.1" cy="252.0" r="9.4" fill="rgba(34, 211, 238, 0.3)"/><circle cx="267.1" cy="246.9" r="9.4" fill="rgba(34, 211, 238, 0.3)"/><circle cx="274.6" cy="246.9" r="9.4" fill="rgba(34, 211, 238, 0.3)"/><circle cx="279.7" cy="244.4" r="9.4" fill="rgba(34, 211, 238, 0.3)"/><circle cx="269.6" cy="264.6" r="9.4" fill="rgba(34, 211, 238, 0.3)"/><circle cx="269.6" cy="234.3" r="9.4" fill="rgba(34, 211, 238, 0.3)"/><circle cx="269.6" cy="236.9" r="9.4" fill="rgba(34, 211, 238, 0.3)"/><circle cx="267.1" cy="239.4" r="9.4" fill="rgba(34, 211, 238, 0.3)"/><circle cx="262.0" cy="246.9" r="9.4" fill="rgba(34, 211, 238, 0.3)"/><circle cx="284.7" cy="244.4" r="9.4" fill="rgba(34, 211, 238, 0.3)"/><circle cx="289.8" cy="234.3" r="9.4" fill="rgba(34, 211, 238, 0.3)"/><circle cx="284.7" cy="231.8" r="9.4" fill="rgba(34, 211, 238, 0.3)"/><circle cx="267.1" cy="216.7" r="9.4" fill="rgba(34, 211, 238, 0.3)"/><circle cx="284.7" cy="221.7" r="9.4" fill="rgba(34, 211, 238, 0.3)"/><circle cx="274.6" cy="221.7" r="9.4" fill="rgba(34, 211, 238, 0.3)"/></g>
+            <g class="mlayer mlayer-heat" filter="url(#heat-blur-9175760629)"><circle cx="272.1" cy="257.0" r="17.0" fill="rgba(250, 204, 21, 0.62)"/><circle cx="269.6" cy="254.5" r="14.1" fill="rgba(250, 204, 21, 0.5)"/><circle cx="269.6" cy="257.0" r="13.2" fill="rgba(34, 211, 238, 0.46)"/><circle cx="272.1" cy="254.5" r="13.2" fill="rgba(34, 211, 238, 0.46)"/><circle cx="264.6" cy="236.9" r="12.2" fill="rgba(34, 211, 238, 0.42)"/><circle cx="269.6" cy="252.0" r="12.2" fill="rgba(34, 211, 238, 0.42)"/><circle cx="282.2" cy="239.4" r="12.2" fill="rgba(34, 211, 238, 0.42)"/><circle cx="262.0" cy="244.4" r="11.3" fill="rgba(34, 211, 238, 0.38)"/><circle cx="267.1" cy="254.5" r="11.3" fill="rgba(34, 211, 238, 0.38)"/><circle cx="272.1" cy="259.5" r="11.3" fill="rgba(34, 211, 238, 0.38)"/><circle cx="267.1" cy="244.4" r="11.3" fill="rgba(34, 211, 238, 0.38)"/><circle cx="264.6" cy="226.8" r="10.3" fill="rgba(34, 211, 238, 0.34)"/><circle cx="267.1" cy="231.8" r="10.3" fill="rgba(34, 211, 238, 0.34)"/><circle cx="264.6" cy="234.3" r="10.3" fill="rgba(34, 211, 238, 0.34)"/><circle cx="262.0" cy="236.9" r="10.3" fill="rgba(34, 211, 238, 0.34)"/><circle cx="274.6" cy="249.4" r="10.3" fill="rgba(34, 211, 238, 0.34)"/><circle cx="267.1" cy="249.4" r="10.3" fill="rgba(34, 211, 238, 0.34)"/><circle cx="259.5" cy="254.5" r="10.3" fill="rgba(34, 211, 238, 0.34)"/><circle cx="279.7" cy="244.4" r="10.3" fill="rgba(34, 211, 238, 0.34)"/><circle cx="267.1" cy="226.8" r="10.3" fill="rgba(34, 211, 238, 0.34)"/><circle cx="183.9" cy="153.7" r="10.3" fill="rgba(34, 211, 238, 0.34)"/><circle cx="315.0" cy="186.5" r="10.3" fill="rgba(34, 211, 238, 0.34)"/><circle cx="262.0" cy="216.7" r="9.4" fill="rgba(34, 211, 238, 0.3)"/><circle cx="264.6" cy="221.7" r="9.4" fill="rgba(34, 211, 238, 0.3)"/><circle cx="264.6" cy="229.3" r="9.4" fill="rgba(34, 211, 238, 0.3)"/><circle cx="267.1" cy="229.3" r="9.4" fill="rgba(34, 211, 238, 0.3)"/><circle cx="264.6" cy="244.4" r="9.4" fill="rgba(34, 211, 238, 0.3)"/><circle cx="264.6" cy="254.5" r="9.4" fill="rgba(34, 211, 238, 0.3)"/><circle cx="267.1" cy="257.0" r="9.4" fill="rgba(34, 211, 238, 0.3)"/><circle cx="274.6" cy="252.0" r="9.4" fill="rgba(34, 211, 238, 0.3)"/><circle cx="272.1" cy="246.9" r="9.4" fill="rgba(34, 211, 238, 0.3)"/><circle cx="272.1" cy="252.0" r="9.4" fill="rgba(34, 211, 238, 0.3)"/><circle cx="262.0" cy="249.4" r="9.4" fill="rgba(34, 211, 238, 0.3)"/><circle cx="262.0" cy="257.0" r="9.4" fill="rgba(34, 211, 238, 0.3)"/><circle cx="274.6" cy="246.9" r="9.4" fill="rgba(34, 211, 238, 0.3)"/><circle cx="279.7" cy="246.9" r="9.4" fill="rgba(34, 211, 238, 0.3)"/><circle cx="264.6" cy="267.1" r="9.4" fill="rgba(34, 211, 238, 0.3)"/><circle cx="269.6" cy="264.6" r="9.4" fill="rgba(34, 211, 238, 0.3)"/><circle cx="269.6" cy="234.3" r="9.4" fill="rgba(34, 211, 238, 0.3)"/><circle cx="267.1" cy="239.4" r="9.4" fill="rgba(34, 211, 238, 0.3)"/><circle cx="262.0" cy="254.5" r="9.4" fill="rgba(34, 211, 238, 0.3)"/><circle cx="284.7" cy="244.4" r="9.4" fill="rgba(34, 211, 238, 0.3)"/><circle cx="284.7" cy="231.8" r="9.4" fill="rgba(34, 211, 238, 0.3)"/><circle cx="264.6" cy="224.3" r="9.4" fill="rgba(34, 211, 238, 0.3)"/><circle cx="284.7" cy="221.7" r="9.4" fill="rgba(34, 211, 238, 0.3)"/></g>
             <!-- Cliff Reference Rings -->
             <g class="mlayer mlayer-obs"><circle cx="115.9" cy="229.3" r="7.5" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="1" stroke-dasharray="2.5,2.5"><title>标准高台眼位: 天辉主野区高台</title></circle><circle cx="176.4" cy="236.9" r="7.5" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="1" stroke-dasharray="2.5,2.5"><title>标准高台眼位: 天辉下路野区高台</title></circle><circle cx="98.3" cy="163.8" r="7.5" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="1" stroke-dasharray="2.5,2.5"><title>标准高台眼位: 天辉三角区高台</title></circle><circle cx="206.6" cy="88.2" r="7.5" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="1" stroke-dasharray="2.5,2.5"><title>标准高台眼位: 夜魇主野区高台</title></circle><circle cx="146.1" cy="80.6" r="7.5" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="1" stroke-dasharray="2.5,2.5"><title>标准高台眼位: 夜魇上路野区高台</title></circle><circle cx="224.3" cy="153.7" r="7.5" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="1" stroke-dasharray="2.5,2.5"><title>标准高台眼位: 夜魇三角区高台</title></circle><circle cx="110.9" cy="115.9" r="7.5" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="1" stroke-dasharray="2.5,2.5"><title>标准高台眼位: 上河道符点高台</title></circle><circle cx="211.7" cy="201.6" r="7.5" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="1" stroke-dasharray="2.5,2.5"><title>标准高台眼位: 下河道符点高台</title></circle></g>
             <!-- Sentry Layer -->
@@ -1017,7 +1074,7 @@
             <!-- Observer Layer -->
             <g class="mlayer mlayer-obs"><g filter="url(#pin-drop-9175760629)"><circle cx="94.7" cy="143.4" r="6.8" fill="#f43f5e" stroke="#ffffff" stroke-width="1.8"/><text x="94.7" y="146.6" font-size="9.5" fill="#ffffff" text-anchor="middle" font-weight="800">×</text><title>假眼 09:56 · 敌方三角区(天辉) | 仅存活 317s 被潮汐猎人反掉</title></g><g><circle cx="219.0" cy="315.0" r="18" fill="rgba(250, 204, 21, 0.13)" stroke="rgba(250, 204, 21, 0.6)" stroke-width="1" stroke-dasharray="3,2.5"/><circle cx="219.0" cy="315.0" r="6.0" fill="#facc15" stroke="#ffffff" stroke-width="1.6" filter="url(#pin-drop-9175760629)"/><circle cx="219.0" cy="315.0" r="2.2" fill="#0f172a"/><title>假眼 17:07 · 下路兵线与树林带 | 存活 360s (非标高存活)</title></g><g><circle cx="203.3" cy="258.8" r="18" fill="rgba(250, 204, 21, 0.13)" stroke="rgba(250, 204, 21, 0.6)" stroke-width="1" stroke-dasharray="3,2.5"/><circle cx="203.3" cy="258.8" r="6.0" fill="#facc15" stroke="#ffffff" stroke-width="1.6" filter="url(#pin-drop-9175760629)"/><circle cx="203.3" cy="258.8" r="2.2" fill="#0f172a"/><title>假眼 17:16 · 下路大小野封拉区 | 存活 361s (非标高存活)</title></g><g><circle cx="135.8" cy="244.4" r="18" fill="rgba(250, 204, 21, 0.13)" stroke="rgba(250, 204, 21, 0.6)" stroke-width="1" stroke-dasharray="3,2.5"/><circle cx="135.8" cy="244.4" r="6.0" fill="#facc15" stroke="#ffffff" stroke-width="1.6" filter="url(#pin-drop-9175760629)"/><circle cx="135.8" cy="244.4" r="2.2" fill="#0f172a"/><title>假眼 19:12 · 下路兵线与树林带 | 存活 360s (非标高存活)</title></g><g filter="url(#pin-drop-9175760629)"><circle cx="75.8" cy="178.6" r="6.8" fill="#f43f5e" stroke="#ffffff" stroke-width="1.8"/><text x="75.8" y="181.79999999999998" font-size="9.5" fill="#ffffff" text-anchor="middle" font-weight="800">×</text><title>假眼 23:54 · 上路兵线与树林带 | 仅存活 80s 被全能骑士反掉</title></g><g><circle cx="161.0" cy="205.4" r="18" fill="rgba(250, 204, 21, 0.13)" stroke="rgba(250, 204, 21, 0.6)" stroke-width="1" stroke-dasharray="3,2.5"/><circle cx="161.0" cy="205.4" r="6.0" fill="#facc15" stroke="#ffffff" stroke-width="1.6" filter="url(#pin-drop-9175760629)"/><circle cx="161.0" cy="205.4" r="2.2" fill="#0f172a"/><title>假眼 28:43 · 敌方主野区(天辉) | 存活 未知 (非标高存活)</title></g><g><circle cx="67.8" cy="142.4" r="18" fill="rgba(250, 204, 21, 0.13)" stroke="rgba(250, 204, 21, 0.6)" stroke-width="1" stroke-dasharray="3,2.5"/><circle cx="67.8" cy="142.4" r="6.0" fill="#facc15" stroke="#ffffff" stroke-width="1.6" filter="url(#pin-drop-9175760629)"/><circle cx="67.8" cy="142.4" r="2.2" fill="#0f172a"/><title>假眼 31:21 · 上路兵线与树林带 | 存活 未知 (非标高存活)</title></g><g><circle cx="136.6" cy="244.7" r="18" fill="rgba(250, 204, 21, 0.13)" stroke="rgba(250, 204, 21, 0.6)" stroke-width="1" stroke-dasharray="3,2.5"/><circle cx="136.6" cy="244.7" r="6.0" fill="#facc15" stroke="#ffffff" stroke-width="1.6" filter="url(#pin-drop-9175760629)"/><circle cx="136.6" cy="244.7" r="2.2" fill="#0f172a"/><title>假眼 33:27 · 下路兵线与树林带 | 存活 未知 (非标高存活)</title></g></g>
             <!-- Death Layer -->
-            <g class="mlayer mlayer-death"><g filter="url(#pin-drop-9175760629)"><circle cx="263.9" cy="272.1" r="6.5" fill="rgba(15,23,42,0.78)" stroke="#fb7185" stroke-width="1.4"/><line x1="261.2" y1="269.40000000000003" x2="266.59999999999997" y2="274.8" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><line x1="266.59999999999997" y1="269.40000000000003" x2="261.2" y2="274.8" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><title>阵亡 13:37 · 被克林克兹击杀 (团战交火区)</title></g><g filter="url(#pin-drop-9175760629)"><circle cx="278.8" cy="221.9" r="6.5" fill="rgba(15,23,42,0.78)" stroke="#fb7185" stroke-width="1.4"/><line x1="276.1" y1="219.20000000000002" x2="281.5" y2="224.6" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><line x1="281.5" y1="219.20000000000002" x2="276.1" y2="224.6" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><title>阵亡 15:35 · 被克林克兹击杀 (团战交火区)</title></g></g>
+            <g class="mlayer mlayer-death"><g filter="url(#pin-drop-9175760629)"><circle cx="263.9" cy="272.1" r="6.5" fill="rgba(15,23,42,0.78)" stroke="#fb7185" stroke-width="1.4"/><line x1="261.2" y1="269.40000000000003" x2="266.59999999999997" y2="274.8" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><line x1="266.59999999999997" y1="269.40000000000003" x2="261.2" y2="274.8" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><title>阵亡 13:37 · 被克林克兹击杀 (团战交火区)</title></g><g filter="url(#pin-drop-9175760629)"><circle cx="278.8" cy="221.6" r="6.5" fill="rgba(15,23,42,0.78)" stroke="#fb7185" stroke-width="1.4"/><line x1="276.1" y1="218.9" x2="281.5" y2="224.29999999999998" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><line x1="281.5" y1="218.9" x2="276.1" y2="224.29999999999998" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round"/><title>阵亡 15:35 · 被克林克兹击杀 (团战交火区)</title></g></g>
 
             <!-- Subtle Glass Corner Badges -->
             <rect x="10" y="10" width="102" height="22" rx="6" fill="rgba(15,23,42,0.76)"/>
@@ -1116,7 +1173,7 @@
                         <strong>对线期压制与站位拉扯稳健，成功帮 3 号位打出优势线</strong>
                       </div>
                       <div class="fc-rows">
-                        <div class="fc-row"><span class="fc-lbl">实证</span><div>分路（拉比克+剃刀 vs 风行者/瘟疫法师）前10分钟阵亡 0 次、参与击杀 2 次，10分钟等级 7 级（补刀 6/3），帮己方核心【剃刀】在10分钟建立 +691 经济差（走位热区：下路大小野封拉区(33.6%)、下路兵线与树林带(25.1%)、下路莲花/双生门角(11.1%)）。</div></div>
+                        <div class="fc-row"><span class="fc-lbl">实证</span><div>分路（拉比克+剃刀 vs 风行者/瘟疫法师）前10分钟阵亡 0 次、参与击杀 2 次，10分钟等级 7 级（补刀 6/3），帮己方核心【剃刀】在10分钟建立 +691 经济差（走位热区：下路大小野封拉区(33.3%)、下路兵线与树林带(25.1%)、下路莲花/双生门角(11.5%)）。</div></div>
                         <div class="fc-row"><span class="fc-lbl">价值</span><div>利用树林侧翼站位消耗敌方血量且自身不死，不仅压低了敌方1号位补刀效率，还保住了自己准时拿绿鞋/秘法的节奏。</div></div>
                         <div class="fc-row"><span class="fc-lbl">保持</span><div>对线打出优势后，可在 7~9 分钟配合 3 号位压掉敌方优势路一塔，尽早解放自己去钻敌方野区做深眼。</div></div>
                       </div>
@@ -1237,9 +1294,11 @@
           <button type="button" class="lp-btn" onclick="filterMapLayer('9166128761','obs',this)">假眼(8)</button>
           <button type="button" class="lp-btn" onclick="filterMapLayer('9166128761','sen',this)">真眼(9)</button>
           <button type="button" class="lp-btn" onclick="filterMapLayer('9166128761','death',this)">阵亡(11)</button>
+          <button type="button" class="lp-btn lp-zoom-btn" onclick="openMapLightbox('9166128761',event)" title="点击放大查看高清战术地图">🔍 放大</button>
         </div>
       </div>
-      <div class="minimap-frame">
+      <div class="minimap-frame minimap-zoomable" onclick="openMapLightbox('9166128761',event)" title="点击放大查看高清沙盘（支持滚轮缩放与拖拽平移）">
+        <span class="map-zoom-fab">⛶ 点击放大</span>
         <svg viewBox="0 0 320 320" class="minimap-svg" role="img" aria-label="Dota 2 战术地形迷你地图">
           <defs>
             <clipPath id="mclip-9166128761">
@@ -1776,7 +1835,7 @@
     <div class="surface-card">
       <h3>历史周期快照归档</h3>
       <div class="table-scroll">
-        <table><thead><tr><th>快照标识</th><th>记录时间</th><th>样本数</th><th>总胜率</th><th>4号位胜率</th><th>场均死</th><th>参战率</th><th>首件核心装</th></tr></thead><tbody><tr><td><code>2026-12-25_baseline_60g</code></td><td>2026-12-25 13:17</td><td>60</td><td><b>56.7%</b></td><td class='good'>61.3%</td><td>9.23</td><td>68.0%</td><td>17.9m</td></tr><tr><td><code>2026-12-26_v2_deep_60g</code></td><td>2026-12-26 13:15</td><td>60</td><td><b>56.7%</b></td><td class='good'>61.3%</td><td>9.23</td><td>68.0%</td><td>17.6m</td></tr><tr><td><code>2026-12-29_v3_narrative_60g</code></td><td>2026-12-29 13:23</td><td>60</td><td><b>56.7%</b></td><td class='good'>61.3%</td><td>9.23</td><td>68.0%</td><td>17.6m</td></tr><tr><td><code>2026-12-30_recent_update</code></td><td>2026-12-30 02:19</td><td>60</td><td><b>56.7%</b></td><td class='good'>60.6%</td><td>9.18</td><td>67.1%</td><td>17.4m</td></tr></tbody></table>
+        <table><thead><tr><th>快照标识</th><th>记录时间</th><th>样本数</th><th>总胜率</th><th>4号位胜率</th><th>场均死</th><th>参战率</th><th>首件核心装</th></tr></thead><tbody><tr><td><code>2026-12-25_baseline_60g</code></td><td>2026-12-25 13:17</td><td>60</td><td><b>56.7%</b></td><td class='good'>61.3%</td><td>9.23</td><td>68.0%</td><td>17.9m</td></tr><tr><td><code>2026-12-26_v2_deep_60g</code></td><td>2026-12-26 13:15</td><td>60</td><td><b>56.7%</b></td><td class='good'>61.3%</td><td>9.23</td><td>68.0%</td><td>17.6m</td></tr><tr><td><code>2026-12-29_v3_narrative_60g</code></td><td>2026-12-29 13:23</td><td>60</td><td><b>56.7%</b></td><td class='good'>61.3%</td><td>9.23</td><td>68.0%</td><td>17.6m</td></tr><tr><td><code>2026-12-30_recent_update</code></td><td>2026-12-30 02:19</td><td>60</td><td><b>56.7%</b></td><td class='good'>60.6%</td><td>9.18</td><td>67.1%</td><td>17.4m</td></tr><tr><td><code>2026-12-31_combat_replay</code></td><td>2026-12-31 21:56</td><td>60</td><td><b>56.7%</b></td><td class='good'>60.6%</td><td>9.18</td><td>67.1%</td><td>17.4m</td></tr></tbody></table>
       </div>
     </div>
   </div>
@@ -1786,7 +1845,7 @@
 function filterMapLayer(matchId, layer, btn) {
   const widget = document.querySelector('.minimap-widget[data-map-id="' + matchId + '"]');
   if (!widget) return;
-  widget.querySelectorAll('.lp-btn').forEach(b => b.classList.remove('active'));
+  widget.querySelectorAll('.lp-btn:not(.lp-zoom-btn)').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
   widget.querySelectorAll('.mlayer').forEach(g => {
     if (layer === 'all') {
@@ -1796,24 +1855,195 @@ function filterMapLayer(matchId, layer, btn) {
     }
   });
 }
-document.addEventListener('DOMContentLoaded', function() {
-  document.querySelectorAll('.ch-minimap-widget').forEach(function(widget) {
-    const tipBox = widget.querySelector('.ch-map-live-tip');
-    if (!tipBox) return;
-    const defaultTxt = tipBox.textContent;
-    widget.querySelectorAll('[data-tip]').forEach(function(pin) {
-      pin.style.cursor = 'pointer';
-      pin.addEventListener('mouseenter', function() {
-        tipBox.textContent = '📍 ' + pin.getAttribute('data-tip');
-        tipBox.classList.add('is-active');
-      });
-      pin.addEventListener('mouseleave', function() {
-        tipBox.textContent = defaultTxt;
-        tipBox.classList.remove('is-active');
+
+(function() {
+  let mlbZoom = 1.0, mlbPanX = 0, mlbPanY = 0;
+  let mlbDragging = false, mlbLastX = 0, mlbLastY = 0;
+
+  function applyMlbTransform() {
+    const inner = document.getElementById('mlb-svg-inner');
+    const readout = document.getElementById('mlb-zoom-readout');
+    if (inner) {
+      inner.style.transform = 'translate(' + mlbPanX.toFixed(1) + 'px,' + mlbPanY.toFixed(1) + 'px) scale(' + mlbZoom.toFixed(2) + ')';
+    }
+    if (readout) {
+      readout.textContent = Math.round(mlbZoom * 100) + '%';
+    }
+  }
+
+  function ensureMapLightbox() {
+    let lb = document.getElementById('universal-map-lightbox');
+    if (lb) return lb;
+    lb = document.createElement('div');
+    lb.id = 'universal-map-lightbox';
+    lb.className = 'map-lb-backdrop';
+    lb.innerHTML = `
+      <div class="map-lb-dialog" onclick="event.stopPropagation()">
+        <div class="map-lb-header">
+          <strong class="map-lb-title" id="mlb-title">战术地形沙盘 · 高清放大检视</strong>
+          <div class="layer-pills" id="mlb-layer-pills"></div>
+          <div class="map-lb-zoom-bar">
+            <button type="button" class="mlb-zbtn" id="mlb-zout" title="缩小">➖</button>
+            <span id="mlb-zoom-readout">100%</span>
+            <button type="button" class="mlb-zbtn" id="mlb-zin" title="放大">➕</button>
+            <button type="button" class="mlb-zbtn" id="mlb-zreset" title="重置缩放位置">重置</button>
+            <button type="button" class="mlb-close-btn" onclick="closeMapLightbox()">✕ 关闭 (ESC)</button>
+          </div>
+        </div>
+        <div class="map-lb-viewport" id="mlb-viewport">
+          <div class="map-lb-svg-inner" id="mlb-svg-inner"></div>
+        </div>
+        <div class="map-lb-tip-bar" id="mlb-tip-bar">💡 滚轮自由缩放（最高 450%）· 按住拖拽平移地图 · 鼠标悬停任意图标查看秒级事件详情</div>
+        <div class="minimap-legend-html" id="mlb-legend"></div>
+      </div>
+    `;
+    lb.addEventListener('click', () => window.closeMapLightbox());
+    document.body.appendChild(lb);
+
+    const vp = document.getElementById('mlb-viewport');
+    vp.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const factor = e.deltaY < 0 ? 1.22 : (1 / 1.22);
+      mlbZoom = Math.max(1.0, Math.min(4.5, mlbZoom * factor));
+      if (mlbZoom <= 1.02) { mlbPanX = 0; mlbPanY = 0; }
+      applyMlbTransform();
+    }, { passive: false });
+
+    vp.addEventListener('mousedown', (e) => {
+      mlbDragging = true;
+      mlbLastX = e.clientX;
+      mlbLastY = e.clientY;
+    });
+    window.addEventListener('mousemove', (e) => {
+      if (!mlbDragging) return;
+      mlbPanX += (e.clientX - mlbLastX);
+      mlbPanY += (e.clientY - mlbLastY);
+      mlbLastX = e.clientX;
+      mlbLastY = e.clientY;
+      applyMlbTransform();
+    });
+    window.addEventListener('mouseup', () => { mlbDragging = false; });
+
+    document.getElementById('mlb-zin').onclick = () => { mlbZoom = Math.min(4.5, mlbZoom * 1.32); applyMlbTransform(); };
+    document.getElementById('mlb-zout').onclick = () => {
+      mlbZoom = Math.max(1.0, mlbZoom / 1.32);
+      if (mlbZoom <= 1.02) { mlbPanX = 0; mlbPanY = 0; }
+      applyMlbTransform();
+    };
+    document.getElementById('mlb-zreset').onclick = () => { mlbZoom = 1.0; mlbPanX = 0; mlbPanY = 0; applyMlbTransform(); };
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && lb.classList.contains('open')) {
+        window.closeMapLightbox();
+      }
+    });
+    return lb;
+  }
+
+  window.openMapLightbox = function(mapId, ev) {
+    if (ev) ev.stopPropagation();
+    const widget = document.querySelector('.minimap-widget[data-map-id="' + mapId + '"]');
+    if (!widget) return;
+    const svgOrig = widget.querySelector('svg.minimap-svg');
+    if (!svgOrig) return;
+
+    const lb = ensureMapLightbox();
+    mlbZoom = 1.0;
+    mlbPanX = 0;
+    mlbPanY = 0;
+    applyMlbTransform();
+
+    const cap = widget.querySelector('.minimap-caption');
+    document.getElementById('mlb-title').textContent = (cap ? cap.textContent : '7.42 战术地形沙盘') + ' · 高清放大检视';
+
+    // Clone SVG and rewrite internal defs IDs to prevent duplicate ID conflicts with inline SVG
+    const svgClone = svgOrig.cloneNode(true);
+    let rawHtml = svgClone.innerHTML;
+    rawHtml = rawHtml.replace(/id="([^"]+)"/g, 'id="$1-mlb"');
+    rawHtml = rawHtml.replace(/url\(#([^)]+)\)/g, 'url(#$1-mlb)');
+    svgClone.innerHTML = rawHtml;
+    svgClone.querySelectorAll('.mlayer').forEach(g => { g.style.display = ''; });
+
+    const stage = document.getElementById('mlb-svg-inner');
+    stage.innerHTML = '';
+    stage.appendChild(svgClone);
+
+    // Clone interactive layer filter buttons into modal header
+    const pillsBox = document.getElementById('mlb-layer-pills');
+    pillsBox.innerHTML = '';
+    widget.querySelectorAll('.lp-btn:not(.lp-zoom-btn)').forEach((b, idx) => {
+      const mAttr = b.getAttribute('onclick') || '';
+      const matchLayer = mAttr.match(/filterMapLayer\([^,]+,\s*'([^']+)'/);
+      const layerName = matchLayer ? matchLayer[1] : 'all';
+      const nb = document.createElement('button');
+      nb.type = 'button';
+      nb.className = 'lp-btn' + (idx === 0 ? ' active' : '');
+      nb.textContent = b.textContent;
+      nb.onclick = () => {
+        pillsBox.querySelectorAll('.lp-btn').forEach(x => x.classList.remove('active'));
+        nb.classList.add('active');
+        svgClone.querySelectorAll('.mlayer').forEach(g => {
+          g.style.display = (layerName === 'all' || g.classList.contains('mlayer-' + layerName)) ? '' : 'none';
+        });
+      };
+      pillsBox.appendChild(nb);
+    });
+
+    // Wire hover tooltip banner for every pin with data-tip or <title>
+    const tipBar = document.getElementById('mlb-tip-bar');
+    const defaultTip = '💡 滚轮自由缩放（最高 450%）· 按住拖拽平移地图 · 鼠标悬停任意图标查看秒级事件详情';
+    tipBar.textContent = defaultTip;
+    tipBar.classList.remove('is-active');
+
+    svgClone.querySelectorAll('[data-tip], g, circle, rect').forEach(el => {
+      let tipTxt = el.getAttribute('data-tip');
+      if (!tipTxt) {
+        const directTitle = Array.from(el.children || []).find(c => c.tagName && c.tagName.toLowerCase() === 'title');
+        if (directTitle) tipTxt = directTitle.textContent;
+      }
+      if (tipTxt) {
+        el.style.cursor = 'pointer';
+        el.addEventListener('mouseenter', () => {
+          tipBar.textContent = '📍 ' + tipTxt;
+          tipBar.classList.add('is-active');
+        });
+        el.addEventListener('mouseleave', () => {
+          tipBar.textContent = defaultTip;
+          tipBar.classList.remove('is-active');
+        });
+      }
+    });
+
+    const legOrig = widget.querySelector('.minimap-legend-html');
+    document.getElementById('mlb-legend').innerHTML = legOrig ? legOrig.innerHTML : '';
+
+    lb.classList.add('open');
+  };
+
+  window.closeMapLightbox = function() {
+    const lb = document.getElementById('universal-map-lightbox');
+    if (lb) lb.classList.remove('open');
+  };
+
+  document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.ch-minimap-widget').forEach(function(widget) {
+      const tipBox = widget.querySelector('.ch-map-live-tip');
+      if (!tipBox) return;
+      const defaultTxt = tipBox.textContent;
+      widget.querySelectorAll('[data-tip]').forEach(function(pin) {
+        pin.style.cursor = 'pointer';
+        pin.addEventListener('mouseenter', function() {
+          tipBox.textContent = '📍 ' + pin.getAttribute('data-tip');
+          tipBox.classList.add('is-active');
+        });
+        pin.addEventListener('mouseleave', function() {
+          tipBox.textContent = defaultTxt;
+          tipBox.classList.remove('is-active');
+        });
       });
     });
   });
-});
+})();
 
 function switchTab(tabId, btn) {
   document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));

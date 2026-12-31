@@ -109,8 +109,11 @@ class RawMatchBundle:
     players: List[RawPlayerRecord] = field(default_factory=list)
 
     # L3 Native .dem additions:
+    game_start_time: int = 90
     # tick_positions: str(second) -> list of {slot, hero_id, x, y, hp, max_hp, mana, max_mana, alive, level}
     tick_positions: Dict[str, List[Dict[str, Any]]] = field(default_factory=dict)
+    # combat_sub_ticks: str(quarter_sec_index) -> list of [slot, x10, y10, hp_pct, alive10] at 0.25s intervals during combat
+    combat_sub_ticks: Dict[str, List[List[int]]] = field(default_factory=dict)
     # dem_lane_events: list of {time_sec, slot, event_type, zone, x, y, detail} (pulls, wave drags, camp blocks)
     dem_lane_events: List[Dict[str, Any]] = field(default_factory=list)
     # dem_combat_events: full-match second-by-second {time_sec, kind: ability|item|modifier_add|smoke_break|damage|kill, ...}

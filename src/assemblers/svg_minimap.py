@@ -133,9 +133,11 @@ def render_tactical_minimap_svg(
           <button type="button" class="lp-btn" onclick="filterMapLayer('{mid}','obs',this)">假眼({obs_total})</button>
           <button type="button" class="lp-btn" onclick="filterMapLayer('{mid}','sen',this)">真眼({sen_total})</button>
           <button type="button" class="lp-btn" onclick="filterMapLayer('{mid}','death',this)">阵亡({death_total})</button>
+          <button type="button" class="lp-btn lp-zoom-btn" onclick="openMapLightbox('{mid}',event)" title="点击放大查看高清战术地图">🔍 放大</button>
         </div>
       </div>
-      <div class="minimap-frame">
+      <div class="minimap-frame minimap-zoomable" onclick="openMapLightbox('{mid}',event)" title="点击放大查看高清沙盘（支持滚轮缩放与拖拽平移）">
+        <span class="map-zoom-fab">⛶ 点击放大</span>
         <svg viewBox="0 0 320 320" class="minimap-svg" role="img" aria-label="Dota 2 战术地形迷你地图">
           <defs>
             <clipPath id="mclip-{mid}">
@@ -326,9 +328,11 @@ def render_chapter_minimap_svg(
           <button type="button" class="lp-btn" onclick="filterMapLayer('{map_id}','ka',this)">击杀({ka_total})</button>
           <button type="button" class="lp-btn" onclick="filterMapLayer('{map_id}','vision',this)">眼({vis_total})</button>
           <button type="button" class="lp-btn" onclick="filterMapLayer('{map_id}','death',this)">死({death_total})</button>
+          <button type="button" class="lp-btn lp-zoom-btn" onclick="openMapLightbox('{map_id}',event)" title="点击放大查看本段高清沙盘">🔍 放大</button>
         </div>
       </div>
-      <div class="minimap-frame ch-minimap-frame">
+      <div class="minimap-frame ch-minimap-frame minimap-zoomable" onclick="openMapLightbox('{map_id}',event)" title="点击放大查看本时段高清沙盘（支持滚轮缩放与拖拽平移）">
+        <span class="map-zoom-fab">⛶ 放大</span>
         <svg viewBox="0 0 320 320" class="minimap-svg" role="img" aria-label="阶段 0{ch.chapter_index} 战术地形沙盘">
           <defs>
             <clipPath id="mclip-{map_id}">

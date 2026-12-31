@@ -89,7 +89,7 @@ class DemIngestor:
         trace_path = self.get_cached_trace_path(match_id)
         if trace_path.exists() and not force_reparse:
             cached = json.loads(trace_path.read_text(encoding="utf-8"))
-            if int(cached.get("schema_version", 1)) >= 2:
+            if int(cached.get("schema_version", 1)) >= 3:
                 return cached
 
         jar_path = OUT_JAR
@@ -127,8 +127,8 @@ class DemIngestor:
                 trace_data = json.loads(trace_path.read_text(encoding="utf-8"))
             except Exception:
                 trace_data = None
-            # Auto-upgrade v1 trace to v2 full combat trace if local .dem is available
-            if trace_data and int(trace_data.get("schema_version", 1)) < 2 and local_dem is not None:
+            # Auto-upgrade v1/v2 trace to v3 4Hz sub-second combat trace if local .dem is available
+            if trace_data and int(trace_data.get("schema_version", 1)) < 3 and local_dem is not None:
                 try:
                     upgraded = self.parse_dem_to_trace(
                         bundle.match_id, local_dem, auto_setup_clarity=auto_setup_clarity, force_reparse=True
@@ -150,7 +150,9 @@ class DemIngestor:
                     trace_data = None
 
         if trace_data and trace_data.get("tick_positions"):
+            bundle.game_start_time = int(trace_data.get("game_start_time") or 90)
             bundle.tick_positions = dict(trace_data["tick_positions"])
+            bundle.combat_sub_ticks = dict(trace_data.get("combat_sub_ticks") or {})
             bundle.dem_lane_events = list(trace_data.get("dem_lane_events") or [])
             bundle.dem_combat_events = list(trace_data.get("dem_combat_events") or [])
             bundle.data_tier = DataTier.L3_DEM

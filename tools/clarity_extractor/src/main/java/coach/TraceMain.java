@@ -33,7 +33,7 @@ import java.util.function.Predicate;
 
 public class TraceMain {
 
-    private static final int SCHEMA_VERSION = 2;
+    private static final int SCHEMA_VERSION = 3;
 
     private static final String SINGLETON_CLASSES =
             "CDOTAGamerulesProxy|CDOTA_PlayerResource|CDOTA_DataDire|CDOTA_DataRadiant";
@@ -67,8 +67,11 @@ public class TraceMain {
     private Entity playerResource;
     private int serverTick = 0;
     private int rawTime = 0;
+    private float rawTimeFl = 0.0f;
     private int gameStartTime = 0;
+    private float gameStartTimeFl = 0.0f;
     private int lastRecordedClockSec = Integer.MIN_VALUE;
+    private int lastRecordedQuarter = Integer.MIN_VALUE;
     private boolean init = false;
     private boolean postGame = false;
     private final int[] validIndices = new int[10];
@@ -78,6 +81,7 @@ public class TraceMain {
 
     // Output structures
     private final Map<String, List<Map<String, Object>>> tickPositions = new LinkedHashMap<>();
+    private final Map<String, List<int[]>> combatSubTicks = new LinkedHashMap<>();
     private final List<Map<String, Object>> demLaneEvents = new ArrayList<>();
     private final List<Map<String, Object>> demCombatEvents = new ArrayList<>();
     private final Map<String, Map<String, Object>> damageBurstBuckets = new LinkedHashMap<>();
@@ -152,13 +156,16 @@ public class TraceMain {
             Integer pTotal = prop(gameRulesProxy, "m_pGameRules.m_nTotalPausedTicks", null);
             int tTick = (isPaused && pStart != null) ? pStart : serverTick;
             int pTicks = pTotal != null ? pTotal : 0;
-            rawTime = Math.round((float) (tTick - pTicks) / 30.0f);
+            rawTimeFl = (float) (tTick - pTicks) / 30.0f;
+            rawTime = Math.round(rawTimeFl);
         } else {
+            rawTimeFl = oldTime;
             rawTime = Math.round(oldTime);
         }
 
         Float startFl = prop(gameRulesProxy, "m_pGameRules.m_flGameStartTime", null);
         if (gameStartTime == 0 && startFl != null && startFl > 0.0f) {
+            gameStartTimeFl = startFl;
             gameStartTime = Math.round(startFl);
         }
 
@@ -183,11 +190,19 @@ public class TraceMain {
 
         if (!init || postGame || gameStartTime == 0) return;
 
-        int clockSec = rawTime - gameStartTime;
-        if (clockSec < -75 || clockSec <= lastRecordedClockSec) return;
-        lastRecordedClockSec = clockSec;
+        float clockFl = rawTimeFl - gameStartTimeFl;
+        int quarterIdx = Math.round(clockFl * 4.0f);
+        if (quarterIdx < -300 || quarterIdx <= lastRecordedQuarter) return;
+        lastRecordedQuarter = quarterIdx;
 
-        List<Map<String, Object>> snaps = new ArrayList<>(10);
+        int clockSec = rawTime - gameStartTime;
+        boolean recordFullSecond = (clockSec >= -75 && clockSec > lastRecordedClockSec);
+        if (recordFullSecond) {
+            lastRecordedClockSec = clockSec;
+        }
+
+        List<Map<String, Object>> snaps = recordFullSecond ? new ArrayList<>(10) : null;
+        List<int[]> subSnaps = (!recordFullSecond && (quarterIdx % 4 != 0)) ? new ArrayList<>(10) : null;
         Entities entities = ctx.getProcessor(Entities.class);
         for (int slot = 0; slot < 10; slot++) {
             int vIdx = validIndices[slot];
@@ -218,30 +233,56 @@ public class TraceMain {
                 }
             }
             int hpVal = hp != null ? hp : 0;
-            int maxHpVal = maxHp != null ? maxHp : 1;
+            int maxHpVal = maxHp != null ? Math.max(1, maxHp) : 1;
             int manaVal = mana != null ? Math.round(mana) : 0;
-            int maxManaVal = maxMana != null ? Math.round(maxMana) : 1;
+            int maxManaVal = maxMana != null ? Math.max(1, Math.round(maxMana)) : 1;
             int lvlVal = level != null ? level : 1;
+            boolean isAlive = (lifeState == null || lifeState == 0);
 
             latestPosBySlot.put(slot, new float[]{x, y});
             latestVitalsBySlot.put(slot, new int[]{hpVal, maxHpVal, manaVal, maxManaVal, lvlVal});
 
-            Map<String, Object> m = new LinkedHashMap<>();
-            m.put("slot", slot);
-            m.put("hero_id", heroId != null ? heroId : 0);
-            m.put("x", x);
-            m.put("y", y);
-            m.put("hp", hpVal);
-            m.put("max_hp", maxHpVal);
-            m.put("mana", manaVal);
-            m.put("max_mana", maxManaVal);
-            m.put("alive", lifeState == null || lifeState == 0);
-            m.put("level", lvlVal);
-            snaps.add(m);
+            if (snaps != null) {
+                Map<String, Object> m = new LinkedHashMap<>();
+                m.put("slot", slot);
+                m.put("hero_id", heroId != null ? heroId : 0);
+                m.put("x", x);
+                m.put("y", y);
+                m.put("hp", hpVal);
+                m.put("max_hp", maxHpVal);
+                m.put("mana", manaVal);
+                m.put("max_mana", maxManaVal);
+                m.put("alive", isAlive);
+                m.put("level", lvlVal);
+                snaps.add(m);
+            } else if (subSnaps != null) {
+                int hpPct = isAlive ? Math.max(1, Math.min(100, Math.round(hpVal * 100.0f / maxHpVal))) : 0;
+                subSnaps.add(new int[]{slot, Math.round(x * 10.0f), Math.round(y * 10.0f), hpPct, isAlive ? 1 : 0});
+            }
         }
-        if (!snaps.isEmpty()) {
+        if (snaps != null && !snaps.isEmpty()) {
             tickPositions.put(String.valueOf(clockSec), snaps);
+        } else if (subSnaps != null && !subSnaps.isEmpty() && hasEnemyProximity24Cells(subSnaps)) {
+            combatSubTicks.put(String.valueOf(quarterIdx), subSnaps);
         }
+    }
+
+    private boolean hasEnemyProximity24Cells(List<int[]> subSnaps) {
+        // Check if any alive Radiant hero (slot < 5) is within 24.0 grid cells (~3072 units) of any alive Dire hero (slot >= 5)
+        for (int i = 0; i < subSnaps.size(); i++) {
+            int[] a = subSnaps.get(i);
+            if (a[0] >= 5 || a[4] == 0) continue;
+            for (int j = 0; j < subSnaps.size(); j++) {
+                int[] b = subSnaps.get(j);
+                if (b[0] < 5 || b[4] == 0) continue;
+                int dx10 = a[1] - b[1];
+                int dy10 = a[2] - b[2];
+                if (dx10 * dx10 + dy10 * dy10 <= 57600) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     private void attachActorPosAndVitals(Map<String, Object> ev, Integer slot) {
@@ -266,14 +307,17 @@ public class TraceMain {
             DOTA_COMBATLOG_TYPES ctype = cle.getType();
             if (ctype == DOTA_COMBATLOG_TYPES.DOTA_COMBATLOG_GAME_STATE) {
                 if (cle.getValue() == 5 && gameStartTime == 0) {
-                    gameStartTime = Math.round(cle.getTimestamp());
+                    gameStartTimeFl = cle.getTimestamp();
+                    gameStartTime = Math.round(gameStartTimeFl);
                 } else if (cle.getValue() == 6) {
                     postGame = true;
                 }
                 return;
             }
             if (gameStartTime == 0 || postGame) return;
-            int clockSec = Math.round(cle.getTimestamp()) - gameStartTime;
+            float exactSec = cle.getTimestamp() - (gameStartTimeFl > 0.0f ? gameStartTimeFl : (float) gameStartTime);
+            int clockSec = Math.round(exactSec);
+            int timeMs = Math.round(exactSec * 1000.0f);
             if (clockSec < -75) return;
 
             String atk = cle.getAttackerName();
@@ -286,6 +330,7 @@ public class TraceMain {
                     Integer slot = heroNameToSlot.get(atk);
                     Map<String, Object> ev = new LinkedHashMap<>();
                     ev.put("time_sec", clockSec);
+                    ev.put("time_ms", timeMs);
                     ev.put("kind", "ability");
                     attachActorPosAndVitals(ev, slot);
                     ev.put("attacker", atk);
@@ -307,6 +352,7 @@ public class TraceMain {
                     Integer slot = heroNameToSlot.get(atk);
                     Map<String, Object> ev = new LinkedHashMap<>();
                     ev.put("time_sec", clockSec);
+                    ev.put("time_ms", timeMs);
                     ev.put("kind", "item");
                     attachActorPosAndVitals(ev, slot);
                     ev.put("attacker", atk);
@@ -330,6 +376,7 @@ public class TraceMain {
                     if (dedupEventKeys.add(dedup)) {
                         Map<String, Object> ev = new LinkedHashMap<>();
                         ev.put("time_sec", clockSec);
+                        ev.put("time_ms", timeMs);
                         ev.put("kind", "modifier_add");
                         attachActorPosAndVitals(ev, tSlot);
                         if (atk != null) {
@@ -353,6 +400,7 @@ public class TraceMain {
                     if (dedupEventKeys.add(dedup)) {
                         Map<String, Object> ev = new LinkedHashMap<>();
                         ev.put("time_sec", clockSec);
+                        ev.put("time_ms", timeMs);
                         ev.put("kind", "smoke_break");
                         attachActorPosAndVitals(ev, tSlot);
                         ev.put("target", tgt);
@@ -368,6 +416,7 @@ public class TraceMain {
                     Integer tSlot = heroNameToSlot.get(tgt);
                     Map<String, Object> ev = new LinkedHashMap<>();
                     ev.put("time_sec", clockSec);
+                    ev.put("time_ms", timeMs);
                     ev.put("kind", "kill");
                     attachActorPosAndVitals(ev, tSlot);
                     ev.put("attacker", atk != null ? atk : "");
@@ -396,6 +445,7 @@ public class TraceMain {
                     if (existing == null) {
                         Map<String, Object> ev = new LinkedHashMap<>();
                         ev.put("time_sec", clockSec);
+                        ev.put("time_ms", timeMs);
                         ev.put("kind", "damage");
                         Integer aSlot = heroNameToSlot.get(atk);
                         Integer tSlot = heroNameToSlot.get(tgt);
@@ -523,7 +573,9 @@ public class TraceMain {
         root.put("schema_version", SCHEMA_VERSION);
         root.put("game_start_time", processor.gameStartTime);
         root.put("tick_count", processor.tickPositions.size());
+        root.put("sub_tick_count", processor.combatSubTicks.size());
         root.put("tick_positions", processor.tickPositions);
+        root.put("combat_sub_ticks", processor.combatSubTicks);
         root.put("dem_lane_events", processor.demLaneEvents);
         root.put("dem_combat_events", processor.demCombatEvents);
 

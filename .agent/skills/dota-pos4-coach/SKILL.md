@@ -24,8 +24,8 @@ When reviewing a match for `R U OK?` (`account_id: 173389887`, Ancient 1 -> Divi
 2. **Chapter 2 · 全时段「应做 vs 实做」时间轴与分阶段地图复盘 (`Chronological Timeline & Phase Maps`)**:
    - Break the match into 5–6 chronological chapters (`0-3m`, `3-7.5m`, `7.5-14m`, `14-22m`, `22-32m`, `32m+`), each paired with a dedicated per-chapter 7.42 tactical minimap (`活动热区 / 击杀助攻 / 阵亡 / 假真眼视野 / 开雾神符莲花节点`).
    - For each chapter, contrast **Should-Do** (based on draft + live gold state) vs **Actually-Did** (`.dem` zone dwell %, smokes/TPs/wards/runes/kills/deaths) and assign an explicit rationality rating (`🟢 合理高效` / `🟡 有得有失` / `🔴 决策偏离`).
-3. **Chapter 3 · 重点片段逐秒（MM:SS）操作显微镜 (`Second-by-Second Micro Play-by-Play`)**:
-   - Reconstruct early laning kill/death skirmishes and Top 3 decisive teamfights second-by-second from `.dem` `DOTA_COMBATLOG_ABILITY / ITEM / MODIFIER / DAMAGE / DEATH`.
+3. **Chapter 3 · 重点团战/对线 2D 动态回放与逐秒（MM:SS）操作显微镜 (`2D Combat Replay & Micro Play-by-Play`)**:
+   - Embed 4Hz (`0.25s`) `.dem`-driven 2D Auto-Zoom Tactical Replay Players (with Fullscreen Theater Modal, skill/item laser vectors, BKB/Ghost/Stun auras, and `demo_gototick` console jump command) synced to clickable second-by-second combat logs for laning skirmishes and Top 3 decisive teamfights.
    - Audit pre-fight `-3s` positioning (frontline overextension vs 450–1150 range cover), target selection (catching spells wasted on illusions or BKB/Repel/Cold Embrace!), post-first-rotation 4s kiting distance delta, and unused active save items / Magic Wand upon death.
 4. **Chapter 4 · 本局终极总结与下把行动卡 (`Executive Closing Summary`)**:
    - Output overall grade (`S / A / A- / B+ / B / C`), one-line win/loss verdict, biggest script deviation chapter, Top 2 highlights to keep, and Top 2 next-game commandments.

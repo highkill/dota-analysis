@@ -1175,6 +1175,18 @@ class NarrativeFeatureExtractor:
             prioritized = [s for s in steps if s.actor_is_self or s.is_warning or s.is_highlight or s.badge in ("击杀", "阵亡")]
             steps = prioritized[:24]
 
+        replay_payload = self._build_window_replay_payload(
+            bundle=bundle,
+            me=me,
+            ally_slots=ally_slots,
+            enemy_slots=enemy_slots,
+            slot_to_cn=slot_to_cn,
+            npc_to_cn=npc_to_cn,
+            window_type=window_type,
+            start_sec=start_sec,
+            end_sec=end_sec,
+        )
+
         return MicroSequenceWindow(
             window_type=window_type,
             title=title,
@@ -1201,4 +1213,305 @@ class NarrativeFeatureExtractor:
             damage_dealt=dmg_dealt,
             damage_taken=dmg_taken,
             steps=steps,
+            replay_payload=replay_payload,
         )
+
+    def _build_window_replay_payload(
+        self,
+        bundle: RawMatchBundle,
+        me: RawPlayerRecord,
+        ally_slots: Set[int],
+        enemy_slots: Set[int],
+        slot_to_cn: Dict[int, str],
+        npc_to_cn: Dict[str, str],
+        window_type: str,
+        start_sec: int,
+        end_sec: int,
+    ) -> Optional[Dict[str, Any]]:
+        """Build compact 4Hz/1Hz 2D tactical replay payload (frames, auto-zoom bbox, laser beams, auras, kills, bookmarks)."""
+        if not bundle.tick_positions:
+            return None
+
+        frame_by_q: Dict[int, List[List[Any]]] = {}
+        for t_sec in range(start_sec, end_sec + 1):
+            snaps = bundle.tick_positions.get(str(t_sec))
+            if not snaps:
+                continue
+            units: List[List[Any]] = []
+            for sn in snaps:
+                sl = sn.get("slot")
+                if sl is None or sn.get("x") is None or sn.get("y") is None:
+                    continue
+                alive_b = 1 if sn.get("alive", True) else 0
+                hp_v = int(sn.get("hp", 0))
+                mhp_v = max(1, int(sn.get("max_hp", 1)))
+                hp_pct = max(1, min(100, int(round(hp_v * 100.0 / mhp_v)))) if alive_b else 0
+                units.append([int(sl), round(float(sn["x"]), 1), round(float(sn["y"]), 1), hp_pct, alive_b])
+            if units:
+                frame_by_q[t_sec * 4] = units
+
+        if bundle.combat_sub_ticks:
+            q_min, q_max = start_sec * 4, end_sec * 4
+            for q_idx in range(q_min, q_max + 1):
+                if q_idx in frame_by_q:
+                    continue
+                sub = bundle.combat_sub_ticks.get(str(q_idx))
+                if not sub:
+                    continue
+                units_sub = [
+                    [int(row[0]), round(float(row[1]) / 10.0, 1), round(float(row[2]) / 10.0, 1), int(row[3]), int(row[4])]
+                    for row in sub if len(row) >= 5
+                ]
+                if units_sub:
+                    frame_by_q[q_idx] = units_sub
+
+        if len(frame_by_q) < 2:
+            return None
+
+        sorted_qs = sorted(frame_by_q.keys())
+        frames = [{"t": round(q / 4.0, 2), "u": frame_by_q[q]} for q in sorted_qs]
+
+        heroes_meta = [
+            {
+                "slot": p.slot,
+                "hero_id": p.hero_id,
+                "hero_cn": get_hero_cn(p.hero_id),
+                "slug": p.hero_npc.replace("npc_dota_hero_", "") if p.hero_npc else "",
+                "is_ally": (p.slot in ally_slots),
+                "is_me": (p.slot == me.slot),
+            }
+            for p in sorted(bundle.players, key=lambda item: item.slot)
+        ]
+
+        # Extract visual combat beams, status auras, kills, and scrubber bookmarks
+        beams: List[Dict[str, Any]] = []
+        auras: List[Dict[str, Any]] = []
+        kills: List[Dict[str, Any]] = []
+        bookmarks: List[Dict[str, Any]] = []
+        focal_pts: List[Tuple[float, float]] = []
+
+        # Collect my alive positions in frames as primary focal anchors
+        all_alive_pts: List[Tuple[float, float]] = []
+        for fr in frames:
+            for u in fr["u"]:
+                if u[4] == 1:
+                    all_alive_pts.append((float(u[1]), float(u[2])))
+                    if u[0] == me.slot:
+                        focal_pts.append((float(u[1]), float(u[2])))
+
+        enemy_immune_until: Dict[int, Tuple[float, str]] = {}
+        first_cast_marked = False
+
+        window_evs = [
+            ev for ev in bundle.dem_combat_events
+            if start_sec <= int(ev.get("time_sec", -999)) <= end_sec
+        ]
+        for ev in window_evs:
+            t_sec_i = int(ev.get("time_sec", 0))
+            t_exact = round(int(ev["time_ms"]) / 1000.0, 2) if ev.get("time_ms") is not None else float(t_sec_i)
+            t_exact = max(float(start_sec), min(float(end_sec), t_exact))
+            kind = str(ev.get("kind", ""))
+            src_slot = ev.get("slot")
+            dst_slot = ev.get("target_slot")
+            atk = str(ev.get("attacker", ""))
+            tgt = str(ev.get("target", ""))
+            atk_cn = _unit_name_cn(atk, npc_to_cn)
+            tgt_cn = _unit_name_cn(tgt, npc_to_cn)
+            is_me_actor = (src_slot == me.slot or atk == me.hero_npc)
+            is_me_target = (dst_slot == me.slot or tgt == me.hero_npc)
+
+            if kind == "modifier_add" and src_slot is not None:
+                mod_low = str(ev.get("modifier", "")).lower()
+                holder_slot = int(src_slot)
+                if any(k in mod_low for k in ("black_king_bar", "bkb", "repel", "martyr", "blade_fury", "rage")):
+                    auras.append({"slot": holder_slot, "t0": t_exact, "t1": round(t_exact + 5.6, 2), "tag": "魔免", "kind": "bkb"})
+                    if holder_slot in enemy_slots:
+                        enemy_immune_until[holder_slot] = (t_exact + 5.8, get_ability_cn(mod_low))
+                elif any(k in mod_low for k in ("ghost", "ethereal")):
+                    auras.append({"slot": holder_slot, "t0": t_exact, "t1": round(t_exact + 4.0, 2), "tag": "绿杖", "kind": "ghost"})
+                elif "glimmer" in mod_low:
+                    auras.append({"slot": holder_slot, "t0": t_exact, "t1": round(t_exact + 5.0, 2), "tag": "微光", "kind": "glimmer"})
+                elif any(k in mod_low for k in ("cyclone", "eul", "wind_waker", "cold_embrace")):
+                    auras.append({"slot": holder_slot, "t0": t_exact, "t1": round(t_exact + 2.6, 2), "tag": "无敌/吹", "kind": "eul"})
+                elif any(k in mod_low for k in ("stun", "root", "silence", "hex", "sheep", "burrowstrike", "telekinesis", "terrorize", "soulbind", "winters_curse", "shackle")):
+                    auras.append({"slot": holder_slot, "t0": t_exact, "t1": round(t_exact + 2.2, 2), "tag": "受控", "kind": "stun"})
+
+            elif kind == "smoke_break" and is_me_target:
+                bookmarks.append({"t": t_exact, "color": "amber", "label": f"{_fmt_mmss(t_sec_i)} 破雾显形"})
+                if src_slot is not None:
+                    beams.append({"t": t_exact, "src": int(src_slot), "dst": None, "label": "破雾显形!", "color": "amber", "dur": 1.4})
+
+            elif kind == "ability" and src_slot is not None:
+                ab_key = str(ev.get("ability", ""))
+                if ab_key in ("ability_lamp_use", "ability_capture", "rubick_telekinesis_land"):
+                    continue
+                ab_cn = get_ability_cn(ab_key)
+                if is_me_actor:
+                    is_ill = bool(ev.get("target_illusion"))
+                    im_hit = (dst_slot is not None and int(dst_slot) in enemy_immune_until and enemy_immune_until[int(dst_slot)][0] >= t_exact)
+                    warn = is_ill or im_hit
+                    suffix = " ⚠️魔免!" if im_hit else (" ⚠️幻象!" if is_ill else "")
+                    beams.append({
+                        "t": t_exact,
+                        "src": me.slot,
+                        "dst": int(dst_slot) if dst_slot is not None else None,
+                        "label": f"{ab_cn}{suffix}",
+                        "color": "rose" if warn else "indigo",
+                        "dur": 1.35,
+                    })
+                    if warn:
+                        bookmarks.append({"t": t_exact, "color": "rose", "label": f"{_fmt_mmss(t_sec_i)} {ab_cn}{suffix}"})
+                    elif not first_cast_marked:
+                        first_cast_marked = True
+                        bookmarks.append({"t": t_exact, "color": "indigo", "label": f"{_fmt_mmss(t_sec_i)} 首轮技能 {ab_cn}"})
+                elif int(src_slot) in ally_slots and ab_key in MAJOR_ALLY_ULTS:
+                    beams.append({
+                        "t": t_exact,
+                        "src": int(src_slot),
+                        "dst": int(dst_slot) if dst_slot is not None else None,
+                        "label": f"{atk_cn}·{ab_cn}",
+                        "color": "amber",
+                        "dur": 1.6,
+                    })
+                elif is_me_target and int(src_slot) in enemy_slots:
+                    beams.append({
+                        "t": t_exact,
+                        "src": int(src_slot),
+                        "dst": me.slot,
+                        "label": f"{atk_cn}→{ab_cn}",
+                        "color": "rose",
+                        "dur": 1.25,
+                    })
+
+            elif kind == "item" and is_me_actor:
+                it_raw = str(ev.get("item", "")).replace("item_", "")
+                if it_raw in ("tango", "tango_single", "clarity", "enchanted_mango", "branches", "ward_observer", "ward_sentry", "ward_dispenser"):
+                    continue
+                it_cn = get_item_cn(it_raw).split("(")[0]
+                if it_raw == "ghost":
+                    auras.append({"slot": me.slot, "t0": t_exact, "t1": round(t_exact + 4.0, 2), "tag": "绿杖", "kind": "ghost"})
+                elif it_raw == "glimmer_cape":
+                    t_holder = int(dst_slot) if dst_slot is not None else me.slot
+                    auras.append({"slot": t_holder, "t0": t_exact, "t1": round(t_exact + 5.0, 2), "tag": "微光", "kind": "glimmer"})
+                elif it_raw in ("cyclone", "wind_waker"):
+                    t_holder = int(dst_slot) if dst_slot is not None else me.slot
+                    auras.append({"slot": t_holder, "t0": t_exact, "t1": round(t_exact + 2.5, 2), "tag": "吹风", "kind": "eul"})
+
+                beams.append({
+                    "t": t_exact,
+                    "src": me.slot,
+                    "dst": int(dst_slot) if (dst_slot is not None and int(dst_slot) != me.slot) else None,
+                    "label": f"物品·{it_cn}",
+                    "color": "emerald",
+                    "dur": 1.3,
+                })
+                if it_raw in SAVE_AND_WAND_ITEMS and it_raw not in ("magic_stick",):
+                    bookmarks.append({"t": t_exact, "color": "emerald", "label": f"{_fmt_mmss(t_sec_i)} 按出{it_cn}"})
+
+            elif kind == "damage" and src_slot is not None and dst_slot is not None:
+                val = int(ev.get("value", 0))
+                inf_cn = get_ability_cn(str(ev.get("inflictor", "attack")))
+                if is_me_actor and int(dst_slot) in enemy_slots and (val >= 140 or (window_type == "LANING_EXCHANGE" and val >= 75)):
+                    beams.append({
+                        "t": t_exact,
+                        "src": me.slot,
+                        "dst": int(dst_slot),
+                        "label": f"-{val}",
+                        "color": "cyan",
+                        "dur": 0.85,
+                        "thin": True,
+                    })
+                elif is_me_target and int(src_slot) in enemy_slots and (val >= 150 or (window_type == "LANING_EXCHANGE" and val >= 80)):
+                    beams.append({
+                        "t": t_exact,
+                        "src": int(src_slot),
+                        "dst": me.slot,
+                        "label": f"-{val} {inf_cn}",
+                        "color": "coral",
+                        "dur": 0.95,
+                        "thin": True,
+                    })
+
+            elif kind == "kill" and dst_slot is not None:
+                v_slot = int(dst_slot)
+                k_slot = int(src_slot) if src_slot is not None else None
+                kx = float(ev["x"]) if ev.get("x") is not None else None
+                ky = float(ev["y"]) if ev.get("y") is not None else None
+                if kx is not None and ky is not None:
+                    focal_pts.append((kx, ky))
+                v_cn = slot_to_cn.get(v_slot, tgt_cn or "英雄")
+                is_ally_d = (v_slot in ally_slots)
+                kills.append({
+                    "t": t_exact,
+                    "victim": v_slot,
+                    "killer": k_slot,
+                    "x": round(kx, 1) if kx is not None else None,
+                    "y": round(ky, 1) if ky is not None else None,
+                    "label": f"{v_cn} 阵亡",
+                    "is_ally_dead": is_ally_d,
+                    "is_me_dead": (v_slot == me.slot),
+                })
+                if v_slot == me.slot:
+                    bookmarks.append({"t": t_exact, "color": "rose", "label": f"{_fmt_mmss(t_sec_i)} 你阵亡"})
+                elif not is_ally_d:
+                    bookmarks.append({"t": t_exact, "color": "emerald", "label": f"{_fmt_mmss(t_sec_i)} 击杀{v_cn}"})
+
+        # Compute Auto-Zoom Battleground Bounding Box around focal combat points
+        anchor_pts = focal_pts if focal_pts else all_alive_pts
+        if anchor_pts:
+            xs_sorted = sorted(p[0] for p in anchor_pts)
+            ys_sorted = sorted(p[1] for p in anchor_pts)
+            med_x = xs_sorted[len(xs_sorted) // 2]
+            med_y = ys_sorted[len(ys_sorted) // 2]
+            combat_cluster = [
+                p for p in all_alive_pts
+                if grid_distance(p[0], p[1], med_x, med_y) <= 26.0
+            ] or anchor_pts
+            min_x = min(p[0] for p in combat_cluster) - 7.0
+            max_x = max(p[0] for p in combat_cluster) + 7.0
+            min_y = min(p[1] for p in combat_cluster) - 7.0
+            max_y = max(p[1] for p in combat_cluster) + 7.0
+        else:
+            min_x, max_x, min_y, max_y = 64.0, 191.0, 64.0, 191.0
+
+        # Enforce square viewport in [28.0 .. 72.0] grid span for distortion-free terrain zoom
+        cx_box = (min_x + max_x) / 2.0
+        cy_box = (min_y + max_y) / 2.0
+        min_span = 26.0 if window_type == "LANING_EXCHANGE" else 32.0
+        span = max(min_span, min(74.0, max(max_x - min_x, max_y - min_y)))
+        half = span / 2.0
+        bx0 = max(64.0, min(191.0 - span, cx_box - half))
+        by0 = max(64.0, min(191.0 - span, cy_box - half))
+        bbox = {
+            "min_x": round(bx0, 1),
+            "max_x": round(bx0 + span, 1),
+            "min_y": round(by0, 1),
+            "max_y": round(by0 + span, 1),
+        }
+
+        goto_tick = max(0, int((max(30, bundle.game_start_time) + max(0, start_sec - 2)) * 30))
+        console_cmd = f"playdemo replays/{bundle.match_id}.dem; demo_gototick {goto_tick}"
+
+        # Deduplicate bookmarks by rounded 0.5s bucket so scrubber pins stay clean
+        dedup_bm: List[Dict[str, Any]] = []
+        seen_bm: Set[Tuple[int, str]] = set()
+        for bm in bookmarks:
+            bkey = (int(round(float(bm["t"]) * 2)), str(bm["color"]))
+            if bkey not in seen_bm:
+                seen_bm.add(bkey)
+                dedup_bm.append(bm)
+
+        return {
+            "match_id": bundle.match_id,
+            "start_sec": start_sec,
+            "end_sec": end_sec,
+            "fps_mode": "4Hz (0.25s)" if bundle.combat_sub_ticks else "1Hz (1.0s)",
+            "console_cmd": console_cmd,
+            "bbox": bbox,
+            "heroes": heroes_meta,
+            "frames": frames,
+            "beams": beams[:90],
+            "auras": auras[:60],
+            "kills": kills,
+            "bookmarks": dedup_bm[:12],
+        }
