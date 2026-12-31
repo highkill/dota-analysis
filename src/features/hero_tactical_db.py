@@ -9,7 +9,7 @@ import json
 from pathlib import Path
 from typing import Any, Dict, List, Set, Tuple
 
-from src.constants_zh import get_hero_cn
+from src.constants_zh import get_hero_cn, get_item_cn
 
 # Chinese localization for key hero abilities & map mechanics seen in `.dem` CombatLog
 ABILITY_CN_NAMES: Dict[str, str] = {
@@ -287,6 +287,117 @@ ABILITY_CN_NAMES: Dict[str, str] = {
     "rattletrap_power_cogs": "能量齿轮",
     "rattletrap_rocket_flare": "照明火箭",
     "rattletrap_hookshot": "发射钩爪(发条钩)",
+    # Match 9180793115 / 9183063013 / 9182974090 / 9178405426 / 9173528142 complete hero ability coverage
+    "abyssal_underlord_firestorm": "火焰风暴(火雨)",
+    "abyssal_underlord_pit_of_malice": "怨念深渊(孽主框)",
+    "abyssal_underlord_dark_portal": "恶魔之门(孽主大)",
+    "abyssal_underlord_portal_warp": "恶魔之门传送",
+    "ancient_apparition_chilling_touch": "极寒之触",
+    "ancient_apparition_ice_blast_release": "引爆冰晶爆轰",
+    "beastmaster_hawk_dive": "战鹰俯冲",
+    "beastmaster_summon_raptor": "召唤迅猛兽",
+    "beastmaster_summon_razorback": "召唤钢背猪",
+    "beastmaster_summon_thunderhide": "召唤雷肤兽",
+    "dawnbreaker_fire_wreath": "星破天惊(大锤Q)",
+    "dawnbreaker_celestial_hammer": "上界重锤(大锤W)",
+    "dawnbreaker_converge": "重锤召回",
+    "dawnbreaker_solar_guardian": "天光现世(大锤大)",
+    "dazzle_poison_touch": "剧毒之触",
+    "dazzle_shallow_grave": "薄葬",
+    "dazzle_shadow_wave": "暗影波",
+    "dazzle_bad_juju": "邪能",
+    "dazzle_nothl_projection": "虚无投射(戴泽大)",
+    "dazzle_nothl_projection_end": "归返本体",
+    "dazzle_through_the_realm": "冥界穿行",
+    "dragon_knight_wyrms_wrath": "古龙之怒",
+    "enigma_malefice": "憎恶",
+    "enigma_demonic_conversion": "恶魔转化(招小谜团)",
+    "enigma_midnight_pulse": "午夜凋零",
+    "enigma_black_hole": "黑洞(谜团大)",
+    "furion_sprout": "发芽(先知框)",
+    "furion_teleportation": "全图传送(先知飞)",
+    "furion_force_of_nature": "自然的呼唤(招树人)",
+    "furion_wrath_of_nature": "自然之怒(先知大)",
+    "furion_curse_of_the_forest": "森林诅咒",
+    "invoker_quas": "冰元素",
+    "invoker_wex": "雷元素",
+    "invoker_exort": "火元素",
+    "invoker_invoke": "元素祈唤(切技能)",
+    "invoker_cold_snap": "急速冷却",
+    "invoker_ghost_walk": "幽灵漫步(隐身)",
+    "invoker_tornado": "强袭飓风(吹风)",
+    "invoker_emp": "电磁脉冲(磁暴)",
+    "invoker_alacrity": "灵动迅捷",
+    "invoker_chaos_meteor": "混沌陨石",
+    "invoker_sun_strike": "阳炎冲击(天火)",
+    "invoker_forge_spirit": "熔炉精灵(火人)",
+    "invoker_ice_wall": "寒冰之墙",
+    "invoker_deafening_blast": "超震声波(推波)",
+    "jakiro_dual_breath": "冰火交加",
+    "jakiro_ice_path": "冰封路径(双头龙冰)",
+    "jakiro_liquid_fire": "液态火",
+    "jakiro_liquid_frost": "液态冰",
+    "jakiro_macropyre": "烈焰焚身(双头龙大)",
+    "kez_echo_slash": "回音斩",
+    "kez_grappling_claw": "钩爪突进",
+    "kez_raptor_dance": "猛禽之舞(凯大招)",
+    "kez_switch_weapons": "切换流派",
+    "kez_falcon_rush": "猎鹰急袭",
+    "kez_talon_toss": "飞爪投掷",
+    "kez_shodo_sai": "翔道短叉",
+    "kez_ravens_veil": "渡鸦帷幕(凯烟雾)",
+    "lich_frost_nova": "霜冻新星",
+    "lich_frost_shield": "霜冻护盾(冰甲)",
+    "lich_sinister_gaze": "阴邪凝视(巫妖拉)",
+    "lich_chain_frost": "连环霜冻(巫妖大)",
+    "lich_ice_spire": "寒冰尖柱",
+    "lich_death_charge": "死亡充能",
+    "monkey_king_boundless_strike": "棒击大地(大圣板)",
+    "monkey_king_tree_dance": "丛林之舞(跳树)",
+    "monkey_king_primal_spring": "乾坤之跃",
+    "monkey_king_primal_spring_early": "提前跃下",
+    "monkey_king_jingu_mastery": "如意棒法",
+    "monkey_king_mischief": "七十二变",
+    "monkey_king_untransform": "解除变身",
+    "monkey_king_transfiguration": "分身变幻",
+    "monkey_king_wukongs_command": "猴子猴孙(大圣大)",
+    "necrolyte_death_seeker": "寻死魔脉冲(魔晶)",
+    "nevermore_frenzy": "死灵狂热",
+    "night_stalker_void": "虚空(夜魔减速)",
+    "night_stalker_crippling_fear": "伤残恐惧(夜魔沉默)",
+    "night_stalker_midnight_feast": "午夜盛宴",
+    "night_stalker_darkness": "黑暗飞升(夜魔大)",
+    "plus_high_five": "击掌互动",
+    "puck_ethereal_jaunt": "幻象法球移形",
+    "pudge_meat_hook": "肉钩",
+    "pudge_rot": "腐烂",
+    "pudge_flesh_heap": "腐肉堆积(护盾)",
+    "pudge_dismember": "肢解(屠夫咬)",
+    "sandking_caustic_finale": "腐尸毒",
+    "silencer_curse_of_the_silent": "静默诅咒",
+    "skeleton_king_hellfire_blast": "冥火暴击(骷髅锤)",
+    "skeleton_king_bone_guard": "召唤骷髅兵",
+    "skeleton_king_reincarnation": "重生",
+    "slark_depth_shroud": "深海护罩(小鱼魔晶雾)",
+    "sniper_shrapnel": "霰弹雨",
+    "sniper_take_aim": "瞄准",
+    "sniper_concussive_grenade": "震荡手雷",
+    "sniper_assassinate": "暗杀(火枪狙)",
+    "spirit_breaker_greater_bash": "巨力重击(白牛撞)",
+    "storm_spirit_static_remnant": "残影",
+    "storm_spirit_electric_vortex": "电子涡流(蓝猫拉)",
+    "storm_spirit_ball_lightning": "球状闪电(蓝猫飞)",
+    "vengefulspirit_magic_missile": "魔法箭(VS晕)",
+    "vengefulspirit_wave_of_terror": "恐怖波动",
+    "vengefulspirit_nether_swap": "移形换位(VS换)",
+    "venomancer_venomous_gale": "瘴气",
+    "venomancer_plague_ward": "瘟疫守卫(蛇棒)",
+    "venomancer_noxious_plague": "剧毒新星(剧毒大)",
+    "venomancer_snakebite": "蛇吻",
+    "void_spirit_aether_remnant": "太虚之径(紫猫残影)",
+    "void_spirit_dissimilate": "异化(钻地)",
+    "void_spirit_resonant_pulse": "共鸣脉冲(紫猫盾)",
+    "void_spirit_astral_step": "太虚步(紫猫切)",
 }
 
 # Explicit high-precision overrides for frequently encountered heroes:
@@ -324,6 +435,11 @@ HERO_TACTICAL_OVERRIDES: Dict[int, Tuple[int, int, int, int, int, int, bool, int
     29:  (9, 5, 8, 4, 4, 6, False, 7, {"blink_aoe_initiator", "frontline_tank"}),        # 潮汐猎人
     71:  (8, 3, 5, 2, 10, 5, False, 6, {"skillshot_hook_pickoff", "global_charge"}),     # 裂魂人
     18:  (6, 4, 7, 7, 6, 8, False, 7, {"physical_burst_jumper", "armor_aura"}),          # 斯温
+    33:  (10, 3, 8, 7, 5, 8, True, 7, {"blink_aoe_initiator", "zoo_push_tempo"}),        # 谜团
+    49:  (8, 4, 6, 9, 6, 8, False, 7, {"frontline_tank", "tower_melter", "hard_late_carry"}), # 龙骑士
+    50:  (3, 10, 6, 3, 3, 6, True, 8, {"hard_dispel_save", "high_healing_sustain"}),     # 戴泽
+    53:  (5, 3, 7, 10, 9, 8, True, 8, {"tower_melter", "global_tp_gank"}),               # 先知
+    108: (5, 7, 9, 6, 6, 7, False, 8, {"frontline_tank", "aoe_magic_burst"}),            # 孽主
 }
 
 
@@ -332,12 +448,22 @@ def get_ability_cn(ability_key: str) -> str:
         return "技能"
     if ability_key in ABILITY_CN_NAMES:
         return ABILITY_CN_NAMES[ability_key]
+    if ability_key.startswith("item_"):
+        ik = ability_key[5:]
+        if ik in ABILITY_CN_NAMES:
+            return ABILITY_CN_NAMES[ik]
+        it_cn = get_item_cn(ik)
+        if it_cn != ik:
+            return it_cn
     cleaned = ability_key
     for prefix in ("npc_dota_hero_", "item_", "modifier_"):
         if cleaned.startswith(prefix):
             cleaned = cleaned[len(prefix):]
     if cleaned in ABILITY_CN_NAMES:
         return ABILITY_CN_NAMES[cleaned]
+    it_fallback = get_item_cn(cleaned)
+    if it_fallback != cleaned:
+        return it_fallback
     # Strip leading hero slug if present (e.g. "dark_willow_bramble_maze" -> "bramble_maze")
     parts = cleaned.split("_")
     if len(parts) >= 3:

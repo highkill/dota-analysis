@@ -33,7 +33,7 @@ import java.util.function.Predicate;
 
 public class TraceMain {
 
-    private static final int SCHEMA_VERSION = 4;
+    private static final int SCHEMA_VERSION = 5;
 
     private static final String SINGLETON_CLASSES =
             "CDOTAGamerulesProxy|CDOTA_PlayerResource|CDOTA_DataDire|CDOTA_DataRadiant";
@@ -45,7 +45,9 @@ public class TraceMain {
                  "CDOTA_PlayerResource",
                  "CDOTA_DataDire",
                  "CDOTA_DataRadiant" -> true;
-            default -> n.startsWith("CDOTA_Unit_Hero_") || n.startsWith("CDOTA_BaseNPC_Tower");
+            default -> n.startsWith("CDOTA_Unit_Hero_")
+                    || n.startsWith("CDOTA_BaseNPC_Tower")
+                    || n.startsWith("CDOTA_NPC_Observer_Ward");
         };
     };
 
@@ -65,6 +67,8 @@ public class TraceMain {
 
     private Entity gameRulesProxy;
     private Entity playerResource;
+    private Entity dataRadiant;
+    private Entity dataDire;
     private int serverTick = 0;
     private int rawTime = 0;
     private float rawTimeFl = 0.0f;
@@ -81,6 +85,13 @@ public class TraceMain {
 
     // Output structures
     private final Set<Entity> towerEntities = new LinkedHashSet<>();
+    private final Map<Integer, Map<String, Object>> towerMetaByHandle = new LinkedHashMap<>();
+    private final Map<Integer, Map<String, Object>> activeWardsByHandle = new LinkedHashMap<>();
+    private final List<Map<String, Object>> demWards = new ArrayList<>();
+    private final List<int[]> recentWardItemCasts = new ArrayList<>(); // [clockSec, slot, isSentry01]
+    private final Map<String, List<int[]>> demMinuteStats = new LinkedHashMap<>();
+    private final List<Map<String, Object>> demPurchases = new ArrayList<>();
+    private final List<Map<String, Object>> demObjectives = new ArrayList<>();
     private final Map<String, List<Map<String, Object>>> tickPositions = new LinkedHashMap<>();
     private final Map<String, List<int[]>> combatSubTicks = new LinkedHashMap<>();
     private final List<Map<String, Object>> demTowers = new ArrayList<>();
@@ -95,12 +106,16 @@ public class TraceMain {
         String n = e.getDtClass().getDtName();
         if ("CDOTAGamerulesProxy".equals(n)) gameRulesProxy = e;
         else if ("CDOTA_PlayerResource".equals(n)) playerResource = e;
+        else if ("CDOTA_DataRadiant".equals(n)) dataRadiant = e;
+        else if ("CDOTA_DataDire".equals(n)) dataDire = e;
     }
 
     @OnEntityDeleted(classPattern = SINGLETON_CLASSES)
     public void onSingletonDeleted(Context ctx, Entity e) {
         if (gameRulesProxy == e) gameRulesProxy = null;
         if (playerResource == e) playerResource = null;
+        if (dataRadiant == e) dataRadiant = null;
+        if (dataDire == e) dataDire = null;
     }
 
     @OnEntityCreated(classPattern = "CDOTA_BaseNPC_Tower.*")
@@ -111,6 +126,68 @@ public class TraceMain {
     @OnEntityDeleted(classPattern = "CDOTA_BaseNPC_Tower.*")
     public void onTowerDeleted(Context ctx, Entity e) {
         towerEntities.remove(e);
+        if (!postGame && gameStartTime > 0) {
+            Map<String, Object> tm = towerMetaByHandle.get(e.getHandle());
+            if (tm != null && !tm.containsKey("destroyed_sec")) {
+                tm.put("destroyed_sec", Math.max(0, lastRecordedClockSec));
+            }
+        }
+    }
+
+    @OnEntityCreated(classPattern = "CDOTA_NPC_Observer_Ward.*")
+    public void onWardCreated(Context ctx, Entity e) {
+        if (postGame || gameStartTime == 0) return;
+        boolean isSentry = e.getDtClass().getDtName().contains("TrueSight");
+        Integer team = prop(e, "m_iTeamNum", null);
+        Integer cx = prop(e, "CBodyComponent.m_cellX", null);
+        Integer cy = prop(e, "CBodyComponent.m_cellY", null);
+        Float vx = prop(e, "CBodyComponent.m_vecX", null);
+        Float vy = prop(e, "CBodyComponent.m_vecY", null);
+        Float x = preciseCoord(cx, vx);
+        Float y = preciseCoord(cy, vy);
+        int cSec = lastRecordedClockSec > -90 ? lastRecordedClockSec : 0;
+
+        // Match owner slot via recent ward item activation on same team, fallback to closest hero on team
+        int ownerSlot = -1;
+        for (int i = recentWardItemCasts.size() - 1; i >= 0; i--) {
+            int[] rc = recentWardItemCasts.get(i);
+            if (Math.abs(cSec - rc[0]) <= 3) {
+                boolean slotRad = rc[1] < 5;
+                if (team == null || (team == 2 && slotRad) || (team == 3 && !slotRad)) {
+                    ownerSlot = rc[1];
+                    break;
+                }
+            }
+        }
+        if (ownerSlot < 0 && x != null && y != null && team != null) {
+            float bestD = 9999f;
+            int s0 = (team == 2) ? 0 : 5;
+            for (int sl = s0; sl < s0 + 5; sl++) {
+                float[] hp = latestPosBySlot.get(sl);
+                if (hp != null) {
+                    float d = (float) Math.hypot(hp[0] - x, hp[1] - y);
+                    if (d < bestD) { bestD = d; ownerSlot = sl; }
+                }
+            }
+        }
+
+        Map<String, Object> wm = new LinkedHashMap<>();
+        wm.put("ward_type", isSentry ? "sentry" : "observer");
+        wm.put("team", team != null ? team : 0);
+        wm.put("slot", ownerSlot);
+        wm.put("placed_sec", cSec);
+        if (x != null) wm.put("x", x);
+        if (y != null) wm.put("y", y);
+        activeWardsByHandle.put(e.getHandle(), wm);
+        demWards.add(wm);
+    }
+
+    @OnEntityDeleted(classPattern = "CDOTA_NPC_Observer_Ward.*")
+    public void onWardDeleted(Context ctx, Entity e) {
+        Map<String, Object> wm = activeWardsByHandle.remove(e.getHandle());
+        if (wm != null && !postGame && lastRecordedClockSec > -80) {
+            wm.put("left_sec", lastRecordedClockSec);
+        }
     }
 
     @OnMessage(CNETMsg_Tick.class)
@@ -220,6 +297,33 @@ public class TraceMain {
         if (!towersCaptured && clockSec >= 1) {
             captureInitialTowers(ctx, entities);
         }
+        if (recordFullSecond && towersCaptured) {
+            for (Entity te : towerEntities) {
+                Map<String, Object> tm = towerMetaByHandle.get(te.getHandle());
+                if (tm != null && !tm.containsKey("destroyed_sec")) {
+                    Integer ls = prop(te, "m_lifeState", null);
+                    Integer hp = prop(te, "m_iHealth", null);
+                    if ((ls != null && ls != 0) || (hp != null && hp <= 0)) {
+                        tm.put("destroyed_sec", clockSec);
+                    }
+                }
+            }
+            // Refresh coordinates for newly spawned wards that lacked x/y on creation tick
+            for (Map.Entry<Integer, Map<String, Object>> we : activeWardsByHandle.entrySet()) {
+                Map<String, Object> wm = we.getValue();
+                if (!wm.containsKey("x")) {
+                    Entity wEnt = entities.getByHandle(we.getKey());
+                    if (wEnt != null) {
+                        Float wx = preciseCoord(prop(wEnt, "CBodyComponent.m_cellX", null), prop(wEnt, "CBodyComponent.m_vecX", null));
+                        Float wy = preciseCoord(prop(wEnt, "CBodyComponent.m_cellY", null), prop(wEnt, "CBodyComponent.m_vecY", null));
+                        if (wx != null && wy != null) { wm.put("x", wx); wm.put("y", wy); }
+                    }
+                }
+            }
+        }
+        if (recordFullSecond && clockSec >= 0 && clockSec % 60 == 0) {
+            captureMinuteEconomySnapshot(clockSec / 60);
+        }
 
         List<Map<String, Object>> snaps = recordFullSecond ? new ArrayList<>(10) : null;
         List<int[]> subSnaps = (!recordFullSecond && !isExactSecond) ? new ArrayList<>(10) : null;
@@ -321,6 +425,7 @@ public class TraceMain {
                 tm.put("x", x);
                 tm.put("y", y);
                 found.add(tm);
+                towerMetaByHandle.put(te.getHandle(), tm);
             }
             if (found.size() >= 18) {
                 demTowers.clear();
@@ -328,6 +433,36 @@ public class TraceMain {
                 towersCaptured = true;
             }
         } catch (Exception ignored) {
+        }
+    }
+
+    private void captureMinuteEconomySnapshot(int minuteIdx) {
+        if (dataRadiant == null && dataDire == null) return;
+        List<int[]> rows = new ArrayList<>(10);
+        for (int slot = 0; slot < 10; slot++) {
+            Entity td = (slot < 5) ? dataRadiant : dataDire;
+            if (td == null) continue;
+            int tIdx = slot % 5;
+            Integer nw = prop(td, "m_vecDataTeam.%i.m_iNetWorth", tIdx);
+            Integer eg = prop(td, "m_vecDataTeam.%i.m_iTotalEarnedGold", tIdx);
+            Integer xp = prop(td, "m_vecDataTeam.%i.m_iTotalEarnedXP", tIdx);
+            Integer lh = prop(td, "m_vecDataTeam.%i.m_iLastHitCount", tIdx);
+            Integer dn = prop(td, "m_vecDataTeam.%i.m_iDenyCount", tIdx);
+            Integer st = prop(td, "m_vecDataTeam.%i.m_iCampsStacked", tIdx);
+            int goldVal = (eg != null && eg > 0) ? eg : (nw != null ? nw : 0);
+            int nwVal = nw != null ? nw : goldVal;
+            rows.add(new int[]{
+                    slot,
+                    goldVal,
+                    nwVal,
+                    xp != null ? xp : 0,
+                    lh != null ? lh : 0,
+                    dn != null ? dn : 0,
+                    st != null ? st : 0
+            });
+        }
+        if (!rows.isEmpty()) {
+            demMinuteStats.put(String.valueOf(minuteIdx), rows);
         }
     }
 
@@ -414,6 +549,9 @@ public class TraceMain {
             if (ctype == DOTA_COMBATLOG_TYPES.DOTA_COMBATLOG_ITEM) {
                 if (atk != null && atk.startsWith("npc_dota_hero_") && !cle.isAttackerIllusion() && inf != null) {
                     Integer slot = heroNameToSlot.get(atk);
+                    if (slot != null && (inf.contains("ward_observer") || inf.contains("ward_sentry") || inf.contains("ward_dispenser"))) {
+                        recentWardItemCasts.add(new int[]{clockSec, slot, inf.contains("sentry") ? 1 : 0});
+                    }
                     Map<String, Object> ev = new LinkedHashMap<>();
                     ev.put("time_sec", clockSec);
                     ev.put("time_ms", timeMs);
@@ -428,6 +566,22 @@ public class TraceMain {
                         if (tSlot != null) ev.put("target_slot", tSlot);
                     }
                     demCombatEvents.add(ev);
+                }
+                return;
+            }
+
+            // B2. Item Purchases (for full L3 backfill when OpenDota didn't parse the match)
+            if (ctype == DOTA_COMBATLOG_TYPES.DOTA_COMBATLOG_PURCHASE) {
+                String valName = cle.getValueName();
+                if (tgt != null && tgt.startsWith("npc_dota_hero_") && valName != null) {
+                    Integer bSlot = heroNameToSlot.get(tgt);
+                    if (bSlot != null) {
+                        Map<String, Object> pev = new LinkedHashMap<>();
+                        pev.put("time_sec", clockSec);
+                        pev.put("slot", bSlot);
+                        pev.put("key", valName.startsWith("item_") ? valName.substring(5) : valName);
+                        demPurchases.add(pev);
+                    }
                 }
                 return;
             }
@@ -474,8 +628,36 @@ public class TraceMain {
                 return;
             }
 
-            // D. Real Hero Kills
+            // D. Real Hero Kills + Roshan/Tormentor/Ward/Building Kills
             if (ctype == DOTA_COMBATLOG_TYPES.DOTA_COMBATLOG_DEATH) {
+                if (tgt != null && tgt.contains("roshan")) {
+                    Map<String, Object> rosh = new LinkedHashMap<>();
+                    rosh.put("time", clockSec);
+                    rosh.put("type", "CHAT_MESSAGE_ROSHAN_KILL");
+                    demObjectives.add(rosh);
+                    return;
+                }
+                if (tgt != null && (tgt.contains("miniboss") || tgt.contains("tormentor"))) {
+                    Map<String, Object> mb = new LinkedHashMap<>();
+                    mb.put("time", clockSec);
+                    mb.put("type", "CHAT_MESSAGE_MINIBOSS_KILL");
+                    demObjectives.add(mb);
+                    return;
+                }
+                if (tgt != null && tgt.contains("observer_ward") && atk != null && atk.startsWith("npc_dota_hero_")) {
+                    // Tag deward killer on closest recently active observer ward
+                    for (int i = demWards.size() - 1; i >= 0; i--) {
+                        Map<String, Object> wm = demWards.get(i);
+                        Integer ls = (Integer) wm.get("left_sec");
+                        if ("observer".equals(wm.get("ward_type")) && !wm.containsKey("killer")
+                                && (ls == null || Math.abs(ls - clockSec) <= 3)) {
+                            wm.put("killer", atk);
+                            wm.put("left_sec", clockSec);
+                            break;
+                        }
+                    }
+                    return;
+                }
                 if (tgt != null && tgt.startsWith("npc_dota_hero_") && !cle.isTargetIllusion()) {
                     Integer tSlot = heroNameToSlot.get(tgt);
                     Map<String, Object> ev = new LinkedHashMap<>();
@@ -650,6 +832,11 @@ public class TraceMain {
 
         processor.demCombatEvents.sort(Comparator.comparingInt(e -> (Integer) e.getOrDefault("time_sec", 0)));
 
+        // Capture final minute snapshot at end of match
+        if (processor.lastRecordedClockSec > 0) {
+            processor.captureMinuteEconomySnapshot((processor.lastRecordedClockSec + 30) / 60);
+        }
+
         Map<String, Object> root = new LinkedHashMap<>();
         root.put("schema_version", SCHEMA_VERSION);
         root.put("game_start_time", processor.gameStartTime);
@@ -658,6 +845,10 @@ public class TraceMain {
         root.put("tick_positions", processor.tickPositions);
         root.put("combat_sub_ticks", processor.combatSubTicks);
         root.put("dem_towers", processor.demTowers);
+        root.put("dem_wards", processor.demWards);
+        root.put("dem_minute_stats", processor.demMinuteStats);
+        root.put("dem_purchases", processor.demPurchases);
+        root.put("dem_objectives", processor.demObjectives);
         root.put("dem_lane_events", processor.demLaneEvents);
         root.put("dem_combat_events", processor.demCombatEvents);
 

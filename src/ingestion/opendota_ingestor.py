@@ -67,9 +67,10 @@ class OpenDotaIngestor:
             if party_sz is None and summary_fallback and acc_id == account_id_for_fallback:
                 party_sz = summary_fallback.get("party_size")
 
+            norm_slot = pslot if pslot < 5 else (pslot - 123 if 128 <= pslot <= 132 else idx)
             players.append(
                 RawPlayerRecord(
-                    slot=idx,
+                    slot=norm_slot,
                     player_slot=pslot,
                     account_id=acc_id,
                     personaname=str(p.get("personaname") or ""),

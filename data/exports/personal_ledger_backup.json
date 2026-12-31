@@ -1,6 +1,6 @@
 {
-  "exported_at": "2026-12-30 01:57:22",
-  "total_matches": 70,
+  "exported_at": "2027-01-01 05:13:57",
+  "total_matches": 76,
   "snapshots": [
     {
       "snapshot_id": 1,
@@ -98,7 +98,7 @@
     {
       "snapshot_id": 12,
       "snapshot_tag": "2026-12-30_recent_update",
-      "created_at": "2026-12-30 01:57:22",
+      "created_at": "2026-12-30 02:19:35",
       "from_match_id": 9107565271,
       "to_match_id": 9175760629,
       "from_date": "2026-11-27 21:56",
@@ -125,6 +125,99 @@
       "avg_first_core_sec": 1045.3,
       "dimension_scores_json": "{\"hero_pool\": 62, \"laning\": 72, \"tempo_timing\": 71, \"teamfight_survival\": 59, \"vision_objective\": 77}",
       "summary_notes": "逆风局与中期站位阵亡偏多（放完第一套技能后缺乏退场纪律）; 前10分钟对线期阵亡偏高，易送出敌方1号位无解肥节奏; 跨位置客串 1/2 号位严重回吐辅助位净胜分（上分最大隐形漏斗）"
+    },
+    {
+      "snapshot_id": 15,
+      "snapshot_tag": "2026-12-31_combat_replay",
+      "created_at": "2026-12-31 21:56:21",
+      "from_match_id": 9107565271,
+      "to_match_id": 9175760629,
+      "from_date": "2026-11-27 21:56",
+      "to_date": "2026-12-28 23:55",
+      "match_count": 60,
+      "primary_patch": "7.42",
+      "estimated_mmr": 3900,
+      "win_rate": 56.7,
+      "pos4_match_count": 33,
+      "pos4_win_rate": 60.6,
+      "avg_kda": 5.05,
+      "avg_deaths": 9.18,
+      "avg_kp": 67.1,
+      "avg_gpm": 326.0,
+      "avg_xpm": 663.5,
+      "avg_lh10": 4.9,
+      "avg_deaths_before_10": 1.56,
+      "avg_obs_placed": 8.12,
+      "avg_sen_placed": 11.24,
+      "avg_obs_killed": 1.71,
+      "avg_stuns": 31.8,
+      "avg_hero_damage": null,
+      "avg_camps_stacked": 1.59,
+      "avg_first_core_sec": 1045.3,
+      "dimension_scores_json": "{\"hero_pool\": 62, \"laning\": 72, \"tempo_timing\": 71, \"teamfight_survival\": 59, \"vision_objective\": 77}",
+      "summary_notes": "逆风局与中期站位阵亡偏多（放完第一套技能后缺乏退场纪律）; 前10分钟对线期阵亡偏高，易送出敌方1号位无解肥节奏; 跨位置客串 1/2 号位严重回吐辅助位净胜分（上分最大隐形漏斗）"
+    },
+    {
+      "snapshot_id": 16,
+      "snapshot_tag": "2027-01-01_v4_towers_combat",
+      "created_at": "2027-01-01 04:45:12",
+      "from_match_id": 9107565271,
+      "to_match_id": 9175760629,
+      "from_date": "2026-11-27 21:56",
+      "to_date": "2026-12-28 23:55",
+      "match_count": 60,
+      "primary_patch": "7.42",
+      "estimated_mmr": 3900,
+      "win_rate": 56.7,
+      "pos4_match_count": 33,
+      "pos4_win_rate": 60.6,
+      "avg_kda": 5.05,
+      "avg_deaths": 9.18,
+      "avg_kp": 67.1,
+      "avg_gpm": 326.0,
+      "avg_xpm": 663.5,
+      "avg_lh10": 4.9,
+      "avg_deaths_before_10": 1.56,
+      "avg_obs_placed": 8.12,
+      "avg_sen_placed": 11.24,
+      "avg_obs_killed": 1.71,
+      "avg_stuns": 31.8,
+      "avg_hero_damage": null,
+      "avg_camps_stacked": 1.59,
+      "avg_first_core_sec": 1045.3,
+      "dimension_scores_json": "{\"hero_pool\": 62, \"laning\": 72, \"tempo_timing\": 71, \"teamfight_survival\": 59, \"vision_objective\": 77}",
+      "summary_notes": "逆风局与中期站位阵亡偏多（放完第一套技能后缺乏退场纪律）; 前10分钟对线期阵亡偏高，易送出敌方1号位无解肥节奏; 跨位置客串 1/2 号位严重回吐辅助位净胜分（上分最大隐形漏斗）"
+    },
+    {
+      "snapshot_id": 17,
+      "snapshot_tag": "2027-01-01_sync_9180793115",
+      "created_at": "2027-01-01 05:13:56",
+      "from_match_id": 9108863779,
+      "to_match_id": 9183063013,
+      "from_date": "2026-11-28 19:47",
+      "to_date": "2026-12-31 23:40",
+      "match_count": 60,
+      "primary_patch": "7.42",
+      "estimated_mmr": 3900,
+      "win_rate": 56.7,
+      "pos4_match_count": 37,
+      "pos4_win_rate": 64.9,
+      "avg_kda": 4.94,
+      "avg_deaths": 9.14,
+      "avg_kp": 66.1,
+      "avg_gpm": 322.9,
+      "avg_xpm": 655.8,
+      "avg_lh10": 5.2,
+      "avg_deaths_before_10": 1.57,
+      "avg_obs_placed": 7.7,
+      "avg_sen_placed": 11.04,
+      "avg_obs_killed": 1.78,
+      "avg_stuns": 33.1,
+      "avg_hero_damage": null,
+      "avg_camps_stacked": 1.87,
+      "avg_first_core_sec": 1067.7,
+      "dimension_scores_json": "{\"hero_pool\": 73, \"laning\": 72, \"tempo_timing\": 70, \"teamfight_survival\": 58, \"vision_objective\": 79}",
+      "summary_notes": "逆风局与中期站位阵亡偏多（放完第一套技能后缺乏退场纪律）; 前10分钟对线期阵亡偏高，易送出敌方1号位无解肥节奏; 跨位置客串 1/2 号位严重回吐辅助位净胜分（上分最大隐形漏斗）"
     }
   ],
   "training_goals": [
@@ -136,11 +229,11 @@
       "operator": "<=",
       "baseline_value": 9.23,
       "target_value": 8.0,
-      "current_value": 9.18,
-      "status": "needs_work",
+      "current_value": 9.14,
+      "status": "improving",
       "description": "将4号位场均死亡从 9.23 压低至 ≤ 8.0 次",
       "action_plan": "1) 12分钟后绝不独自踏入河道/敌方三角区无视野黑区插排眼；2) 团战站位保持在3号位侧后方 600-900 码，打完第一套技能立刻进树林/阴影拉扯等第二套CD。",
-      "updated_at": "2026-12-30 01:57:22"
+      "updated_at": "2027-01-01 05:13:56"
     },
     {
       "goal_id": 6,
@@ -150,11 +243,11 @@
       "operator": "<=",
       "baseline_value": 1.08,
       "target_value": 0.8,
-      "current_value": 1.56,
+      "current_value": 1.57,
       "status": "needs_work",
       "description": "前10分钟场均死亡从 1.08 降至 ≤ 0.8 次",
       "action_plan": "出门必带真眼封敌方5号位小野+带足补给/榴弹；3分钟抢莲花前不盲目越兵线硬拼；若边路组合天然劣势，利用拉大野和6分钟控符游中破局。",
-      "updated_at": "2026-12-30 01:57:22"
+      "updated_at": "2027-01-01 05:13:56"
     },
     {
       "goal_id": 7,
@@ -164,11 +257,11 @@
       "operator": "<=",
       "baseline_value": 17.93,
       "target_value": 16.4,
-      "current_value": 17.42,
+      "current_value": 17.8,
       "status": "improving",
       "description": "第一件核心装平均成型时间从 17.9 分钟提前至 ≤ 16.4 分钟",
       "action_plan": "固定“鞋子+魔杖 -> 首件2100~2700金功能装（推推/微光/吹风/阿托斯/以太）”平滑路线，10~15分钟利用远距离技能顺路收无人吃的一塔前兵线，减少买活死或频繁阵亡断存款。",
-      "updated_at": "2026-12-30 01:57:22"
+      "updated_at": "2027-01-01 05:13:56"
     },
     {
       "goal_id": 8,
@@ -178,14 +271,464 @@
       "operator": ">=",
       "baseline_value": 1.67,
       "target_value": 2.3,
-      "current_value": 1.71,
+      "current_value": 1.78,
       "status": "improving",
       "description": "减少无效盲插真眼，将场均反掉假眼从 1.67 提升至 ≥ 2.3 个（囤野 ≥ 1.5 组）",
       "action_plan": "真眼只插在“确认敌方刚路过/团战必争口/封关键野点”位置，拒绝孤身去暗区排眼；每分钟45秒看一眼表，顺路远程囤大野/远古。",
-      "updated_at": "2026-12-30 01:57:22"
+      "updated_at": "2027-01-01 05:13:56"
     }
   ],
   "matches": [
+    {
+      "match_id": 9183063013,
+      "account_id": 173389887,
+      "start_time": 1798731622,
+      "match_date": "2026-12-31 23:40",
+      "patch_id": 61,
+      "patch_name": "7.42",
+      "duration": 2480,
+      "lobby_type": 1,
+      "lobby_name": "对黑/职业联赛",
+      "game_mode": 22,
+      "game_mode_name": "",
+      "league_id": 1,
+      "league_name": "阿哇杯",
+      "party_size": 10,
+      "queue_category": "inhouse_league",
+      "queue_label": "对黑/职业联赛",
+      "is_radiant": 0,
+      "win": 1,
+      "hero_id": 121,
+      "hero_name": "npc_dota_hero_grimstroke",
+      "hero_cn_name": "天涯墨客",
+      "hero_variant": 0,
+      "facet_name": "7.42内置先天机制",
+      "player_slot": 128,
+      "detected_role": 4,
+      "lane": 1,
+      "lane_role": 3,
+      "kills": 6,
+      "deaths": 6,
+      "assists": 33,
+      "kda_ratio": 6.5,
+      "team_kills": 58,
+      "team_deaths": 0,
+      "kill_participation": 0.6724,
+      "gold_per_min": 354,
+      "xp_per_min": 720,
+      "net_worth": 13453,
+      "last_hits": 46,
+      "denies": 3,
+      "hero_damage": 14674,
+      "damage_share": 0.092,
+      "tower_damage": 92,
+      "hero_healing": 188,
+      "stuns": 32.77,
+      "obs_placed": 7,
+      "sen_placed": 9,
+      "obs_killed": 3,
+      "sen_killed": 2,
+      "camps_stacked": 3,
+      "rune_pickups": 0,
+      "teamfight_participation": 0.6440678,
+      "lh_at_10": 7,
+      "dn_at_10": 2,
+      "gold_at_10": 2296,
+      "xp_at_10": 3586,
+      "lane_efficiency": null,
+      "deaths_before_10": 2,
+      "deaths_10_to_25": 1,
+      "deaths_after_25": 3,
+      "boots_item": "arcane_boots",
+      "boots_time_sec": 578,
+      "first_core_item": "blink",
+      "first_core_time_sec": 1028,
+      "shard_time_sec": null,
+      "final_items_json": "[\"blink\", \"glimmer_cape\", \"sheepstick\", \"arcane_boots\", \"magic_wand\", \"idol_of_screeauk\"]",
+      "purchase_timings_json": "[{\"item\": \"arcane_boots\", \"item_cn\": \"奥术鞋(秘法)\", \"time_sec\": 578}, {\"item\": \"blink\", \"item_cn\": \"闪烁匕首(跳刀)\", \"time_sec\": 1028}, {\"item\": \"glimmer_cape\", \"item_cn\": \"微光披风\", \"time_sec\": 1693}, {\"item\": \"sheepstick\", \"item_cn\": \"邪恶镰刀(羊刀)\", \"time_sec\": 2393}]",
+      "benchmarks_json": "{\"gold_per_min\": {\"raw\": 354, \"pct\": 0.6993464052287581, \"pct_bracket\": 0.6691535703111838}, \"xp_per_min\": {\"raw\": 720, \"pct\": 0.75, \"pct_bracket\": 0.7590912372746745}, \"kills_per_min\": {\"raw\": 0.14516129032258066, \"pct\": 0.6013071895424836, \"pct_bracket\": 0.6313927462636278}, \"deaths_per_min\": {\"raw\": 0.14516129032258066, \"pct\": 0.8292483660130718, \"pct_bracket\": 0.8385357753122669}, \"assists_per_min\": {\"raw\": 0.7983870967741935, \"pct\": 0.886437908496732, \"pct_bracket\": 0.8762484657408968}, \"last_hits_per_min\": {\"raw\": 1.1129032258064515, \"pct\": 0.34967320261437906, \"pct_bracket\": 0.4132030516714399}, \"denies_per_min\": {\"raw\": 0.07258064516129033, \"pct\": 0.6470588235294118, \"pct_bracket\": 0.7151452431951096}, \"hero_damage_per_min\": {\"raw\": 355.01612903225805, \"pct\": 0.36764705882352944, \"pct_bracket\": 0.4043705325984934}, \"hero_healing_per_min\": {\"raw\": 4.548387096774194, \"pct\": 0.6200980392156863, \"pct_bracket\": 0.5692041106110562}, \"tower_damage\": {\"raw\": 92, \"pct\": 0.33169934640522875, \"pct_bracket\": 0.4775095665567616}}",
+      "lane_allies_json": "[{\"hero_cn\": \"破晓辰星\"}]",
+      "lane_enemies_json": "[{\"hero_cn\": \"全能骑士\"}, {\"hero_cn\": \"剧毒术士\"}]",
+      "deaths_detail_json": "[{\"time\": 283, \"killer_cn\": \"全能骑士\"}, {\"time\": 354, \"killer_cn\": \"全能骑士\"}, {\"time\": 676, \"killer_cn\": \"小兵/野怪\"}, {\"time\": 1541, \"killer_cn\": \"帕克\"}, {\"time\": 1611, \"killer_cn\": \"谜团\"}, {\"time\": 2217, \"killer_cn\": \"帕克\"}]",
+      "average_rank": 64,
+      "is_parsed": 1,
+      "synced_at": "2027-01-01 05:13:48"
+    },
+    {
+      "match_id": 9182974090,
+      "account_id": 173389887,
+      "start_time": 1798728846,
+      "match_date": "2026-12-31 22:54",
+      "patch_id": 61,
+      "patch_name": "7.42",
+      "duration": 1922,
+      "lobby_type": 7,
+      "lobby_name": "单排天梯",
+      "game_mode": 22,
+      "game_mode_name": "",
+      "league_id": 0,
+      "league_name": "",
+      "party_size": 1,
+      "queue_category": "solo_ranked",
+      "queue_label": "单排天梯",
+      "is_radiant": 1,
+      "win": 1,
+      "hero_id": 121,
+      "hero_name": "npc_dota_hero_grimstroke",
+      "hero_cn_name": "天涯墨客",
+      "hero_variant": 0,
+      "facet_name": "7.42内置先天机制",
+      "player_slot": 0,
+      "detected_role": 4,
+      "lane": 3,
+      "lane_role": 3,
+      "kills": 3,
+      "deaths": 6,
+      "assists": 29,
+      "kda_ratio": 5.33,
+      "team_kills": 55,
+      "team_deaths": 0,
+      "kill_participation": 0.5818,
+      "gold_per_min": 321,
+      "xp_per_min": 667,
+      "net_worth": 9276,
+      "last_hits": 29,
+      "denies": 2,
+      "hero_damage": 10429,
+      "damage_share": 0.0948,
+      "tower_damage": 76,
+      "hero_healing": 356,
+      "stuns": 13.43,
+      "obs_placed": 6,
+      "sen_placed": 6,
+      "obs_killed": 1,
+      "sen_killed": 1,
+      "camps_stacked": 2,
+      "rune_pickups": 2,
+      "teamfight_participation": 0.5714286,
+      "lh_at_10": 7,
+      "dn_at_10": 2,
+      "gold_at_10": 2063,
+      "xp_at_10": 3608,
+      "lane_efficiency": null,
+      "deaths_before_10": 1,
+      "deaths_10_to_25": 5,
+      "deaths_after_25": 0,
+      "boots_item": "arcane_boots",
+      "boots_time_sec": 747,
+      "first_core_item": "blink",
+      "first_core_time_sec": 1280,
+      "shard_time_sec": 1491,
+      "final_items_json": "[\"blink\", \"magic_wand\", \"ghost\", \"arcane_boots\", \"pogo_stick\"]",
+      "purchase_timings_json": "[{\"item\": \"arcane_boots\", \"item_cn\": \"奥术鞋(秘法)\", \"time_sec\": 747}, {\"item\": \"blink\", \"item_cn\": \"闪烁匕首(跳刀)\", \"time_sec\": 1280}, {\"item\": \"aghanims_shard\", \"item_cn\": \"阿哈利姆魔晶\", \"time_sec\": 1491}, {\"item\": \"ghost\", \"item_cn\": \"幽魂权杖(绿杖)\", \"time_sec\": 1703}]",
+      "benchmarks_json": "{\"gold_per_min\": {\"raw\": 321, \"pct\": 0.5236928104575164, \"pct_bracket\": 0.4926957233279584}, \"xp_per_min\": {\"raw\": 667, \"pct\": 0.6535947712418301, \"pct_bracket\": 0.6392144593391255}, \"kills_per_min\": {\"raw\": 0.09365244536940687, \"pct\": 0.3300653594771242, \"pct_bracket\": 0.3739500854371736}, \"deaths_per_min\": {\"raw\": 0.18730489073881373, \"pct\": 0.6952614379084967, \"pct_bracket\": 0.6957955283868018}, \"assists_per_min\": {\"raw\": 0.9053069719042665, \"pct\": 0.946078431372549, \"pct_bracket\": 0.9467401506582273}, \"last_hits_per_min\": {\"raw\": 0.9053069719042665, \"pct\": 0.21323529411764705, \"pct_bracket\": 0.29079925874226853}, \"denies_per_min\": {\"raw\": 0.06243496357960458, \"pct\": 0.5776143790849673, \"pct_bracket\": 0.661620658949243}, \"hero_damage_per_min\": {\"raw\": 325.56711758584805, \"pct\": 0.2761437908496732, \"pct_bracket\": 0.34196529566075423}, \"hero_healing_per_min\": {\"raw\": 11.113423517169615, \"pct\": 0.7369281045751634, \"pct_bracket\": 0.7417631344612645}, \"tower_damage\": {\"raw\": 76, \"pct\": 0.31699346405228757, \"pct_bracket\": 0.4775095665567616}}",
+      "lane_allies_json": "[{\"hero_cn\": \"瘟疫法师\"}]",
+      "lane_enemies_json": "[{\"hero_cn\": \"幻影刺客\"}, {\"hero_cn\": \"帕吉\"}]",
+      "deaths_detail_json": "[{\"time\": 580, \"killer_cn\": \"幻影刺客\"}, {\"time\": 832, \"killer_cn\": \"沉默术士\"}, {\"time\": 876, \"killer_cn\": \"冥魂大帝\"}, {\"time\": 1102, \"killer_cn\": \"狙击手\"}, {\"time\": 1226, \"killer_cn\": \"狙击手\"}, {\"time\": 1497, \"killer_cn\": \"防御塔\"}]",
+      "average_rank": 62,
+      "is_parsed": 1,
+      "synced_at": "2027-01-01 05:13:54"
+    },
+    {
+      "match_id": 9180793115,
+      "account_id": 173389887,
+      "start_time": 1798647714,
+      "match_date": "2026-12-31 00:21",
+      "patch_id": 61,
+      "patch_name": "7.42",
+      "duration": 3627,
+      "lobby_type": 1,
+      "lobby_name": "对黑/职业联赛",
+      "game_mode": 2,
+      "game_mode_name": "",
+      "league_id": 1,
+      "league_name": "阿哇杯",
+      "party_size": 10,
+      "queue_category": "inhouse_league",
+      "queue_label": "对黑/职业联赛",
+      "is_radiant": 0,
+      "win": 1,
+      "hero_id": 121,
+      "hero_name": "npc_dota_hero_grimstroke",
+      "hero_cn_name": "天涯墨客",
+      "hero_variant": 0,
+      "facet_name": "7.42内置先天机制",
+      "player_slot": 128,
+      "detected_role": 4,
+      "lane": null,
+      "lane_role": null,
+      "kills": 7,
+      "deaths": 16,
+      "assists": 23,
+      "kda_ratio": 1.88,
+      "team_kills": 48,
+      "team_deaths": 0,
+      "kill_participation": 0.625,
+      "gold_per_min": 310,
+      "xp_per_min": 557,
+      "net_worth": 14480,
+      "last_hits": 81,
+      "denies": 2,
+      "hero_damage": 19627,
+      "damage_share": 0.0948,
+      "tower_damage": 112,
+      "hero_healing": 0,
+      "stuns": 0.0,
+      "obs_placed": 12,
+      "sen_placed": 21,
+      "obs_killed": 1,
+      "sen_killed": null,
+      "camps_stacked": 6,
+      "rune_pickups": 0,
+      "teamfight_participation": null,
+      "lh_at_10": 7,
+      "dn_at_10": 0,
+      "gold_at_10": 1946,
+      "xp_at_10": 2970,
+      "lane_efficiency": null,
+      "deaths_before_10": 1,
+      "deaths_10_to_25": 5,
+      "deaths_after_25": 10,
+      "boots_item": "arcane_boots",
+      "boots_time_sec": 651,
+      "first_core_item": "blink",
+      "first_core_time_sec": 1121,
+      "shard_time_sec": 2129,
+      "final_items_json": "[\"blink\", \"arcane_boots\", \"glimmer_cape\", \"dust\", \"ultimate_scepter\", \"ward_dispenser\", \"fallen_sky\"]",
+      "purchase_timings_json": "[{\"item\": \"arcane_boots\", \"item_cn\": \"奥术鞋(秘法)\", \"time_sec\": 651}, {\"item\": \"blink\", \"item_cn\": \"闪烁匕首(跳刀)\", \"time_sec\": 1121}, {\"item\": \"glimmer_cape\", \"item_cn\": \"微光披风\", \"time_sec\": 1973}, {\"item\": \"aghanims_shard\", \"item_cn\": \"阿哈利姆魔晶\", \"time_sec\": 2129}, {\"item\": \"ultimate_scepter\", \"item_cn\": \"阿哈利姆神杖(A杖)\", \"time_sec\": 3140}]",
+      "benchmarks_json": "{\"gold_per_min\": {\"raw\": 310, \"pct\": 0.47794117647058826, \"pct_bracket\": 0.43373803009575923}, \"xp_per_min\": {\"raw\": 557, \"pct\": 0.47630718954248363, \"pct_bracket\": 0.34408344733242135}, \"kills_per_min\": {\"raw\": 0.11579818031430934, \"pct\": 0.4624183006535948, \"pct_bracket\": 0.49546853625171}, \"deaths_per_min\": {\"raw\": 0.26468155500413565, \"pct\": 0.4076797385620915, \"pct_bracket\": 0.3419801641586867}, \"assists_per_min\": {\"raw\": 0.380479735318445, \"pct\": 0.3137254901960784, \"pct_bracket\": 0.2283686730506156}, \"last_hits_per_min\": {\"raw\": 1.3399503722084367, \"pct\": 0.5147058823529411, \"pct_bracket\": 0.5183994528043776}, \"denies_per_min\": {\"raw\": 0.033085194375516956, \"pct\": 0.3937908496732026, \"pct_bracket\": 0.4415868673050616}, \"hero_damage_per_min\": {\"raw\": 324.68155500413565, \"pct\": 0.27532679738562094, \"pct_bracket\": 0.3346614227086183}, \"hero_healing_per_min\": {\"raw\": 0, \"pct\": 0.5024509803921569, \"pct_bracket\": 0.543844049247606}, \"tower_damage\": {\"raw\": 112, \"pct\": 0.35375816993464054, \"pct_bracket\": 0.44849521203830367}}",
+      "lane_allies_json": "[]",
+      "lane_enemies_json": "[]",
+      "deaths_detail_json": "[{\"time\": 113, \"killer_cn\": \"影魔\"}, {\"time\": 651, \"killer_cn\": \"沙王\"}, {\"time\": 815, \"killer_cn\": \"沙王\"}, {\"time\": 1125, \"killer_cn\": \"裂魂人\"}, {\"time\": 1231, \"killer_cn\": \"裂魂人\"}, {\"time\": 1351, \"killer_cn\": \"谜团\"}, {\"time\": 1638, \"killer_cn\": \"沙王\"}, {\"time\": 1796, \"killer_cn\": \"沙王\"}, {\"time\": 1991, \"killer_cn\": \"沙王\"}, {\"time\": 2182, \"killer_cn\": \"裂魂人\"}, {\"time\": 2351, \"killer_cn\": \"影魔\"}, {\"time\": 2603, \"killer_cn\": \"沙王\"}, {\"time\": 2954, \"killer_cn\": \"影魔\"}, {\"time\": 3267, \"killer_cn\": \"影魔\"}, {\"time\": 3489, \"killer_cn\": \"裂魂人\"}, {\"time\": 3573, \"killer_cn\": \"影魔\"}]",
+      "average_rank": 55,
+      "is_parsed": 1,
+      "synced_at": "2027-01-01 05:13:23"
+    },
+    {
+      "match_id": 9178405426,
+      "account_id": 173389887,
+      "start_time": 1798564115,
+      "match_date": "2026-12-30 01:08",
+      "patch_id": 61,
+      "patch_name": "7.42",
+      "duration": 1879,
+      "lobby_type": 7,
+      "lobby_name": "组排天梯(2黑)",
+      "game_mode": 22,
+      "game_mode_name": "",
+      "league_id": 0,
+      "league_name": "",
+      "party_size": 2,
+      "queue_category": "party_ranked",
+      "queue_label": "组排天梯(2黑)",
+      "is_radiant": 0,
+      "win": 0,
+      "hero_id": 21,
+      "hero_name": "npc_dota_hero_windrunner",
+      "hero_cn_name": "风行者",
+      "hero_variant": 0,
+      "facet_name": "7.42内置先天机制",
+      "player_slot": 128,
+      "detected_role": 5,
+      "lane": 3,
+      "lane_role": null,
+      "kills": 4,
+      "deaths": 10,
+      "assists": 7,
+      "kda_ratio": 1.1,
+      "team_kills": 24,
+      "team_deaths": 0,
+      "kill_participation": 0.4583,
+      "gold_per_min": 262,
+      "xp_per_min": 440,
+      "net_worth": 7629,
+      "last_hits": 56,
+      "denies": 9,
+      "hero_damage": 11039,
+      "damage_share": 0.149,
+      "tower_damage": 263,
+      "hero_healing": 0,
+      "stuns": 35.33,
+      "obs_placed": 1,
+      "sen_placed": 1,
+      "obs_killed": 0,
+      "sen_killed": 0,
+      "camps_stacked": 1,
+      "rune_pickups": 1,
+      "teamfight_participation": 0.44,
+      "lh_at_10": 11,
+      "dn_at_10": 6,
+      "gold_at_10": 2268,
+      "xp_at_10": 2875,
+      "lane_efficiency": null,
+      "deaths_before_10": 2,
+      "deaths_10_to_25": 5,
+      "deaths_after_25": 3,
+      "boots_item": null,
+      "boots_time_sec": 1065,
+      "first_core_item": "essence_distiller",
+      "first_core_time_sec": 710,
+      "shard_time_sec": 1217,
+      "final_items_json": "[\"vitality_booster\", \"essence_distiller\", \"shawl\", \"power_treads\", \"magic_wand\", \"ward_observer\", \"safety_bubble\"]",
+      "purchase_timings_json": "[{\"item\": \"essence_distiller\", \"item_cn\": \"精华蒸馏器\", \"time_sec\": 710}, {\"item\": \"power_treads\", \"item_cn\": \"动力鞋(假腿)\", \"time_sec\": 1065}, {\"item\": \"aghanims_shard\", \"item_cn\": \"阿哈利姆魔晶\", \"time_sec\": 1217}]",
+      "benchmarks_json": "{\"gold_per_min\": {\"raw\": 262, \"pct\": 0.09610983981693363, \"pct_bracket\": 0.06272989246304149}, \"xp_per_min\": {\"raw\": 440, \"pct\": 0.12553121935272965, \"pct_bracket\": 0.08882927629266921}, \"kills_per_min\": {\"raw\": 0.12772751463544438, \"pct\": 0.2615233736515201, \"pct_bracket\": 0.24245015579973292}, \"deaths_per_min\": {\"raw\": 0.31931878658861096, \"pct\": 0.09970578620464199, \"pct_bracket\": 0.07887215050488483}, \"assists_per_min\": {\"raw\": 0.22352315061202765, \"pct\": 0.2644655116050997, \"pct_bracket\": 0.2136330623433217}, \"last_hits_per_min\": {\"raw\": 1.7881852048962212, \"pct\": 0.1994115724092841, \"pct_bracket\": 0.16287514935688682}, \"denies_per_min\": {\"raw\": 0.28738690792974986, \"pct\": 0.8492971559333116, \"pct_bracket\": 0.8036923365274231}, \"hero_damage_per_min\": {\"raw\": 352.49600851516766, \"pct\": 0.15233736515201046, \"pct_bracket\": 0.12099664972002905}, \"hero_healing_per_min\": {\"raw\": 0, \"pct\": 0.7737822817914352, \"pct_bracket\": 0.8299205772790104}, \"tower_damage\": {\"raw\": 263, \"pct\": 0.2226217718208565, \"pct_bracket\": 0.2359135955766933}}",
+      "lane_allies_json": "[{\"hero_cn\": \"虚无之灵\"}]",
+      "lane_enemies_json": "[{\"hero_cn\": \"齐天大圣\"}, {\"hero_cn\": \"帕吉\"}]",
+      "deaths_detail_json": "[{\"time\": 258, \"killer_cn\": \"帕吉\"}, {\"time\": 469, \"killer_cn\": \"齐天大圣\"}, {\"time\": 710, \"killer_cn\": \"斯拉克\"}, {\"time\": 772, \"killer_cn\": \"复仇之魂\"}, {\"time\": 910, \"killer_cn\": \"帕吉\"}, {\"time\": 1090, \"killer_cn\": \"亚巴顿\"}, {\"time\": 1251, \"killer_cn\": \"亚巴顿\"}, {\"time\": 1506, \"killer_cn\": \"复仇之魂\"}, {\"time\": 1709, \"killer_cn\": \"斯拉克\"}, {\"time\": 1799, \"killer_cn\": \"齐天大圣\"}]",
+      "average_rank": 62,
+      "is_parsed": 1,
+      "synced_at": "2027-01-01 05:13:23"
+    },
+    {
+      "match_id": 9178306379,
+      "account_id": 173389887,
+      "start_time": 1798561600,
+      "match_date": "2026-12-30 00:26",
+      "patch_id": 61,
+      "patch_name": "7.42",
+      "duration": 2177,
+      "lobby_type": 7,
+      "lobby_name": "组排天梯(2黑)",
+      "game_mode": 22,
+      "game_mode_name": "",
+      "league_id": 0,
+      "league_name": "",
+      "party_size": 2,
+      "queue_category": "party_ranked",
+      "queue_label": "组排天梯(2黑)",
+      "is_radiant": 0,
+      "win": 1,
+      "hero_id": 121,
+      "hero_name": "npc_dota_hero_grimstroke",
+      "hero_cn_name": "天涯墨客",
+      "hero_variant": 0,
+      "facet_name": "7.42内置先天机制",
+      "player_slot": 128,
+      "detected_role": 4,
+      "lane": 1,
+      "lane_role": 3,
+      "kills": 4,
+      "deaths": 7,
+      "assists": 27,
+      "kda_ratio": 4.43,
+      "team_kills": 55,
+      "team_deaths": 0,
+      "kill_participation": 0.5636,
+      "gold_per_min": 316,
+      "xp_per_min": 691,
+      "net_worth": 10595,
+      "last_hits": 29,
+      "denies": 5,
+      "hero_damage": 11790,
+      "damage_share": 0.1034,
+      "tower_damage": 81,
+      "hero_healing": 142,
+      "stuns": 16.9,
+      "obs_placed": 4,
+      "sen_placed": 7,
+      "obs_killed": 2,
+      "sen_killed": 3,
+      "camps_stacked": 4,
+      "rune_pickups": 3,
+      "teamfight_participation": 0.53571427,
+      "lh_at_10": 4,
+      "dn_at_10": 4,
+      "gold_at_10": 1606,
+      "xp_at_10": 2885,
+      "lane_efficiency": null,
+      "deaths_before_10": 0,
+      "deaths_10_to_25": 4,
+      "deaths_after_25": 3,
+      "boots_item": "arcane_boots",
+      "boots_time_sec": 711,
+      "first_core_item": "blink",
+      "first_core_time_sec": 1235,
+      "shard_time_sec": 1459,
+      "final_items_json": "[\"blink\", \"magic_wand\", \"arcane_boots\", \"dust\", \"mana_draught\"]",
+      "purchase_timings_json": "[{\"item\": \"arcane_boots\", \"item_cn\": \"奥术鞋(秘法)\", \"time_sec\": 711}, {\"item\": \"blink\", \"item_cn\": \"闪烁匕首(跳刀)\", \"time_sec\": 1235}, {\"item\": \"aghanims_shard\", \"item_cn\": \"阿哈利姆魔晶\", \"time_sec\": 1459}]",
+      "benchmarks_json": "{\"gold_per_min\": {\"raw\": 316, \"pct\": 0.5, \"pct_bracket\": 0.43373803009575923}, \"xp_per_min\": {\"raw\": 691, \"pct\": 0.6993464052287581, \"pct_bracket\": 0.6536935704514364}, \"kills_per_min\": {\"raw\": 0.11024345429490125, \"pct\": 0.4305555555555556, \"pct_bracket\": 0.49546853625171}, \"deaths_per_min\": {\"raw\": 0.19292604501607716, \"pct\": 0.673202614379085, \"pct_bracket\": 0.6316860465116279}, \"assists_per_min\": {\"raw\": 0.7441433164905834, \"pct\": 0.8398692810457516, \"pct_bracket\": 0.8360123119015048}, \"last_hits_per_min\": {\"raw\": 0.799265043638034, \"pct\": 0.1568627450980392, \"pct_bracket\": 0.1686388508891929}, \"denies_per_min\": {\"raw\": 0.13780431786862654, \"pct\": 0.8562091503267973, \"pct_bracket\": 0.8994699042407661}, \"hero_damage_per_min\": {\"raw\": 324.9425815342214, \"pct\": 0.27532679738562094, \"pct_bracket\": 0.3346614227086183}, \"hero_healing_per_min\": {\"raw\": 3.913642627468994, \"pct\": 0.6029411764705882, \"pct_bracket\": 0.543844049247606}, \"tower_damage\": {\"raw\": 81, \"pct\": 0.32189542483660133, \"pct_bracket\": 0.44849521203830367}}",
+      "lane_allies_json": "[{\"hero_cn\": \"沙王\"}]",
+      "lane_enemies_json": "[{\"hero_cn\": \"沉默术士\"}, {\"hero_cn\": \"灰烬之灵\"}]",
+      "deaths_detail_json": "[{\"time\": 612, \"killer_cn\": \"灰烬之灵\"}, {\"time\": 793, \"killer_cn\": \"灰烬之灵\"}, {\"time\": 1127, \"killer_cn\": \"兽\"}, {\"time\": 1236, \"killer_cn\": \"灰烬之灵\"}, {\"time\": 1546, \"killer_cn\": \"灰烬之灵\"}, {\"time\": 1663, \"killer_cn\": \"灰烬之灵\"}, {\"time\": 1909, \"killer_cn\": \"祈求者\"}]",
+      "average_rank": 54,
+      "is_parsed": 1,
+      "synced_at": "2027-01-01 05:13:23"
+    },
+    {
+      "match_id": 9178217866,
+      "account_id": 173389887,
+      "start_time": 1798559421,
+      "match_date": "2026-12-29 23:50",
+      "patch_id": 61,
+      "patch_name": "7.42",
+      "duration": 1766,
+      "lobby_type": 7,
+      "lobby_name": "单排天梯",
+      "game_mode": 22,
+      "game_mode_name": "",
+      "league_id": 0,
+      "league_name": "",
+      "party_size": 1,
+      "queue_category": "solo_ranked",
+      "queue_label": "单排天梯",
+      "is_radiant": 1,
+      "win": 0,
+      "hero_id": 31,
+      "hero_name": "npc_dota_hero_lich",
+      "hero_cn_name": "巫妖",
+      "hero_variant": 0,
+      "facet_name": "7.42内置先天机制",
+      "player_slot": 0,
+      "detected_role": 5,
+      "lane": 1,
+      "lane_role": null,
+      "kills": 6,
+      "deaths": 10,
+      "assists": 11,
+      "kda_ratio": 1.7,
+      "team_kills": 20,
+      "team_deaths": 0,
+      "kill_participation": 0.85,
+      "gold_per_min": 257,
+      "xp_per_min": 418,
+      "net_worth": 6018,
+      "last_hits": 24,
+      "denies": 8,
+      "hero_damage": 15163,
+      "damage_share": 0.2013,
+      "tower_damage": 0,
+      "hero_healing": 0,
+      "stuns": 30.67,
+      "obs_placed": 2,
+      "sen_placed": 6,
+      "obs_killed": 1,
+      "sen_killed": 2,
+      "camps_stacked": 0,
+      "rune_pickups": 0,
+      "teamfight_participation": 0.85,
+      "lh_at_10": 8,
+      "dn_at_10": 4,
+      "gold_at_10": 2509,
+      "xp_at_10": 3224,
+      "lane_efficiency": null,
+      "deaths_before_10": 2,
+      "deaths_10_to_25": 5,
+      "deaths_after_25": 3,
+      "boots_item": "tranquil_boots",
+      "boots_time_sec": 275,
+      "first_core_item": "blink",
+      "first_core_time_sec": 846,
+      "shard_time_sec": 1245,
+      "final_items_json": "[\"blink\", \"magic_stick\", \"tranquil_boots\", \"ward_dispenser\", \"safety_bubble\"]",
+      "purchase_timings_json": "[{\"item\": \"tranquil_boots\", \"item_cn\": \"静谧之靴(绿鞋)\", \"time_sec\": 275}, {\"item\": \"blink\", \"item_cn\": \"闪烁匕首(跳刀)\", \"time_sec\": 846}, {\"item\": \"aghanims_shard\", \"item_cn\": \"阿哈利姆魔晶\", \"time_sec\": 1245}]",
+      "benchmarks_json": "{\"gold_per_min\": {\"raw\": 257, \"pct\": 0.17855002995805871, \"pct_bracket\": 0.14626959907397663}, \"xp_per_min\": {\"raw\": 418, \"pct\": 0.17914919113241462, \"pct_bracket\": 0.10161001788908766}, \"kills_per_min\": {\"raw\": 0.20385050962627407, \"pct\": 0.7507489514679448, \"pct_bracket\": 0.8003367357676523}, \"deaths_per_min\": {\"raw\": 0.3397508493771234, \"pct\": 0.24625524266027565, \"pct_bracket\": 0.22399242344522785}, \"assists_per_min\": {\"raw\": 0.3737259343148358, \"pct\": 0.3864589574595566, \"pct_bracket\": 0.3100915500368305}, \"last_hits_per_min\": {\"raw\": 0.8154020385050963, \"pct\": 0.1030557219892151, \"pct_bracket\": 0.1743028517310323}, \"denies_per_min\": {\"raw\": 0.2718006795016988, \"pct\": 0.42660275614140203, \"pct_bracket\": 0.22348731979374933}, \"hero_damage_per_min\": {\"raw\": 515.1642129105322, \"pct\": 0.5596165368484122, \"pct_bracket\": 0.5805745554035567}, \"hero_healing_per_min\": {\"raw\": 0, \"pct\": 0.7291791491911325, \"pct_bracket\": 0.8703356834683784}, \"tower_damage\": {\"raw\": 0, \"pct\": 0.26123427201917315, \"pct_bracket\": 0.5305061559507523}}",
+      "lane_allies_json": "[{\"hero_cn\": \"编织者\"}]",
+      "lane_enemies_json": "[{\"hero_cn\": \"风行者\"}, {\"hero_cn\": \"亚巴顿\"}]",
+      "deaths_detail_json": "[{\"time\": 453, \"killer_cn\": \"亚巴顿\"}, {\"time\": 528, \"killer_cn\": \"全能骑士\"}, {\"time\": 872, \"killer_cn\": \"全能骑士\"}, {\"time\": 943, \"killer_cn\": \"亚巴顿\"}, {\"time\": 1249, \"killer_cn\": \"亚巴顿\"}, {\"time\": 1306, \"killer_cn\": \"全能骑士\"}, {\"time\": 1444, \"killer_cn\": \"全能骑士\"}, {\"time\": 1622, \"killer_cn\": \"帕吉\"}, {\"time\": 1682, \"killer_cn\": \"琼英碧灵\"}, {\"time\": 1751, \"killer_cn\": \"小兵/野怪\"}]",
+      "average_rank": 61,
+      "is_parsed": 1,
+      "synced_at": "2027-01-01 05:13:23"
+    },
     {
       "match_id": 9175760629,
       "account_id": 173389887,
@@ -259,7 +802,7 @@
       "deaths_detail_json": "[{\"time\": 817, \"killer_cn\": \"克林克兹\"}, {\"time\": 935, \"killer_cn\": \"克林克兹\"}]",
       "average_rank": 53,
       "is_parsed": 1,
-      "synced_at": "2026-12-30 01:57:22"
+      "synced_at": "2027-01-01 05:13:24"
     },
     {
       "match_id": 9173528142,
@@ -327,14 +870,14 @@
       "first_core_time_sec": 1198,
       "shard_time_sec": 1483,
       "final_items_json": "[\"cyclone\", \"essence_distiller\", \"great_famango\", \"dust\", \"arcane_boots\", \"dandelion_amulet\"]",
-      "purchase_timings_json": "[{\"item\": \"arcane_boots\", \"item_cn\": \"奥术鞋(秘法)\", \"time_sec\": 939}, {\"item\": \"essence_distiller\", \"item_cn\": \"精华蒸馏器(Essence Distiller)\", \"time_sec\": 1198}, {\"item\": \"aghanims_shard\", \"item_cn\": \"阿哈利姆魔晶\", \"time_sec\": 1483}, {\"item\": \"cyclone\", \"item_cn\": \"Eul的神圣法杖(吹风)\", \"time_sec\": 2118}]",
+      "purchase_timings_json": "[{\"item\": \"arcane_boots\", \"item_cn\": \"奥术鞋(秘法)\", \"time_sec\": 939}, {\"item\": \"essence_distiller\", \"item_cn\": \"精华蒸馏器\", \"time_sec\": 1198}, {\"item\": \"aghanims_shard\", \"item_cn\": \"阿哈利姆魔晶\", \"time_sec\": 1483}, {\"item\": \"cyclone\", \"item_cn\": \"Eul的神圣法杖(吹风)\", \"time_sec\": 2118}]",
       "benchmarks_json": "{\"gold_per_min\": {\"raw\": 269, \"pct\": 0.2530949105914718, \"pct_bracket\": 0.2276307637844057}, \"xp_per_min\": {\"raw\": 488, \"pct\": 0.28060522696011003, \"pct_bracket\": 0.2428533498539694}, \"kills_per_min\": {\"raw\": 0.09623095429029671, \"pct\": 0.25722145804676755, \"pct_bracket\": 0.32746260731038146}, \"deaths_per_min\": {\"raw\": 0.31275060144346434, \"pct\": 0.16643741403026135, \"pct_bracket\": 0.18806974068501636}, \"assists_per_min\": {\"raw\": 0.4330392943063352, \"pct\": 0.5295735900962861, \"pct_bracket\": 0.5265067705106646}, \"last_hits_per_min\": {\"raw\": 0.9382518043303929, \"pct\": 0.265474552957359, \"pct_bracket\": 0.3315337640499159}, \"denies_per_min\": {\"raw\": 0.07217321571772253, \"pct\": 0.4607977991746905, \"pct_bracket\": 0.49464554385343834}, \"hero_damage_per_min\": {\"raw\": 378.54851643945466, \"pct\": 0.35075653370013754, \"pct_bracket\": 0.3707407735197805}, \"hero_healing_per_min\": {\"raw\": 1.9246190858059342, \"pct\": 0.7097661623108665, \"pct_bracket\": 0.7206832463049827}, \"tower_damage\": {\"raw\": 215, \"pct\": 0.3466299862448418, \"pct_bracket\": 0.4112753341003629}}",
       "lane_allies_json": "[{\"hero_cn\": \"兽王\"}]",
       "lane_enemies_json": "[{\"hero_cn\": \"圣堂刺客\"}, {\"hero_cn\": \"神谕者\"}]",
       "deaths_detail_json": "[{\"time\": -27, \"killer_cn\": \"斧王\"}, {\"time\": 274, \"killer_cn\": \"圣堂刺客\"}, {\"time\": 418, \"killer_cn\": \"神谕者\"}, {\"time\": 714, \"killer_cn\": \"斧王\"}, {\"time\": 791, \"killer_cn\": \"全能骑士\"}, {\"time\": 859, \"killer_cn\": \"圣堂刺客\"}, {\"time\": 1089, \"killer_cn\": \"神谕者\"}, {\"time\": 1198, \"killer_cn\": \"食人魔魔法师\"}, {\"time\": 1317, \"killer_cn\": \"全能骑士\"}, {\"time\": 1554, \"killer_cn\": \"全能骑士\"}, {\"time\": 1726, \"killer_cn\": \"全能骑士\"}, {\"time\": 2356, \"killer_cn\": \"圣堂刺客\"}, {\"time\": 2427, \"killer_cn\": \"斧王\"}]",
       "average_rank": 54,
       "is_parsed": 1,
-      "synced_at": "2026-12-30 01:57:21"
+      "synced_at": "2027-01-01 05:13:24"
     },
     {
       "match_id": 9173405414,
@@ -409,7 +952,7 @@
       "deaths_detail_json": "[{\"time\": 366, \"killer_cn\": \"虚无之灵\"}, {\"time\": 418, \"killer_cn\": \"莉娜\"}, {\"time\": 650, \"killer_cn\": \"莉娜\"}, {\"time\": 937, \"killer_cn\": \"虚无之灵\"}, {\"time\": 987, \"killer_cn\": \"莉娜\"}, {\"time\": 1229, \"killer_cn\": \"虚无之灵\"}, {\"time\": 1398, \"killer_cn\": \"虚无之灵\"}, {\"time\": 1927, \"killer_cn\": \"莉娜\"}, {\"time\": 2016, \"killer_cn\": \"虚无之灵\"}, {\"time\": 2135, \"killer_cn\": \"虚无之灵\"}, {\"time\": 2289, \"killer_cn\": \"虚无之灵\"}, {\"time\": 2450, \"killer_cn\": \"风行者\"}]",
       "average_rank": 62,
       "is_parsed": 1,
-      "synced_at": "2026-12-29 13:29:55"
+      "synced_at": "2027-01-01 05:13:24"
     },
     {
       "match_id": 9173293898,
@@ -484,7 +1027,7 @@
       "deaths_detail_json": "[{\"time\": 40, \"killer_cn\": \"卓尔游侠\"}, {\"time\": 143, \"killer_cn\": \"卓尔游侠\"}, {\"time\": 432, \"killer_cn\": \"冥界亚龙\"}, {\"time\": 531, \"killer_cn\": \"冥界亚龙\"}, {\"time\": 1002, \"killer_cn\": \"冥界亚龙\"}, {\"time\": 1761, \"killer_cn\": \"冥界亚龙\"}]",
       "average_rank": 55,
       "is_parsed": 1,
-      "synced_at": "2026-12-29 13:29:55"
+      "synced_at": "2027-01-01 05:13:24"
     },
     {
       "match_id": 9170661344,
@@ -559,7 +1102,7 @@
       "deaths_detail_json": "[{\"time\": 141, \"killer_cn\": \"恐怖利刃\"}, {\"time\": 603, \"killer_cn\": \"拉比克\"}, {\"time\": 715, \"killer_cn\": \"军团指挥官\"}, {\"time\": 1209, \"killer_cn\": \"恐怖利刃\"}, {\"time\": 1404, \"killer_cn\": \"恐怖利刃\"}, {\"time\": 1737, \"killer_cn\": \"恐怖利刃\"}, {\"time\": 1859, \"killer_cn\": \"天穹守望者\"}, {\"time\": 2275, \"killer_cn\": \"军团指挥官\"}, {\"time\": 2634, \"killer_cn\": \"恐怖利刃\"}, {\"time\": 3383, \"killer_cn\": \"天穹守望者\"}]",
       "average_rank": 63,
       "is_parsed": 1,
-      "synced_at": "2026-12-29 13:29:55"
+      "synced_at": "2027-01-01 05:13:41"
     },
     {
       "match_id": 9170540513,
@@ -586,9 +1129,9 @@
       "hero_variant": 0,
       "facet_name": "7.42内置先天机制",
       "player_slot": 128,
-      "detected_role": 5,
-      "lane": null,
-      "lane_role": null,
+      "detected_role": 4,
+      "lane": 1,
+      "lane_role": 3,
       "kills": 5,
       "deaths": 8,
       "assists": 25,
@@ -605,36 +1148,36 @@
       "damage_share": 0.106,
       "tower_damage": 332,
       "hero_healing": 0,
-      "stuns": 0.0,
-      "obs_placed": null,
-      "sen_placed": null,
-      "obs_killed": null,
-      "sen_killed": null,
-      "camps_stacked": null,
-      "rune_pickups": null,
-      "teamfight_participation": null,
-      "lh_at_10": null,
-      "dn_at_10": null,
-      "gold_at_10": null,
-      "xp_at_10": null,
+      "stuns": 110.8,
+      "obs_placed": 7,
+      "sen_placed": 9,
+      "obs_killed": 2,
+      "sen_killed": 2,
+      "camps_stacked": 0,
+      "rune_pickups": 1,
+      "teamfight_participation": 0.58,
+      "lh_at_10": 1,
+      "dn_at_10": 1,
+      "gold_at_10": 1266,
+      "xp_at_10": 2043,
       "lane_efficiency": null,
-      "deaths_before_10": null,
-      "deaths_10_to_25": null,
-      "deaths_after_25": null,
-      "boots_item": null,
-      "boots_time_sec": null,
-      "first_core_item": null,
-      "first_core_time_sec": null,
-      "shard_time_sec": null,
+      "deaths_before_10": 2,
+      "deaths_10_to_25": 3,
+      "deaths_after_25": 3,
+      "boots_item": "tranquil_boots",
+      "boots_time_sec": 674,
+      "first_core_item": "blink",
+      "first_core_time_sec": 1089,
+      "shard_time_sec": 2187,
       "final_items_json": "[\"blink\", \"ghost\", \"glimmer_cape\", \"dust\", \"magic_wand\", \"tranquil_boots\", \"prophets_pendulum\"]",
-      "purchase_timings_json": "[]",
-      "benchmarks_json": "{\"gold_per_min\": {\"raw\": 305, \"pct\": 0.45356145251396646, \"pct_bracket\": 0.4556398744487266}, \"xp_per_min\": {\"raw\": 687, \"pct\": 0.6361731843575419, \"pct_bracket\": 0.6639516865985935}, \"kills_per_min\": {\"raw\": 0.12631578947368421, \"pct\": 0.4727653631284916, \"pct_bracket\": 0.4807501291271008}, \"deaths_per_min\": {\"raw\": 0.20210526315789476, \"pct\": 0.683659217877095, \"pct_bracket\": 0.6855655767014979}, \"assists_per_min\": {\"raw\": 0.631578947368421, \"pct\": 0.9039804469273743, \"pct_bracket\": 0.912193571456951}, \"last_hits_per_min\": {\"raw\": 0.45473684210526316, \"pct\": 0.04818435754189944, \"pct_bracket\": 0.13731177241845127}, \"denies_per_min\": {\"raw\": 0.025263157894736845, \"pct\": 0.2702513966480447, \"pct_bracket\": 0.2787953434780881}, \"hero_damage_per_min\": {\"raw\": 313.9452631578947, \"pct\": 0.49162011173184356, \"pct_bracket\": 0.4992252373952084}, \"hero_healing_per_min\": {\"raw\": 0, \"pct\": 0.8163407821229051, \"pct_bracket\": 0.9247884302117685}, \"tower_damage\": {\"raw\": 332, \"pct\": 0.5167597765363129, \"pct_bracket\": 0.6137709086574754}}",
-      "lane_allies_json": "[]",
-      "lane_enemies_json": "[]",
-      "deaths_detail_json": "[]",
+      "purchase_timings_json": "[{\"item\": \"tranquil_boots\", \"item_cn\": \"静谧之靴(绿鞋)\", \"time_sec\": 674}, {\"item\": \"blink\", \"item_cn\": \"闪烁匕首(跳刀)\", \"time_sec\": 1089}, {\"item\": \"glimmer_cape\", \"item_cn\": \"微光披风\", \"time_sec\": 1706}, {\"item\": \"ghost\", \"item_cn\": \"幽魂权杖(绿杖)\", \"time_sec\": 1991}, {\"item\": \"aghanims_shard\", \"item_cn\": \"阿哈利姆魔晶\", \"time_sec\": 2187}]",
+      "benchmarks_json": "{\"gold_per_min\": {\"raw\": 305, \"pct\": 0.4478330658105939, \"pct_bracket\": 0.45875232075208466}, \"xp_per_min\": {\"raw\": 687, \"pct\": 0.6326912787586945, \"pct_bracket\": 0.6684302593876434}, \"kills_per_min\": {\"raw\": 0.12631578947368421, \"pct\": 0.4478330658105939, \"pct_bracket\": 0.48077397752760753}, \"deaths_per_min\": {\"raw\": 0.20210526315789476, \"pct\": 0.7019796682718031, \"pct_bracket\": 0.6944548781403934}, \"assists_per_min\": {\"raw\": 0.631578947368421, \"pct\": 0.9103798822899947, \"pct_bracket\": 0.9099172578100686}, \"last_hits_per_min\": {\"raw\": 0.45473684210526316, \"pct\": 0.06500802568218299, \"pct_bracket\": 0.13753876863309045}, \"denies_per_min\": {\"raw\": 0.025263157894736845, \"pct\": 0.2602996254681648, \"pct_bracket\": 0.28476835406359663}, \"hero_damage_per_min\": {\"raw\": 313.9452631578947, \"pct\": 0.45478865703584803, \"pct_bracket\": 0.49271847265000374}, \"hero_healing_per_min\": {\"raw\": 0, \"pct\": 0.7891920813269128, \"pct_bracket\": 0.9291379143816872}, \"tower_damage\": {\"raw\": 332, \"pct\": 0.4986623863028357, \"pct_bracket\": 0.6181303055343901}}",
+      "lane_allies_json": "[{\"hero_cn\": \"亚巴顿\"}]",
+      "lane_enemies_json": "[{\"hero_cn\": \"巫妖\"}, {\"hero_cn\": \"力丸\"}]",
+      "deaths_detail_json": "[{\"time\": 288, \"killer_cn\": \"巫妖\"}, {\"time\": 349, \"killer_cn\": \"力丸\"}, {\"time\": 1036, \"killer_cn\": \"力丸\"}, {\"time\": 1237, \"killer_cn\": \"风暴之灵\"}, {\"time\": 1493, \"killer_cn\": \"司夜刺客\"}, {\"time\": 1574, \"killer_cn\": \"风暴之灵\"}, {\"time\": 1759, \"killer_cn\": \"末日使者\"}, {\"time\": 2214, \"killer_cn\": \"风暴之灵\"}]",
       "average_rank": 63,
-      "is_parsed": 0,
-      "synced_at": "2026-12-29 13:29:55"
+      "is_parsed": 1,
+      "synced_at": "2027-01-01 05:13:24"
     },
     {
       "match_id": 9170301136,
@@ -709,7 +1252,7 @@
       "deaths_detail_json": "[{\"time\": 65, \"killer_cn\": \"主宰\"}, {\"time\": 1403, \"killer_cn\": \"天穹守望者\"}, {\"time\": 1965, \"killer_cn\": \"天穹守望者\"}, {\"time\": 2059, \"killer_cn\": \"主宰\"}, {\"time\": 2383, \"killer_cn\": \"主宰\"}, {\"time\": 3888, \"killer_cn\": \"天穹守望者\"}, {\"time\": 3997, \"killer_cn\": \"天穹守望者\"}, {\"time\": 4378, \"killer_cn\": \"天穹守望者\"}, {\"time\": 4530, \"killer_cn\": \"工程师\"}]",
       "average_rank": 65,
       "is_parsed": 1,
-      "synced_at": "2026-12-30 01:57:21"
+      "synced_at": "2027-01-01 05:13:24"
     },
     {
       "match_id": 9170106996,
@@ -778,13 +1321,13 @@
       "shard_time_sec": null,
       "final_items_json": "[\"blink\", \"dust\", \"glimmer_cape\", \"magic_wand\", \"ultimate_scepter\", \"arcane_boots\", \"dezun_bloodrite\"]",
       "purchase_timings_json": "[]",
-      "benchmarks_json": "{\"gold_per_min\": {\"raw\": 290, \"pct\": 0.35523114355231145, \"pct_bracket\": 0.3316362359550562}, \"xp_per_min\": {\"raw\": 633, \"pct\": 0.5997566909975669, \"pct_bracket\": 0.5513518258426966}, \"kills_per_min\": {\"raw\": 0.035242290748898675, \"pct\": 0.09245742092457421, \"pct_bracket\": 0.08953651685393259}, \"deaths_per_min\": {\"raw\": 0.1409691629955947, \"pct\": 0.8309002433090025, \"pct_bracket\": 0.8344452247191011}, \"assists_per_min\": {\"raw\": 0.4933920704845815, \"pct\": 0.4951338199513382, \"pct_bracket\": 0.42854634831460675}, \"last_hits_per_min\": {\"raw\": 1.5859030837004406, \"pct\": 0.6119221411192214, \"pct_bracket\": 0.6271945224719101}, \"denies_per_min\": {\"raw\": 0.035242290748898675, \"pct\": 0.3880778588807786, \"pct_bracket\": 0.44583918539325845}, \"hero_damage_per_min\": {\"raw\": 230.2202643171806, \"pct\": 0.0681265206812652, \"pct_bracket\": 0.08681530898876405}, \"hero_healing_per_min\": {\"raw\": 4.933920704845815, \"pct\": 0.6228710462287105, \"pct_bracket\": 0.5786516853932584}, \"tower_damage\": {\"raw\": 523, \"pct\": 0.5754257907542579, \"pct_bracket\": 0.7142731741573034}}",
+      "benchmarks_json": "{\"gold_per_min\": {\"raw\": 290, \"pct\": 0.3880718954248366, \"pct_bracket\": 0.3278140116964694}, \"xp_per_min\": {\"raw\": 633, \"pct\": 0.5947712418300654, \"pct_bracket\": 0.5514668720367741}, \"kills_per_min\": {\"raw\": 0.035242290748898675, \"pct\": 0.08006535947712418, \"pct_bracket\": 0.08827705711053886}, \"deaths_per_min\": {\"raw\": 0.1409691629955947, \"pct\": 0.8423202614379085, \"pct_bracket\": 0.8385357753122669}, \"assists_per_min\": {\"raw\": 0.4933920704845815, \"pct\": 0.5065359477124183, \"pct_bracket\": 0.4197010902264687}, \"last_hits_per_min\": {\"raw\": 1.5859030837004406, \"pct\": 0.6372549019607843, \"pct_bracket\": 0.6246540396139684}, \"denies_per_min\": {\"raw\": 0.035242290748898675, \"pct\": 0.4150326797385621, \"pct_bracket\": 0.4437919664990012}, \"hero_damage_per_min\": {\"raw\": 230.2202643171806, \"pct\": 0.06535947712418301, \"pct_bracket\": 0.08021467594041058}, \"hero_healing_per_min\": {\"raw\": 4.933920704845815, \"pct\": 0.6372549019607843, \"pct_bracket\": 0.5692041106110562}, \"tower_damage\": {\"raw\": 523, \"pct\": 0.5866013071895425, \"pct_bracket\": 0.7093451421145098}}",
       "lane_allies_json": "[]",
       "lane_enemies_json": "[]",
       "deaths_detail_json": "[]",
       "average_rank": 62,
       "is_parsed": 0,
-      "synced_at": "2026-12-29 13:29:55"
+      "synced_at": "2027-01-01 05:13:25"
     },
     {
       "match_id": 9169432292,
@@ -853,13 +1396,13 @@
       "shard_time_sec": null,
       "final_items_json": "[\"blink\", \"essence_distiller\", \"cyclone\", \"aeon_disk\", \"magic_wand\", \"tranquil_boots\", \"prophets_pendulum\"]",
       "purchase_timings_json": "[]",
-      "benchmarks_json": "{\"gold_per_min\": {\"raw\": 383, \"pct\": 0.7840440165061898, \"pct_bracket\": 0.834121302174794}, \"xp_per_min\": {\"raw\": 914, \"pct\": 0.9078404401650619, \"pct_bracket\": 0.9332702958260165}, \"kills_per_min\": {\"raw\": 0.1511879049676026, \"pct\": 0.5378266850068776, \"pct_bracket\": 0.596379846008375}, \"deaths_per_min\": {\"raw\": 0.12958963282937366, \"pct\": 0.8308115543328748, \"pct_bracket\": 0.8616776982304472}, \"assists_per_min\": {\"raw\": 0.4319654427645788, \"pct\": 0.5281980742778541, \"pct_bracket\": 0.5035796298797784}, \"last_hits_per_min\": {\"raw\": 1.9222462203023758, \"pct\": 0.7579092159559835, \"pct_bracket\": 0.8314196947183574}, \"denies_per_min\": {\"raw\": 0.1511879049676026, \"pct\": 0.7276478679504814, \"pct_bracket\": 0.8049439416452789}, \"hero_damage_per_min\": {\"raw\": 352.1598272138229, \"pct\": 0.2792297111416781, \"pct_bracket\": 0.2982574631905984}, \"hero_healing_per_min\": {\"raw\": 0, \"pct\": 0.6808803301237965, \"pct_bracket\": 0.7313251384573821}, \"tower_damage\": {\"raw\": 2305, \"pct\": 0.8473177441540578, \"pct_bracket\": 0.926516277184925}}",
+      "benchmarks_json": "{\"gold_per_min\": {\"raw\": 383, \"pct\": 0.8065134099616859, \"pct_bracket\": 0.8315325248070562}, \"xp_per_min\": {\"raw\": 914, \"pct\": 0.9233716475095786, \"pct_bracket\": 0.9403895626607864}, \"kills_per_min\": {\"raw\": 0.1511879049676026, \"pct\": 0.5574712643678161, \"pct_bracket\": 0.5905181918412349}, \"deaths_per_min\": {\"raw\": 0.12958963282937366, \"pct\": 0.867816091954023, \"pct_bracket\": 0.8694230062477031}, \"assists_per_min\": {\"raw\": 0.4319654427645788, \"pct\": 0.5862068965517241, \"pct_bracket\": 0.49570011025358324}, \"last_hits_per_min\": {\"raw\": 1.9222462203023758, \"pct\": 0.7777777777777778, \"pct_bracket\": 0.8300624770305035}, \"denies_per_min\": {\"raw\": 0.1511879049676026, \"pct\": 0.725095785440613, \"pct_bracket\": 0.80606394707828}, \"hero_damage_per_min\": {\"raw\": 352.1598272138229, \"pct\": 0.28639846743295017, \"pct_bracket\": 0.287247335538405}, \"hero_healing_per_min\": {\"raw\": 0, \"pct\": 0.6628352490421456, \"pct_bracket\": 0.7234105108416023}, \"tower_damage\": {\"raw\": 2305, \"pct\": 0.8802681992337165, \"pct_bracket\": 0.9249173098125689}}",
       "lane_allies_json": "[]",
       "lane_enemies_json": "[]",
       "deaths_detail_json": "[]",
       "average_rank": 62,
       "is_parsed": 0,
-      "synced_at": "2026-12-29 13:29:55"
+      "synced_at": "2027-01-01 05:13:25"
     },
     {
       "match_id": 9168236197,
@@ -928,13 +1471,13 @@
       "shard_time_sec": null,
       "final_items_json": "[\"blink\", \"great_famango\", \"glimmer_cape\", \"ward_observer\", \"ultimate_scepter\", \"arcane_boots\", \"idol_of_screeauk\"]",
       "purchase_timings_json": "[]",
-      "benchmarks_json": "{\"gold_per_min\": {\"raw\": 349, \"pct\": 0.6545012165450121, \"pct_bracket\": 0.606188822229239}, \"xp_per_min\": {\"raw\": 609, \"pct\": 0.5547445255474452, \"pct_bracket\": 0.4747710767287654}, \"kills_per_min\": {\"raw\": 0.06896551724137931, \"pct\": 0.2141119221411192, \"pct_bracket\": 0.22601831386169877}, \"deaths_per_min\": {\"raw\": 0.20689655172413793, \"pct\": 0.5997566909975669, \"pct_bracket\": 0.5848437006630881}, \"assists_per_min\": {\"raw\": 0.735632183908046, \"pct\": 0.843065693430657, \"pct_bracket\": 0.8293653299652668}, \"last_hits_per_min\": {\"raw\": 2.1149425287356323, \"pct\": 0.8004866180048662, \"pct_bracket\": 0.8197663403852226}, \"denies_per_min\": {\"raw\": 0.13793103448275862, \"pct\": 0.9038929440389294, \"pct_bracket\": 0.8994632143984844}, \"hero_damage_per_min\": {\"raw\": 294.0919540229885, \"pct\": 0.18856447688564476, \"pct_bracket\": 0.22658667508683297}, \"hero_healing_per_min\": {\"raw\": 13.356321839080461, \"pct\": 0.745742092457421, \"pct_bracket\": 0.727818124407957}, \"tower_damage\": {\"raw\": 728, \"pct\": 0.6557177615571776, \"pct_bracket\": 0.682664982633407}}",
+      "benchmarks_json": "{\"gold_per_min\": {\"raw\": 349, \"pct\": 0.6748366013071896, \"pct_bracket\": 0.6101060191518468}, \"xp_per_min\": {\"raw\": 609, \"pct\": 0.5588235294117647, \"pct_bracket\": 0.47700068399452805}, \"kills_per_min\": {\"raw\": 0.06896551724137931, \"pct\": 0.21568627450980393, \"pct_bracket\": 0.22187072503419972}, \"deaths_per_min\": {\"raw\": 0.20689655172413793, \"pct\": 0.6168300653594772, \"pct_bracket\": 0.5872093023255813}, \"assists_per_min\": {\"raw\": 0.735632183908046, \"pct\": 0.8349673202614379, \"pct_bracket\": 0.825359097127223}, \"last_hits_per_min\": {\"raw\": 2.1149425287356323, \"pct\": 0.8194444444444444, \"pct_bracket\": 0.8200581395348837}, \"denies_per_min\": {\"raw\": 0.13793103448275862, \"pct\": 0.8562091503267973, \"pct_bracket\": 0.8994699042407661}, \"hero_damage_per_min\": {\"raw\": 294.0919540229885, \"pct\": 0.1919934640522876, \"pct_bracket\": 0.21694596443228453}, \"hero_healing_per_min\": {\"raw\": 13.356321839080461, \"pct\": 0.7606209150326797, \"pct_bracket\": 0.7247264021887825}, \"tower_damage\": {\"raw\": 728, \"pct\": 0.673202614379085, \"pct_bracket\": 0.6812927496580027}}",
       "lane_allies_json": "[]",
       "lane_enemies_json": "[]",
       "deaths_detail_json": "[]",
       "average_rank": 55,
       "is_parsed": 0,
-      "synced_at": "2026-12-29 13:29:55"
+      "synced_at": "2027-01-01 05:13:25"
     },
     {
       "match_id": 9166128761,
@@ -1002,14 +1545,14 @@
       "first_core_time_sec": 773,
       "shard_time_sec": 1472,
       "final_items_json": "[\"black_king_bar\", \"diffusal_blade\", \"essence_distiller\", \"consecrated_wraps\", \"ward_observer\", \"power_treads\", \"serrated_shiv\"]",
-      "purchase_timings_json": "[{\"item\": \"essence_distiller\", \"item_cn\": \"精华蒸馏器(Essence Distiller)\", \"time_sec\": 773}, {\"item\": \"power_treads\", \"item_cn\": \"动力鞋(假腿)\", \"time_sec\": 833}, {\"item\": \"consecrated_wraps\", \"item_cn\": \"圣化裹布(Consecrated Wraps)\", \"time_sec\": 1239}, {\"item\": \"aghanims_shard\", \"item_cn\": \"阿哈利姆魔晶\", \"time_sec\": 1472}, {\"item\": \"diffusal_blade\", \"item_cn\": \"净魂之刃(散失)\", \"time_sec\": 1992}, {\"item\": \"black_king_bar\", \"item_cn\": \"黑皇杖(BKB)\", \"time_sec\": 2531}]",
+      "purchase_timings_json": "[{\"item\": \"essence_distiller\", \"item_cn\": \"精华蒸馏器\", \"time_sec\": 773}, {\"item\": \"power_treads\", \"item_cn\": \"动力鞋(假腿)\", \"time_sec\": 833}, {\"item\": \"consecrated_wraps\", \"item_cn\": \"圣化裹布\", \"time_sec\": 1239}, {\"item\": \"aghanims_shard\", \"item_cn\": \"阿哈利姆魔晶\", \"time_sec\": 1472}, {\"item\": \"diffusal_blade\", \"item_cn\": \"净魂之刃(散失)\", \"time_sec\": 1992}, {\"item\": \"black_king_bar\", \"item_cn\": \"黑皇杖(BKB)\", \"time_sec\": 2531}]",
       "benchmarks_json": "{\"gold_per_min\": {\"raw\": 383, \"pct\": 0.35715695952615995, \"pct_bracket\": 0.38457190068269775}, \"xp_per_min\": {\"raw\": 625, \"pct\": 0.30049358341559723, \"pct_bracket\": 0.332434665391138}, \"kills_per_min\": {\"raw\": 0.21135029354207438, \"pct\": 0.4912142152023692, \"pct_bracket\": 0.5514197504022263}, \"deaths_per_min\": {\"raw\": 0.25831702544031315, \"pct\": 0.2288252714708786, \"pct_bracket\": 0.19006826977431834}, \"assists_per_min\": {\"raw\": 0.5401174168297456, \"pct\": 0.8696939782823297, \"pct_bracket\": 0.8539809540374832}, \"last_hits_per_min\": {\"raw\": 1.7142857142857142, \"pct\": 0.14708785784797632, \"pct_bracket\": 0.16623907466191243}, \"denies_per_min\": {\"raw\": 0.1643835616438356, \"pct\": 0.6230997038499506, \"pct_bracket\": 0.6015132408575031}, \"hero_damage_per_min\": {\"raw\": 571.7495107632094, \"pct\": 0.5060217176702863, \"pct_bracket\": 0.5664217071791973}, \"hero_healing_per_min\": {\"raw\": 0, \"pct\": 0.7806515301085883, \"pct_bracket\": 0.8299343392616428}, \"tower_damage\": {\"raw\": 2479, \"pct\": 0.4914116485686081, \"pct_bracket\": 0.5006740009566465}}",
       "lane_allies_json": "[{\"hero_cn\": \"马格纳斯\"}]",
       "lane_enemies_json": "[{\"hero_cn\": \"齐天大圣\"}, {\"hero_cn\": \"帕吉\"}]",
       "deaths_detail_json": "[{\"time\": 163, \"killer_cn\": \"小兵/野怪\"}, {\"time\": 587, \"killer_cn\": \"帕吉\"}, {\"time\": 650, \"killer_cn\": \"狼人\"}, {\"time\": 1067, \"killer_cn\": \"巫妖\"}, {\"time\": 1414, \"killer_cn\": \"齐天大圣\"}, {\"time\": 1518, \"killer_cn\": \"巫妖\"}, {\"time\": 1693, \"killer_cn\": \"帕吉\"}, {\"time\": 1870, \"killer_cn\": \"巫妖\"}, {\"time\": 2042, \"killer_cn\": \"宙斯\"}, {\"time\": 2373, \"killer_cn\": \"齐天大圣\"}, {\"time\": 2550, \"killer_cn\": \"齐天大圣\"}]",
       "average_rank": 63,
       "is_parsed": 1,
-      "synced_at": "2026-12-30 01:57:22"
+      "synced_at": "2027-01-01 05:13:25"
     },
     {
       "match_id": 9166009364,
@@ -1084,7 +1627,7 @@
       "deaths_detail_json": "[{\"time\": 321, \"killer_cn\": \"贝克斯(Bex)\"}, {\"time\": 567, \"killer_cn\": \"斯拉克\"}, {\"time\": 747, \"killer_cn\": \"贝克斯(Bex)\"}, {\"time\": 899, \"killer_cn\": \"狙击手\"}, {\"time\": 1015, \"killer_cn\": \"狙击手\"}, {\"time\": 1060, \"killer_cn\": \"狙击手\"}, {\"time\": 1477, \"killer_cn\": \"贝克斯(Bex)\"}, {\"time\": 1967, \"killer_cn\": \"帕吉\"}, {\"time\": 2117, \"killer_cn\": \"斯拉克\"}, {\"time\": 2451, \"killer_cn\": \"帕吉\"}]",
       "average_rank": 63,
       "is_parsed": 1,
-      "synced_at": "2026-12-29 13:29:56"
+      "synced_at": "2027-01-01 05:13:25"
     },
     {
       "match_id": 9164055734,
@@ -1159,7 +1702,7 @@
       "deaths_detail_json": "[{\"time\": 176, \"killer_cn\": \"敌法师\"}, {\"time\": 349, \"killer_cn\": \"敌法师\"}, {\"time\": 520, \"killer_cn\": \"帕吉\"}, {\"time\": 583, \"killer_cn\": \"发条技师\"}, {\"time\": 925, \"killer_cn\": \"暗影萨满\"}, {\"time\": 1011, \"killer_cn\": \"敌法师\"}, {\"time\": 1427, \"killer_cn\": \"帕吉\"}, {\"time\": 1579, \"killer_cn\": \"敌法师\"}, {\"time\": 1905, \"killer_cn\": \"敌法师\"}, {\"time\": 2271, \"killer_cn\": \"帕克\"}, {\"time\": 2542, \"killer_cn\": \"敌法师\"}, {\"time\": 2978, \"killer_cn\": \"帕吉\"}]",
       "average_rank": 51,
       "is_parsed": 1,
-      "synced_at": "2026-12-29 13:29:56"
+      "synced_at": "2027-01-01 05:13:25"
     },
     {
       "match_id": 9163978230,
@@ -1234,7 +1777,7 @@
       "deaths_detail_json": "[{\"time\": 112, \"killer_cn\": \"幻影长矛手\"}, {\"time\": 506, \"killer_cn\": \"幻影长矛手\"}, {\"time\": 560, \"killer_cn\": \"石鳞剑士\"}, {\"time\": 796, \"killer_cn\": \"齐天大圣\"}, {\"time\": 913, \"killer_cn\": \"石鳞剑士\"}, {\"time\": 1002, \"killer_cn\": \"幻影长矛手\"}, {\"time\": 1104, \"killer_cn\": \"石鳞剑士\"}, {\"time\": 1158, \"killer_cn\": \"石鳞剑士\"}, {\"time\": 1249, \"killer_cn\": \"石鳞剑士\"}, {\"time\": 1472, \"killer_cn\": \"齐天大圣\"}, {\"time\": 1607, \"killer_cn\": \"幻影长矛手\"}, {\"time\": 1768, \"killer_cn\": \"马格纳斯\"}]",
       "average_rank": 55,
       "is_parsed": 1,
-      "synced_at": "2026-12-29 13:29:56"
+      "synced_at": "2027-01-01 05:13:25"
     },
     {
       "match_id": 9163823795,
@@ -1303,13 +1846,13 @@
       "shard_time_sec": null,
       "final_items_json": "[\"blink\", \"ghost\", \"aeon_disk\", \"arcane_boots\", \"ward_observer\", \"dandelion_amulet\"]",
       "purchase_timings_json": "[]",
-      "benchmarks_json": "{\"gold_per_min\": {\"raw\": 325, \"pct\": 0.5279805352798054, \"pct_bracket\": 0.4899051966292135}, \"xp_per_min\": {\"raw\": 641, \"pct\": 0.6143552311435523, \"pct_bracket\": 0.5940133426966292}, \"kills_per_min\": {\"raw\": 0.1820250284414107, \"pct\": 0.7627737226277372, \"pct_bracket\": 0.7801966292134831}, \"deaths_per_min\": {\"raw\": 0.13651877133105803, \"pct\": 0.843065693430657, \"pct_bracket\": 0.8622717696629214}, \"assists_per_min\": {\"raw\": 0.5915813424345848, \"pct\": 0.6545012165450121, \"pct_bracket\": 0.6138518258426966}, \"last_hits_per_min\": {\"raw\": 0.5915813424345848, \"pct\": 0.06204379562043796, \"pct_bracket\": 0.08268960674157304}, \"denies_per_min\": {\"raw\": 0.022753128555176336, \"pct\": 0.2591240875912409, \"pct_bracket\": 0.36815308988764045}, \"hero_damage_per_min\": {\"raw\": 324.2093287827076, \"pct\": 0.26763990267639903, \"pct_bracket\": 0.3491924157303371}, \"hero_healing_per_min\": {\"raw\": 16.063708759954494, \"pct\": 0.767639902676399, \"pct_bracket\": 0.7995084269662921}, \"tower_damage\": {\"raw\": 494, \"pct\": 0.5620437956204379, \"pct_bracket\": 0.6146418539325843}}",
+      "benchmarks_json": "{\"gold_per_min\": {\"raw\": 325, \"pct\": 0.5490196078431373, \"pct_bracket\": 0.4926957233279584}, \"xp_per_min\": {\"raw\": 641, \"pct\": 0.6111111111111112, \"pct_bracket\": 0.5963033380664725}, \"kills_per_min\": {\"raw\": 0.1820250284414107, \"pct\": 0.7655228758169934, \"pct_bracket\": 0.781810305407812}, \"deaths_per_min\": {\"raw\": 0.13651877133105803, \"pct\": 0.8545751633986928, \"pct_bracket\": 0.8660441385285553}, \"assists_per_min\": {\"raw\": 0.5915813424345848, \"pct\": 0.6544117647058824, \"pct_bracket\": 0.6100454862698852}, \"last_hits_per_min\": {\"raw\": 0.5915813424345848, \"pct\": 0.06699346405228758, \"pct_bracket\": 0.07783206180356671}, \"denies_per_min\": {\"raw\": 0.022753128555176336, \"pct\": 0.24591503267973855, \"pct_bracket\": 0.3645640297465765}, \"hero_damage_per_min\": {\"raw\": 324.2093287827076, \"pct\": 0.27532679738562094, \"pct_bracket\": 0.34196529566075423}, \"hero_healing_per_min\": {\"raw\": 16.063708759954494, \"pct\": 0.7892156862745098, \"pct_bracket\": 0.7932661067122332}, \"tower_damage\": {\"raw\": 494, \"pct\": 0.5751633986928104, \"pct_bracket\": 0.6137999085461241}}",
       "lane_allies_json": "[]",
       "lane_enemies_json": "[]",
       "deaths_detail_json": "[]",
       "average_rank": 62,
       "is_parsed": 0,
-      "synced_at": "2026-12-29 13:29:56"
+      "synced_at": "2027-01-01 05:13:25"
     },
     {
       "match_id": 9162002442,
@@ -1384,7 +1927,7 @@
       "deaths_detail_json": "[{\"time\": 120, \"killer_cn\": \"防御塔\"}, {\"time\": 345, \"killer_cn\": \"远古冰魄\"}, {\"time\": 745, \"killer_cn\": \"撼地者\"}, {\"time\": 820, \"killer_cn\": \"帕吉\"}, {\"time\": 1071, \"killer_cn\": \"帕吉\"}, {\"time\": 1541, \"killer_cn\": \"力丸\"}, {\"time\": 1820, \"killer_cn\": \"撼地者\"}, {\"time\": 1911, \"killer_cn\": \"帕吉\"}, {\"time\": 2319, \"killer_cn\": \"力丸\"}, {\"time\": 2756, \"killer_cn\": \"撼地者\"}, {\"time\": 3115, \"killer_cn\": \"撼地者\"}, {\"time\": 3577, \"killer_cn\": \"力丸\"}]",
       "average_rank": 61,
       "is_parsed": 1,
-      "synced_at": "2026-12-29 13:29:56"
+      "synced_at": "2027-01-01 05:13:25"
     },
     {
       "match_id": 9161869191,
@@ -1453,13 +1996,13 @@
       "shard_time_sec": null,
       "final_items_json": "[\"blink\", \"arcane_boots\", \"magic_wand\", \"ogre_axe\", \"safety_bubble\"]",
       "purchase_timings_json": "[]",
-      "benchmarks_json": "{\"gold_per_min\": {\"raw\": 256, \"pct\": 0.20559610705596107, \"pct_bracket\": 0.17494733146067415}, \"xp_per_min\": {\"raw\": 399, \"pct\": 0.16058394160583941, \"pct_bracket\": 0.10682935393258428}, \"kills_per_min\": {\"raw\": 0.20905923344947736, \"pct\": 0.8406326034063261, \"pct_bracket\": 0.8343574438202247}, \"deaths_per_min\": {\"raw\": 0.34843205574912894, \"pct\": 0.12043795620437958, \"pct_bracket\": 0.1273700842696629}, \"assists_per_min\": {\"raw\": 0.31358885017421606, \"pct\": 0.20194647201946472, \"pct_bracket\": 0.1287745786516854}, \"last_hits_per_min\": {\"raw\": 0.8362369337979094, \"pct\": 0.18856447688564476, \"pct_bracket\": 0.2931004213483146}, \"denies_per_min\": {\"raw\": 0.10452961672473868, \"pct\": 0.8065693430656934, \"pct_bracket\": 0.835059691011236}, \"hero_damage_per_min\": {\"raw\": 427.52613240418117, \"pct\": 0.5948905109489051, \"pct_bracket\": 0.6459796348314607}, \"hero_healing_per_min\": {\"raw\": 0, \"pct\": 0.4829683698296837, \"pct_bracket\": 0.5786516853932584}, \"tower_damage\": {\"raw\": 0, \"pct\": 0.24452554744525548, \"pct_bracket\": 0.4785814606741573}}",
+      "benchmarks_json": "{\"gold_per_min\": {\"raw\": 256, \"pct\": 0.2246732026143791, \"pct_bracket\": 0.17015234290390124}, \"xp_per_min\": {\"raw\": 399, \"pct\": 0.17401960784313725, \"pct_bracket\": 0.10011792736636904}, \"kills_per_min\": {\"raw\": 0.20905923344947736, \"pct\": 0.8382352941176471, \"pct_bracket\": 0.834781353036028}, \"deaths_per_min\": {\"raw\": 0.34843205574912894, \"pct\": 0.1519607843137255, \"pct_bracket\": 0.13186204904815768}, \"assists_per_min\": {\"raw\": 0.31358885017421606, \"pct\": 0.2034313725490196, \"pct_bracket\": 0.12745782291641597}, \"last_hits_per_min\": {\"raw\": 0.8362369337979094, \"pct\": 0.1772875816993464, \"pct_bracket\": 0.29079925874226853}, \"denies_per_min\": {\"raw\": 0.10452961672473868, \"pct\": 0.7647058823529411, \"pct_bracket\": 0.8342278164183774}, \"hero_damage_per_min\": {\"raw\": 427.52613240418117, \"pct\": 0.5841503267973857, \"pct_bracket\": 0.6429929484248273}, \"hero_healing_per_min\": {\"raw\": 0, \"pct\": 0.5024509803921569, \"pct_bracket\": 0.5692041106110562}, \"tower_damage\": {\"raw\": 0, \"pct\": 0.2369281045751634, \"pct_bracket\": 0.4775095665567616}}",
       "lane_allies_json": "[]",
       "lane_enemies_json": "[]",
       "deaths_detail_json": "[]",
       "average_rank": 61,
       "is_parsed": 0,
-      "synced_at": "2026-12-29 13:29:56"
+      "synced_at": "2027-01-01 05:13:25"
     },
     {
       "match_id": 9159817415,
@@ -1527,14 +2070,14 @@
       "first_core_time_sec": 959,
       "shard_time_sec": 1332,
       "final_items_json": "[\"ward_sentry\", \"ghost\", \"essence_distiller\", \"magic_wand\", \"tranquil_boots\", \"prophets_pendulum\"]",
-      "purchase_timings_json": "[{\"item\": \"tranquil_boots\", \"item_cn\": \"静谧之靴(绿鞋)\", \"time_sec\": 297}, {\"item\": \"essence_distiller\", \"item_cn\": \"精华蒸馏器(Essence Distiller)\", \"time_sec\": 959}, {\"item\": \"aghanims_shard\", \"item_cn\": \"阿哈利姆魔晶\", \"time_sec\": 1332}, {\"item\": \"ghost\", \"item_cn\": \"幽魂权杖(绿杖)\", \"time_sec\": 1952}]",
+      "purchase_timings_json": "[{\"item\": \"tranquil_boots\", \"item_cn\": \"静谧之靴(绿鞋)\", \"time_sec\": 297}, {\"item\": \"essence_distiller\", \"item_cn\": \"精华蒸馏器\", \"time_sec\": 959}, {\"item\": \"aghanims_shard\", \"item_cn\": \"阿哈利姆魔晶\", \"time_sec\": 1332}, {\"item\": \"ghost\", \"item_cn\": \"幽魂权杖(绿杖)\", \"time_sec\": 1952}]",
       "benchmarks_json": "{\"gold_per_min\": {\"raw\": 240, \"pct\": 0.12433392539964476, \"pct_bracket\": 0.16358233148723492}, \"xp_per_min\": {\"raw\": 400, \"pct\": 0.13321492007104796, \"pct_bracket\": 0.13616101580440362}, \"kills_per_min\": {\"raw\": 0.12160518848804215, \"pct\": 0.41740674955595025, \"pct_bracket\": 0.46346075915169527}, \"deaths_per_min\": {\"raw\": 0.2918524523713012, \"pct\": 0.2859680284191829, \"pct_bracket\": 0.24908820748345262}, \"assists_per_min\": {\"raw\": 0.3891366031617349, \"pct\": 0.4191829484902309, \"pct_bracket\": 0.3975415372146427}, \"last_hits_per_min\": {\"raw\": 0.7296311309282529, \"pct\": 0.14209591474245115, \"pct_bracket\": 0.19816290692962313}, \"denies_per_min\": {\"raw\": 0.0729631130928253, \"pct\": 0.4547069271758437, \"pct_bracket\": 0.5083074429285425}, \"hero_damage_per_min\": {\"raw\": 448.1151195784354, \"pct\": 0.5577264653641207, \"pct_bracket\": 0.5807105227610428}, \"hero_healing_per_min\": {\"raw\": 0.09728415079043372, \"pct\": 0.6589698046181173, \"pct_bracket\": 0.7313251384573821}, \"tower_damage\": {\"raw\": 65, \"pct\": 0.24511545293072823, \"pct_bracket\": 0.44211806024584627}}",
       "lane_allies_json": "[{\"hero_cn\": \"马格纳斯\"}]",
       "lane_enemies_json": "[{\"hero_cn\": \"幻影长矛手\"}, {\"hero_cn\": \"寒冬飞龙\"}]",
       "deaths_detail_json": "[{\"time\": 509, \"killer_cn\": \"全能骑士\"}, {\"time\": 702, \"killer_cn\": \"沙王\"}, {\"time\": 759, \"killer_cn\": \"沙王\"}, {\"time\": 1085, \"killer_cn\": \"沙王\"}, {\"time\": 1309, \"killer_cn\": \"全能骑士\"}, {\"time\": 1405, \"killer_cn\": \"全能骑士\"}, {\"time\": 1525, \"killer_cn\": \"寒冬飞龙\"}, {\"time\": 1650, \"killer_cn\": \"沙王\"}, {\"time\": 1719, \"killer_cn\": \"沙王\"}, {\"time\": 2023, \"killer_cn\": \"幻影长矛手\"}, {\"time\": 2336, \"killer_cn\": \"幻影长矛手\"}, {\"time\": 2437, \"killer_cn\": \"全能骑士\"}]",
       "average_rank": 65,
       "is_parsed": 1,
-      "synced_at": "2026-12-29 13:29:56"
+      "synced_at": "2027-01-01 05:13:25"
     },
     {
       "match_id": 9159731022,
@@ -1602,14 +2145,14 @@
       "first_core_time_sec": 949,
       "shard_time_sec": null,
       "final_items_json": "[\"void_stone\", \"magic_wand\", \"essence_distiller\", \"tranquil_boots\", \"staff_of_wizardry\", \"pogo_stick\"]",
-      "purchase_timings_json": "[{\"item\": \"tranquil_boots\", \"item_cn\": \"静谧之靴(绿鞋)\", \"time_sec\": 574}, {\"item\": \"essence_distiller\", \"item_cn\": \"精华蒸馏器(Essence Distiller)\", \"time_sec\": 949}]",
+      "purchase_timings_json": "[{\"item\": \"tranquil_boots\", \"item_cn\": \"静谧之靴(绿鞋)\", \"time_sec\": 574}, {\"item\": \"essence_distiller\", \"item_cn\": \"精华蒸馏器\", \"time_sec\": 949}]",
       "benchmarks_json": "{\"gold_per_min\": {\"raw\": 263, \"pct\": 0.20426287744227353, \"pct_bracket\": 0.24057814399567742}, \"xp_per_min\": {\"raw\": 524, \"pct\": 0.32326820603907636, \"pct_bracket\": 0.3451303525597731}, \"kills_per_min\": {\"raw\": 0.1629327902240326, \"pct\": 0.5861456483126111, \"pct_bracket\": 0.634202350398487}, \"deaths_per_min\": {\"raw\": 0.12219959266802442, \"pct\": 0.8596802841918295, \"pct_bracket\": 0.8616776982304472}, \"assists_per_min\": {\"raw\": 0.4480651731160896, \"pct\": 0.5541740674955595, \"pct_bracket\": 0.5235715250574091}, \"last_hits_per_min\": {\"raw\": 0.6517311608961304, \"pct\": 0.0941385435168739, \"pct_bracket\": 0.19816290692962313}, \"denies_per_min\": {\"raw\": 0.20366598778004072, \"pct\": 0.822380106571936, \"pct_bracket\": 0.8849115223558017}, \"hero_damage_per_min\": {\"raw\": 263.62525458248473, \"pct\": 0.108348134991119, \"pct_bracket\": 0.10968526273132514}, \"hero_healing_per_min\": {\"raw\": 0, \"pct\": 0.6571936056838366, \"pct_bracket\": 0.7313251384573821}, \"tower_damage\": {\"raw\": 361, \"pct\": 0.4103019538188277, \"pct_bracket\": 0.5623395920572741}}",
       "lane_allies_json": "[{\"hero_cn\": \"冥魂大帝\"}]",
       "lane_enemies_json": "[{\"hero_cn\": \"露娜\"}, {\"hero_cn\": \"巫医\"}]",
       "deaths_detail_json": "[{\"time\": 848, \"killer_cn\": \"帕克\"}, {\"time\": 1073, \"killer_cn\": \"帕克\"}, {\"time\": 1254, \"killer_cn\": \"帕克\"}]",
       "average_rank": 63,
       "is_parsed": 1,
-      "synced_at": "2026-12-29 13:29:56"
+      "synced_at": "2027-01-01 05:13:26"
     },
     {
       "match_id": 9157719295,
@@ -1684,7 +2227,7 @@
       "deaths_detail_json": "[{\"time\": 478, \"killer_cn\": \"破晓辰星\"}, {\"time\": 709, \"killer_cn\": \"凯\"}, {\"time\": 862, \"killer_cn\": \"凯\"}, {\"time\": 1227, \"killer_cn\": \"贝克斯(Bex)\"}, {\"time\": 1305, \"killer_cn\": \"破晓辰星\"}, {\"time\": 1407, \"killer_cn\": \"破晓辰星\"}, {\"time\": 1481, \"killer_cn\": \"贝克斯(Bex)\"}, {\"time\": 1624, \"killer_cn\": \"瘟疫法师\"}, {\"time\": 1776, \"killer_cn\": \"凯\"}, {\"time\": 1799, \"killer_cn\": \"凯\"}, {\"time\": 1894, \"killer_cn\": \"瘟疫法师\"}]",
       "average_rank": 62,
       "is_parsed": 1,
-      "synced_at": "2026-12-29 13:29:56"
+      "synced_at": "2027-01-01 05:13:26"
     },
     {
       "match_id": 9157599036,
@@ -1753,13 +2296,13 @@
       "shard_time_sec": null,
       "final_items_json": "[\"blink\", \"arcane_boots\", \"ultimate_scepter\", \"prophets_pendulum\"]",
       "purchase_timings_json": "[]",
-      "benchmarks_json": "{\"gold_per_min\": {\"raw\": 307, \"pct\": 0.4318734793187348, \"pct_bracket\": 0.3788623595505618}, \"xp_per_min\": {\"raw\": 594, \"pct\": 0.5218978102189781, \"pct_bracket\": 0.45997191011235955}, \"kills_per_min\": {\"raw\": 0.0713436385255648, \"pct\": 0.22506082725060828, \"pct_bracket\": 0.26702949438202245}, \"deaths_per_min\": {\"raw\": 0.2853745541022592, \"pct\": 0.3029197080291971, \"pct_bracket\": 0.2836200842696629}, \"assists_per_min\": {\"raw\": 0.4518430439952438, \"pct\": 0.42700729927007297, \"pct_bracket\": 0.355688202247191}, \"last_hits_per_min\": {\"raw\": 1.8549346016646848, \"pct\": 0.7226277372262774, \"pct_bracket\": 0.7711551966292135}, \"denies_per_min\": {\"raw\": 0.023781212841854936, \"pct\": 0.2725060827250608, \"pct_bracket\": 0.36815308988764045}, \"hero_damage_per_min\": {\"raw\": 283.448275862069, \"pct\": 0.1654501216545012, \"pct_bracket\": 0.22893258426966293}, \"hero_healing_per_min\": {\"raw\": 17.07491082045184, \"pct\": 0.7822384428223844, \"pct_bracket\": 0.7995084269662921}, \"tower_damage\": {\"raw\": 179, \"pct\": 0.40145985401459855, \"pct_bracket\": 0.4785814606741573}}",
+      "benchmarks_json": "{\"gold_per_min\": {\"raw\": 307, \"pct\": 0.4526143790849673, \"pct_bracket\": 0.3782821111405261}, \"xp_per_min\": {\"raw\": 594, \"pct\": 0.5334967320261438, \"pct_bracket\": 0.46025366417174074}, \"kills_per_min\": {\"raw\": 0.0713436385255648, \"pct\": 0.23039215686274508, \"pct_bracket\": 0.26321869509759094}, \"deaths_per_min\": {\"raw\": 0.2853745541022592, \"pct\": 0.33006535947712423, \"pct_bracket\": 0.28817597651079396}, \"assists_per_min\": {\"raw\": 0.4518430439952438, \"pct\": 0.4411764705882353, \"pct_bracket\": 0.34377030637048445}, \"last_hits_per_min\": {\"raw\": 1.8549346016646848, \"pct\": 0.7524509803921569, \"pct_bracket\": 0.7724723833361411}, \"denies_per_min\": {\"raw\": 0.023781212841854936, \"pct\": 0.26143790849673204, \"pct_bracket\": 0.3645640297465765}, \"hero_damage_per_min\": {\"raw\": 283.448275862069, \"pct\": 0.1642156862745098, \"pct_bracket\": 0.21936896825587832}, \"hero_healing_per_min\": {\"raw\": 17.07491082045184, \"pct\": 0.8006535947712419, \"pct_bracket\": 0.7932661067122332}, \"tower_damage\": {\"raw\": 179, \"pct\": 0.40931372549019607, \"pct_bracket\": 0.4775095665567616}}",
       "lane_allies_json": "[]",
       "lane_enemies_json": "[]",
       "deaths_detail_json": "[]",
       "average_rank": 61,
       "is_parsed": 0,
-      "synced_at": "2026-12-29 13:29:56"
+      "synced_at": "2027-01-01 05:13:26"
     },
     {
       "match_id": 9157503602,
@@ -1828,13 +2371,13 @@
       "shard_time_sec": null,
       "final_items_json": "[\"blink\", \"magic_wand\", \"glimmer_cape\", \"circlet\", \"ward_observer\", \"arcane_boots\", \"pogo_stick\"]",
       "purchase_timings_json": "[]",
-      "benchmarks_json": "{\"gold_per_min\": {\"raw\": 282, \"pct\": 0.3150851581508516, \"pct_bracket\": 0.28388342696629215}, \"xp_per_min\": {\"raw\": 517, \"pct\": 0.34793187347931875, \"pct_bracket\": 0.2966994382022472}, \"kills_per_min\": {\"raw\": 0.0630583289542827, \"pct\": 0.17153284671532848, \"pct_bracket\": 0.21769662921348315}, \"deaths_per_min\": {\"raw\": 0.18917498686284814, \"pct\": 0.6727493917274939, \"pct_bracket\": 0.6935568820224719}, \"assists_per_min\": {\"raw\": 0.6305832895428272, \"pct\": 0.7092457420924574, \"pct_bracket\": 0.6832865168539326}, \"last_hits_per_min\": {\"raw\": 0.6936416184971098, \"pct\": 0.11070559610705596, \"pct_bracket\": 0.1795119382022472}, \"denies_per_min\": {\"raw\": 0.1576458223857068, \"pct\": 0.9294403892944039, \"pct_bracket\": 0.9318820224719101}, \"hero_damage_per_min\": {\"raw\": 230.66736731476615, \"pct\": 0.06934306569343066, \"pct_bracket\": 0.08681530898876405}, \"hero_healing_per_min\": {\"raw\": 0, \"pct\": 0.4829683698296837, \"pct_bracket\": 0.5786516853932584}, \"tower_damage\": {\"raw\": 444, \"pct\": 0.5316301703163017, \"pct_bracket\": 0.6146418539325843}}",
+      "benchmarks_json": "{\"gold_per_min\": {\"raw\": 282, \"pct\": 0.34068627450980393, \"pct_bracket\": 0.2841568193304614}, \"xp_per_min\": {\"raw\": 517, \"pct\": 0.38480392156862747, \"pct_bracket\": 0.2876705735120695}, \"kills_per_min\": {\"raw\": 0.0630583289542827, \"pct\": 0.18137254901960784, \"pct_bracket\": 0.21366513441313084}, \"deaths_per_min\": {\"raw\": 0.18917498686284814, \"pct\": 0.6895424836601307, \"pct_bracket\": 0.6957955283868018}, \"assists_per_min\": {\"raw\": 0.6305832895428272, \"pct\": 0.7214052287581699, \"pct_bracket\": 0.6786118264301702}, \"last_hits_per_min\": {\"raw\": 0.6936416184971098, \"pct\": 0.09558823529411764, \"pct_bracket\": 0.173882698370677}, \"denies_per_min\": {\"raw\": 0.1576458223857068, \"pct\": 0.8913398692810458, \"pct_bracket\": 0.9348511467834709}, \"hero_damage_per_min\": {\"raw\": 230.66736731476615, \"pct\": 0.06699346405228758, \"pct_bracket\": 0.08021467594041058}, \"hero_healing_per_min\": {\"raw\": 0, \"pct\": 0.5024509803921569, \"pct_bracket\": 0.5692041106110562}, \"tower_damage\": {\"raw\": 444, \"pct\": 0.5522875816993464, \"pct_bracket\": 0.6137999085461241}}",
       "lane_allies_json": "[]",
       "lane_enemies_json": "[]",
       "deaths_detail_json": "[]",
       "average_rank": 61,
       "is_parsed": 0,
-      "synced_at": "2026-12-29 13:29:56"
+      "synced_at": "2027-01-01 05:13:26"
     },
     {
       "match_id": 9155162768,
@@ -1909,7 +2452,7 @@
       "deaths_detail_json": "[]",
       "average_rank": 62,
       "is_parsed": 0,
-      "synced_at": "2026-12-29 13:29:56"
+      "synced_at": "2027-01-01 05:13:26"
     },
     {
       "match_id": 9155006407,
@@ -1984,7 +2527,7 @@
       "deaths_detail_json": "[]",
       "average_rank": 61,
       "is_parsed": 0,
-      "synced_at": "2026-12-29 13:29:56"
+      "synced_at": "2027-01-01 05:13:26"
     },
     {
       "match_id": 9154883559,
@@ -2059,7 +2602,7 @@
       "deaths_detail_json": "[]",
       "average_rank": 61,
       "is_parsed": 0,
-      "synced_at": "2026-12-29 13:29:56"
+      "synced_at": "2027-01-01 05:13:26"
     },
     {
       "match_id": 9150473635,
@@ -2134,7 +2677,7 @@
       "deaths_detail_json": "[]",
       "average_rank": 64,
       "is_parsed": 0,
-      "synced_at": "2026-12-29 13:29:56"
+      "synced_at": "2027-01-01 05:13:26"
     },
     {
       "match_id": 9150354226,
@@ -2209,7 +2752,7 @@
       "deaths_detail_json": "[]",
       "average_rank": 63,
       "is_parsed": 0,
-      "synced_at": "2026-12-29 13:29:56"
+      "synced_at": "2027-01-01 05:13:26"
     },
     {
       "match_id": 9150233378,
@@ -2284,7 +2827,7 @@
       "deaths_detail_json": "[]",
       "average_rank": 61,
       "is_parsed": 0,
-      "synced_at": "2026-12-29 13:29:56"
+      "synced_at": "2027-01-01 05:13:26"
     },
     {
       "match_id": 9148196637,
@@ -2359,7 +2902,7 @@
       "deaths_detail_json": "[{\"time\": 136, \"killer_cn\": \"防御塔\"}, {\"time\": 828, \"killer_cn\": \"兽\"}, {\"time\": 1006, \"killer_cn\": \"痛苦女王\"}, {\"time\": 1063, \"killer_cn\": \"戴泽\"}, {\"time\": 1461, \"killer_cn\": \"痛苦女王\"}]",
       "average_rank": 55,
       "is_parsed": 1,
-      "synced_at": "2026-12-29 13:29:56"
+      "synced_at": "2027-01-01 05:13:26"
     },
     {
       "match_id": 9148041230,
@@ -2434,7 +2977,7 @@
       "deaths_detail_json": "[{\"time\": 1189, \"killer_cn\": \"兽王\"}]",
       "average_rank": 55,
       "is_parsed": 1,
-      "synced_at": "2026-12-29 13:29:56"
+      "synced_at": "2027-01-01 05:13:26"
     },
     {
       "match_id": 9146081464,
@@ -2509,7 +3052,7 @@
       "deaths_detail_json": "[]",
       "average_rank": 54,
       "is_parsed": 0,
-      "synced_at": "2026-12-29 13:29:56"
+      "synced_at": "2027-01-01 05:13:26"
     },
     {
       "match_id": 9145915682,
@@ -2584,7 +3127,7 @@
       "deaths_detail_json": "[]",
       "average_rank": 53,
       "is_parsed": 0,
-      "synced_at": "2026-12-29 13:29:56"
+      "synced_at": "2027-01-01 05:13:26"
     },
     {
       "match_id": 9145807937,
@@ -2659,7 +3202,7 @@
       "deaths_detail_json": "[]",
       "average_rank": 54,
       "is_parsed": 0,
-      "synced_at": "2026-12-29 13:29:56"
+      "synced_at": "2027-01-01 05:13:26"
     },
     {
       "match_id": 9126343114,
@@ -2734,7 +3277,7 @@
       "deaths_detail_json": "[]",
       "average_rank": 61,
       "is_parsed": 0,
-      "synced_at": "2026-12-29 13:29:56"
+      "synced_at": "2027-01-01 05:13:26"
     },
     {
       "match_id": 9124000394,
@@ -2809,7 +3352,7 @@
       "deaths_detail_json": "[]",
       "average_rank": 61,
       "is_parsed": 0,
-      "synced_at": "2026-12-29 13:29:56"
+      "synced_at": "2027-01-01 05:13:26"
     },
     {
       "match_id": 9123844106,
@@ -2884,7 +3427,7 @@
       "deaths_detail_json": "[]",
       "average_rank": 62,
       "is_parsed": 0,
-      "synced_at": "2026-12-29 13:29:56"
+      "synced_at": "2027-01-01 05:13:26"
     },
     {
       "match_id": 9123705288,
@@ -2959,7 +3502,7 @@
       "deaths_detail_json": "[]",
       "average_rank": 61,
       "is_parsed": 0,
-      "synced_at": "2026-12-29 13:29:56"
+      "synced_at": "2027-01-01 05:13:26"
     },
     {
       "match_id": 9123550266,
@@ -3034,7 +3577,7 @@
       "deaths_detail_json": "[]",
       "average_rank": 61,
       "is_parsed": 0,
-      "synced_at": "2026-12-29 13:29:56"
+      "synced_at": "2027-01-01 05:13:26"
     },
     {
       "match_id": 9123438271,
@@ -3109,7 +3652,7 @@
       "deaths_detail_json": "[]",
       "average_rank": 62,
       "is_parsed": 0,
-      "synced_at": "2026-12-29 13:29:56"
+      "synced_at": "2027-01-01 05:13:26"
     },
     {
       "match_id": 9123322332,
@@ -3184,7 +3727,7 @@
       "deaths_detail_json": "[]",
       "average_rank": 62,
       "is_parsed": 0,
-      "synced_at": "2026-12-29 13:29:56"
+      "synced_at": "2027-01-01 05:13:26"
     },
     {
       "match_id": 9123013541,
@@ -3259,7 +3802,7 @@
       "deaths_detail_json": "[]",
       "average_rank": 62,
       "is_parsed": 0,
-      "synced_at": "2026-12-29 13:29:56"
+      "synced_at": "2027-01-01 05:13:26"
     },
     {
       "match_id": 9122950905,
@@ -3334,7 +3877,7 @@
       "deaths_detail_json": "[]",
       "average_rank": 62,
       "is_parsed": 0,
-      "synced_at": "2026-12-29 13:29:56"
+      "synced_at": "2027-01-01 05:13:26"
     },
     {
       "match_id": 9122886860,
@@ -3409,7 +3952,7 @@
       "deaths_detail_json": "[]",
       "average_rank": 62,
       "is_parsed": 0,
-      "synced_at": "2026-12-29 13:29:56"
+      "synced_at": "2027-01-01 05:13:26"
     },
     {
       "match_id": 9121743249,
@@ -3484,7 +4027,7 @@
       "deaths_detail_json": "[]",
       "average_rank": 62,
       "is_parsed": 0,
-      "synced_at": "2026-12-29 13:29:56"
+      "synced_at": "2027-01-01 05:13:26"
     },
     {
       "match_id": 9121624390,
@@ -3559,7 +4102,7 @@
       "deaths_detail_json": "[]",
       "average_rank": 61,
       "is_parsed": 0,
-      "synced_at": "2026-12-29 13:29:56"
+      "synced_at": "2027-01-01 05:13:26"
     },
     {
       "match_id": 9121329274,
@@ -3634,7 +4177,7 @@
       "deaths_detail_json": "[]",
       "average_rank": 62,
       "is_parsed": 0,
-      "synced_at": "2026-12-29 13:29:56"
+      "synced_at": "2027-01-01 05:13:26"
     },
     {
       "match_id": 9121194871,
@@ -3709,7 +4252,7 @@
       "deaths_detail_json": "[]",
       "average_rank": 62,
       "is_parsed": 0,
-      "synced_at": "2026-12-29 13:29:56"
+      "synced_at": "2027-01-01 05:13:26"
     },
     {
       "match_id": 9113438563,
@@ -3784,7 +4327,7 @@
       "deaths_detail_json": "[]",
       "average_rank": 53,
       "is_parsed": 0,
-      "synced_at": "2026-12-29 13:29:56"
+      "synced_at": "2027-01-01 05:13:26"
     },
     {
       "match_id": 9113365837,
@@ -3852,14 +4395,14 @@
       "first_core_time_sec": 1051,
       "shard_time_sec": null,
       "final_items_json": "[\"essence_distiller\", \"tranquil_boots\", \"magic_stick\", \"consecrated_wraps\", \"ward_observer\", \"staff_of_wizardry\", \"stonefeather_satchel\"]",
-      "purchase_timings_json": "[{\"item\": \"tranquil_boots\", \"item_cn\": \"静谧之靴(绿鞋)\", \"time_sec\": 363}, {\"item\": \"essence_distiller\", \"item_cn\": \"精华蒸馏器(Essence Distiller)\", \"time_sec\": 1051}, {\"item\": \"consecrated_wraps\", \"item_cn\": \"圣化裹布(Consecrated Wraps)\", \"time_sec\": 1576}]",
+      "purchase_timings_json": "[{\"item\": \"tranquil_boots\", \"item_cn\": \"静谧之靴(绿鞋)\", \"time_sec\": 363}, {\"item\": \"essence_distiller\", \"item_cn\": \"精华蒸馏器\", \"time_sec\": 1051}, {\"item\": \"consecrated_wraps\", \"item_cn\": \"圣化裹布\", \"time_sec\": 1576}]",
       "benchmarks_json": "{\"gold_per_min\": {\"raw\": 262, \"pct\": 0.1989342806394316, \"pct_bracket\": 0.2276307637844057}, \"xp_per_min\": {\"raw\": 431, \"pct\": 0.1669626998223801, \"pct_bracket\": 0.14629613240109743}, \"kills_per_min\": {\"raw\": 0.16666666666666669, \"pct\": 0.5968028419182948, \"pct_bracket\": 0.6422692273652536}, \"deaths_per_min\": {\"raw\": 0.13333333333333333, \"pct\": 0.8312611012433393, \"pct_bracket\": 0.8323745464200372}, \"assists_per_min\": {\"raw\": 0.4, \"pct\": 0.4369449378330373, \"pct_bracket\": 0.46066023541906365}, \"last_hits_per_min\": {\"raw\": 0.8, \"pct\": 0.17406749555950266, \"pct_bracket\": 0.3315337640499159}, \"denies_per_min\": {\"raw\": 0.2, \"pct\": 0.8170515097690941, \"pct_bracket\": 0.8783078148508717}, \"hero_damage_per_min\": {\"raw\": 393.4666666666667, \"pct\": 0.39431616341030196, \"pct_bracket\": 0.4239313213558722}, \"hero_healing_per_min\": {\"raw\": 0, \"pct\": 0.6571936056838366, \"pct_bracket\": 0.7206832463049827}, \"tower_damage\": {\"raw\": 148, \"pct\": 0.3037300177619893, \"pct_bracket\": 0.4112753341003629}}",
       "lane_allies_json": "[{\"hero_cn\": \"亚巴顿\"}]",
       "lane_enemies_json": "[{\"hero_cn\": \"杰奇洛\"}, {\"hero_cn\": \"幻影长矛手\"}]",
       "deaths_detail_json": "[{\"time\": 461, \"killer_cn\": \"裂魂人\"}, {\"time\": 815, \"killer_cn\": \"蝙蝠骑士\"}, {\"time\": 1153, \"killer_cn\": \"裂魂人\"}, {\"time\": 1454, \"killer_cn\": \"蝙蝠骑士\"}]",
       "average_rank": 53,
       "is_parsed": 1,
-      "synced_at": "2026-12-29 13:29:56"
+      "synced_at": "2027-01-01 05:13:26"
     },
     {
       "match_id": 9112142613,
@@ -3934,7 +4477,7 @@
       "deaths_detail_json": "[]",
       "average_rank": 55,
       "is_parsed": 0,
-      "synced_at": "2026-12-29 13:29:56"
+      "synced_at": "2027-01-01 05:13:26"
     },
     {
       "match_id": 9110759878,
@@ -3981,35 +4524,35 @@
       "tower_damage": 905,
       "hero_healing": 521,
       "stuns": 0.0,
-      "obs_placed": null,
-      "sen_placed": null,
-      "obs_killed": null,
+      "obs_placed": 3,
+      "sen_placed": 11,
+      "obs_killed": 3,
       "sen_killed": null,
-      "camps_stacked": null,
+      "camps_stacked": 1,
       "rune_pickups": 0,
       "teamfight_participation": null,
-      "lh_at_10": null,
-      "dn_at_10": null,
-      "gold_at_10": null,
-      "xp_at_10": null,
+      "lh_at_10": 11,
+      "dn_at_10": 3,
+      "gold_at_10": 1680,
+      "xp_at_10": 3109,
       "lane_efficiency": null,
-      "deaths_before_10": 0,
-      "deaths_10_to_25": 0,
-      "deaths_after_25": 0,
-      "boots_item": null,
-      "boots_time_sec": null,
-      "first_core_item": null,
-      "first_core_time_sec": null,
-      "shard_time_sec": null,
+      "deaths_before_10": 2,
+      "deaths_10_to_25": 2,
+      "deaths_after_25": 3,
+      "boots_item": "arcane_boots",
+      "boots_time_sec": 637,
+      "first_core_item": "blink",
+      "first_core_time_sec": 1012,
+      "shard_time_sec": 1808,
       "final_items_json": "[\"blink\", \"ghost\", \"dust\", \"arcane_boots\", \"ultimate_scepter\", \"idol_of_screeauk\"]",
-      "purchase_timings_json": "[]",
+      "purchase_timings_json": "[{\"item\": \"arcane_boots\", \"item_cn\": \"奥术鞋(秘法)\", \"time_sec\": 637}, {\"item\": \"blink\", \"item_cn\": \"闪烁匕首(跳刀)\", \"time_sec\": 1012}, {\"item\": \"ghost\", \"item_cn\": \"幽魂权杖(绿杖)\", \"time_sec\": 1329}, {\"item\": \"aghanims_shard\", \"item_cn\": \"阿哈利姆魔晶\", \"time_sec\": 1808}, {\"item\": \"ultimate_scepter\", \"item_cn\": \"阿哈利姆神杖(A杖)\", \"time_sec\": 2450}]",
       "benchmarks_json": "{\"gold_per_min\": {\"raw\": 355, \"pct\": 0.6482649842271293, \"pct_bracket\": 0.6646769662921348}, \"xp_per_min\": {\"raw\": 724, \"pct\": 0.749211356466877, \"pct_bracket\": 0.761060393258427}, \"kills_per_min\": {\"raw\": 0.14195583596214512, \"pct\": 0.5504731861198738, \"pct_bracket\": 0.6297401685393258}, \"deaths_per_min\": {\"raw\": 0.165615141955836, \"pct\": 0.7602523659305993, \"pct_bracket\": 0.7668539325842697}, \"assists_per_min\": {\"raw\": 0.9227129337539433, \"pct\": 0.9716088328075709, \"pct_bracket\": 0.9578651685393258}, \"last_hits_per_min\": {\"raw\": 1.2066246056782335, \"pct\": 0.38958990536277605, \"pct_bracket\": 0.5280898876404494}, \"denies_per_min\": {\"raw\": 0.07097791798107256, \"pct\": 0.6356466876971609, \"pct_bracket\": 0.7167310393258427}, \"hero_damage_per_min\": {\"raw\": 415.0078864353313, \"pct\": 0.5473186119873817, \"pct_bracket\": 0.5929599719101124}, \"hero_healing_per_min\": {\"raw\": 12.326498422712934, \"pct\": 0.7413249211356467, \"pct_bracket\": 0.7459620786516854}, \"tower_damage\": {\"raw\": 905, \"pct\": 0.6750788643533123, \"pct_bracket\": 0.7842345505617978}}",
       "lane_allies_json": "[]",
       "lane_enemies_json": "[]",
-      "deaths_detail_json": "[]",
+      "deaths_detail_json": "[{\"time\": 150, \"killer_cn\": \"复仇之魂\"}, {\"time\": 487, \"killer_cn\": \"克林克兹\"}, {\"time\": 637, \"killer_cn\": \"亚巴顿\"}, {\"time\": 1381, \"killer_cn\": \"狙击手\"}, {\"time\": 1639, \"killer_cn\": \"克林克兹\"}, {\"time\": 1909, \"killer_cn\": \"食人魔魔法师\"}, {\"time\": 2362, \"killer_cn\": \"狙击手\"}]",
       "average_rank": 62,
       "is_parsed": 1,
-      "synced_at": "2026-12-29 13:29:58"
+      "synced_at": "2027-01-01 05:13:28"
     },
     {
       "match_id": 9109118012,
@@ -4056,35 +4599,35 @@
       "tower_damage": 10120,
       "hero_healing": 0,
       "stuns": 0.0,
-      "obs_placed": null,
-      "sen_placed": null,
-      "obs_killed": null,
+      "obs_placed": 0,
+      "sen_placed": 2,
+      "obs_killed": 0,
       "sen_killed": null,
-      "camps_stacked": null,
+      "camps_stacked": 0,
       "rune_pickups": 0,
       "teamfight_participation": null,
-      "lh_at_10": null,
-      "dn_at_10": null,
-      "gold_at_10": null,
-      "xp_at_10": null,
+      "lh_at_10": 59,
+      "dn_at_10": 4,
+      "gold_at_10": 3334,
+      "xp_at_10": 4255,
       "lane_efficiency": null,
-      "deaths_before_10": 0,
-      "deaths_10_to_25": 0,
-      "deaths_after_25": 0,
+      "deaths_before_10": 1,
+      "deaths_10_to_25": 1,
+      "deaths_after_25": 7,
       "boots_item": null,
-      "boots_time_sec": null,
-      "first_core_item": null,
-      "first_core_time_sec": null,
+      "boots_time_sec": 392,
+      "first_core_item": "blink",
+      "first_core_time_sec": 1074,
       "shard_time_sec": null,
       "final_items_json": "[\"swift_blink\", \"harpoon\", \"mask_of_madness\", \"greater_crit\", \"monkey_king_bar\", \"sphere\", \"mind_breaker\"]",
-      "purchase_timings_json": "[]",
+      "purchase_timings_json": "[{\"item\": \"power_treads\", \"item_cn\": \"动力鞋(假腿)\", \"time_sec\": 392}, {\"item\": \"blink\", \"item_cn\": \"闪烁匕首(跳刀)\", \"time_sec\": 1074}]",
       "benchmarks_json": "{\"gold_per_min\": {\"raw\": 690, \"pct\": 0.6972549019607843, \"pct_bracket\": 0.559112770081114}, \"xp_per_min\": {\"raw\": 1107, \"pct\": 0.7215686274509804, \"pct_bracket\": 0.6420931734979543}, \"kills_per_min\": {\"raw\": 0.3811540497617787, \"pct\": 0.8219607843137255, \"pct_bracket\": 0.8242767927643385}, \"deaths_per_min\": {\"raw\": 0.14293276866066704, \"pct\": 0.6407843137254903, \"pct_bracket\": 0.4875457612518843}, \"assists_per_min\": {\"raw\": 0.3493912122816305, \"pct\": 0.8141176470588235, \"pct_bracket\": 0.86899720048812}, \"last_hits_per_min\": {\"raw\": 8.131286394917947, \"pct\": 0.4329411764705882, \"pct_bracket\": 0.14966621204507932}, \"denies_per_min\": {\"raw\": 0.06352567496029646, \"pct\": 0.18588235294117647, \"pct_bracket\": 0.15705979470246215}, \"hero_damage_per_min\": {\"raw\": 1245.4843832715721, \"pct\": 0.9615686274509804, \"pct_bracket\": 0.9551360275644246}, \"hero_healing_per_min\": {\"raw\": 0, \"pct\": 0.971764705882353, \"pct_bracket\": 0.9945445409518341}, \"tower_damage\": {\"raw\": 10120, \"pct\": 0.7364705882352941, \"pct_bracket\": 0.5955064245208528}}",
       "lane_allies_json": "[]",
       "lane_enemies_json": "[]",
-      "deaths_detail_json": "[]",
+      "deaths_detail_json": "[{\"time\": 237, \"killer_cn\": \"亚巴顿\"}, {\"time\": 1345, \"killer_cn\": \"主宰\"}, {\"time\": 2113, \"killer_cn\": \"巫医\"}, {\"time\": 2386, \"killer_cn\": \"亚巴顿\"}, {\"time\": 2499, \"killer_cn\": \"主宰\"}, {\"time\": 2749, \"killer_cn\": \"痛苦女王\"}, {\"time\": 2905, \"killer_cn\": \"npc_dota_witch_doctor_death_ward\"}, {\"time\": 3407, \"killer_cn\": \"军团指挥官\"}, {\"time\": 3618, \"killer_cn\": \"痛苦女王\"}]",
       "average_rank": 62,
       "is_parsed": 1,
-      "synced_at": "2026-12-29 13:30:00"
+      "synced_at": "2027-01-01 05:13:31"
     },
     {
       "match_id": 9109053068,
@@ -4159,7 +4702,7 @@
       "deaths_detail_json": "[]",
       "average_rank": 61,
       "is_parsed": 0,
-      "synced_at": "2026-12-29 13:30:01"
+      "synced_at": "2027-01-01 05:13:31"
     },
     {
       "match_id": 9108863779,
@@ -4234,7 +4777,7 @@
       "deaths_detail_json": "[]",
       "average_rank": 61,
       "is_parsed": 0,
-      "synced_at": "2026-12-29 13:30:01"
+      "synced_at": "2027-01-01 05:13:31"
     },
     {
       "match_id": 9108798122,
@@ -4309,7 +4852,7 @@
       "deaths_detail_json": "[]",
       "average_rank": 62,
       "is_parsed": 0,
-      "synced_at": "2026-12-29 13:30:01"
+      "synced_at": "2027-01-01 05:13:31"
     },
     {
       "match_id": 9108620563,
@@ -4384,7 +4927,7 @@
       "deaths_detail_json": "[]",
       "average_rank": 45,
       "is_parsed": 0,
-      "synced_at": "2026-12-29 13:30:01"
+      "synced_at": "2027-01-01 05:13:31"
     },
     {
       "match_id": 9107771958,
@@ -4459,7 +5002,7 @@
       "deaths_detail_json": "[]",
       "average_rank": 61,
       "is_parsed": 0,
-      "synced_at": "2026-12-29 13:30:01"
+      "synced_at": "2027-01-01 05:13:31"
     },
     {
       "match_id": 9107712729,
@@ -4534,7 +5077,7 @@
       "deaths_detail_json": "[]",
       "average_rank": 61,
       "is_parsed": 0,
-      "synced_at": "2026-12-29 13:30:01"
+      "synced_at": "2027-01-01 05:13:31"
     },
     {
       "match_id": 9107649520,
@@ -4609,7 +5152,7 @@
       "deaths_detail_json": "[]",
       "average_rank": 61,
       "is_parsed": 0,
-      "synced_at": "2026-12-29 13:30:01"
+      "synced_at": "2027-01-01 05:13:31"
     },
     {
       "match_id": 9107565271,
@@ -4684,7 +5227,7 @@
       "deaths_detail_json": "[]",
       "average_rank": 61,
       "is_parsed": 0,
-      "synced_at": "2026-12-29 13:30:01"
+      "synced_at": "2027-01-01 05:13:31"
     },
     {
       "match_id": 9106604710,
@@ -4759,7 +5302,7 @@
       "deaths_detail_json": "[]",
       "average_rank": 62,
       "is_parsed": 0,
-      "synced_at": "2026-12-29 13:30:01"
+      "synced_at": "2027-01-01 05:13:31"
     },
     {
       "match_id": 9106558289,
@@ -4834,7 +5377,7 @@
       "deaths_detail_json": "[]",
       "average_rank": 62,
       "is_parsed": 0,
-      "synced_at": "2026-12-29 13:30:01"
+      "synced_at": "2027-01-01 05:13:31"
     },
     {
       "match_id": 9106507706,
@@ -4909,7 +5452,7 @@
       "deaths_detail_json": "[]",
       "average_rank": 61,
       "is_parsed": 0,
-      "synced_at": "2026-12-29 13:30:01"
+      "synced_at": "2027-01-01 05:13:31"
     },
     {
       "match_id": 9106434480,
@@ -4984,7 +5527,7 @@
       "deaths_detail_json": "[]",
       "average_rank": 52,
       "is_parsed": 0,
-      "synced_at": "2026-12-29 13:30:01"
+      "synced_at": "2027-01-01 05:13:31"
     },
     {
       "match_id": 9105319317,
@@ -5059,7 +5602,7 @@
       "deaths_detail_json": "[{\"time\": 81, \"killer_cn\": \"宙斯\"}, {\"time\": 412, \"killer_cn\": \"暗夜魔王\"}, {\"time\": 657, \"killer_cn\": \"混沌骑士\"}, {\"time\": 837, \"killer_cn\": \"混沌骑士\"}, {\"time\": 1178, \"killer_cn\": \"混沌骑士\"}, {\"time\": 1446, \"killer_cn\": \"痛苦女王\"}, {\"time\": 1568, \"killer_cn\": \"痛苦女王\"}, {\"time\": 1880, \"killer_cn\": \"混沌骑士\"}, {\"time\": 2288, \"killer_cn\": \"宙斯\"}]",
       "average_rank": 61,
       "is_parsed": 1,
-      "synced_at": "2026-12-29 13:30:01"
+      "synced_at": "2027-01-01 05:13:31"
     },
     {
       "match_id": 9105239085,
@@ -5134,7 +5677,7 @@
       "deaths_detail_json": "[{\"time\": 9, \"killer_cn\": \"恐怖利刃\"}, {\"time\": 55, \"killer_cn\": \"暗影恶魔\"}, {\"time\": 352, \"killer_cn\": \"恐怖利刃\"}, {\"time\": 458, \"killer_cn\": \"恐怖利刃\"}, {\"time\": 539, \"killer_cn\": \"恐怖利刃\"}, {\"time\": 650, \"killer_cn\": \"齐天大圣\"}, {\"time\": 802, \"killer_cn\": \"暗影恶魔\"}, {\"time\": 1175, \"killer_cn\": \"恐怖利刃\"}, {\"time\": 1328, \"killer_cn\": \"亚巴顿\"}, {\"time\": 1733, \"killer_cn\": \"恐怖利刃\"}, {\"time\": 2020, \"killer_cn\": \"帕吉\"}, {\"time\": 2256, \"killer_cn\": \"恐怖利刃\"}, {\"time\": 2469, \"killer_cn\": \"恐怖利刃\"}]",
       "average_rank": 54,
       "is_parsed": 1,
-      "synced_at": "2026-12-29 13:30:01"
+      "synced_at": "2027-01-01 05:13:31"
     },
     {
       "match_id": 9102812912,
@@ -5209,7 +5752,7 @@
       "deaths_detail_json": "[{\"time\": 521, \"killer_cn\": \"剃刀\"}, {\"time\": 714, \"killer_cn\": \"全能骑士\"}, {\"time\": 927, \"killer_cn\": \"斯拉达\"}, {\"time\": 1098, \"killer_cn\": \"力丸\"}, {\"time\": 1280, \"killer_cn\": \"全能骑士\"}, {\"time\": 1390, \"killer_cn\": \"力丸\"}, {\"time\": 1630, \"killer_cn\": \"全能骑士\"}, {\"time\": 1789, \"killer_cn\": \"力丸\"}]",
       "average_rank": 53,
       "is_parsed": 1,
-      "synced_at": "2026-12-29 13:30:01"
+      "synced_at": "2027-01-01 05:13:32"
     },
     {
       "match_id": 9102759641,
@@ -5277,14 +5820,14 @@
       "first_core_time_sec": 963,
       "shard_time_sec": null,
       "final_items_json": "[\"blink\", \"magic_wand\", \"consecrated_wraps\", \"tranquil_boots\", \"ward_observer\", \"psychic_headband\"]",
-      "purchase_timings_json": "[{\"item\": \"tranquil_boots\", \"item_cn\": \"静谧之靴(绿鞋)\", \"time_sec\": 509}, {\"item\": \"blink\", \"item_cn\": \"闪烁匕首(跳刀)\", \"time_sec\": 963}, {\"item\": \"consecrated_wraps\", \"item_cn\": \"圣化裹布(Consecrated Wraps)\", \"time_sec\": 1485}]",
+      "purchase_timings_json": "[{\"item\": \"tranquil_boots\", \"item_cn\": \"静谧之靴(绿鞋)\", \"time_sec\": 509}, {\"item\": \"blink\", \"item_cn\": \"闪烁匕首(跳刀)\", \"time_sec\": 963}, {\"item\": \"consecrated_wraps\", \"item_cn\": \"圣化裹布\", \"time_sec\": 1485}]",
       "benchmarks_json": "{\"gold_per_min\": {\"raw\": 289, \"pct\": 0.12467532467532468, \"pct_bracket\": 0.10108991825613078}, \"xp_per_min\": {\"raw\": 463, \"pct\": 0.16883116883116883, \"pct_bracket\": 0.12356948228882834}, \"kills_per_min\": {\"raw\": 0.16375545851528384, \"pct\": 0.43376623376623374, \"pct_bracket\": 0.43474114441416895}, \"deaths_per_min\": {\"raw\": 0.425764192139738, \"pct\": 0.038961038961038974, \"pct_bracket\": 0.04455040871934601}, \"assists_per_min\": {\"raw\": 0.36026200873362446, \"pct\": 0.6233766233766234, \"pct_bracket\": 0.5867847411444141}, \"last_hits_per_min\": {\"raw\": 1.2117903930131004, \"pct\": 0.06233766233766234, \"pct_bracket\": 0.06893732970027248}, \"denies_per_min\": {\"raw\": 0.0982532751091703, \"pct\": 0.4805194805194805, \"pct_bracket\": 0.4539509536784741}, \"hero_damage_per_min\": {\"raw\": 343.88646288209605, \"pct\": 0.2025974025974026, \"pct_bracket\": 0.17057220708446866}, \"hero_healing_per_min\": {\"raw\": 0, \"pct\": 0.8961038961038961, \"pct_bracket\": 0.9583106267029973}, \"tower_damage\": {\"raw\": 0, \"pct\": 0.19220779220779222, \"pct_bracket\": 0.341008174386921}}",
       "lane_allies_json": "[{\"hero_cn\": \"玛尔斯\"}]",
       "lane_enemies_json": "[{\"hero_cn\": \"天涯墨客\"}, {\"hero_cn\": \"斯温\"}]",
       "deaths_detail_json": "[{\"time\": 35, \"killer_cn\": \"斯温\"}, {\"time\": 109, \"killer_cn\": \"天涯墨客\"}, {\"time\": 702, \"killer_cn\": \"混沌骑士\"}, {\"time\": 748, \"killer_cn\": \"混沌骑士\"}, {\"time\": 1080, \"killer_cn\": \"斯温\"}, {\"time\": 1256, \"killer_cn\": \"斯温\"}, {\"time\": 1312, \"killer_cn\": \"天涯墨客\"}, {\"time\": 1356, \"killer_cn\": \"斯温\"}, {\"time\": 1452, \"killer_cn\": \"瘟疫法师\"}, {\"time\": 1494, \"killer_cn\": \"瘟疫法师\"}, {\"time\": 1625, \"killer_cn\": \"天涯墨客\"}, {\"time\": 1645, \"killer_cn\": \"混沌骑士\"}, {\"time\": 1766, \"killer_cn\": \"混沌骑士\"}]",
       "average_rank": 52,
       "is_parsed": 1,
-      "synced_at": "2026-12-29 13:30:01"
+      "synced_at": "2027-01-01 05:13:32"
     },
     {
       "match_id": 9102682581,
@@ -5359,7 +5902,7 @@
       "deaths_detail_json": "[{\"time\": 404, \"killer_cn\": \"露娜\"}, {\"time\": 543, \"killer_cn\": \"远古冰魄\"}, {\"time\": 926, \"killer_cn\": \"虚无之灵\"}, {\"time\": 1070, \"killer_cn\": \"露娜\"}, {\"time\": 1156, \"killer_cn\": \"虚无之灵\"}, {\"time\": 1417, \"killer_cn\": \"食人魔魔法师\"}]",
       "average_rank": 54,
       "is_parsed": 1,
-      "synced_at": "2026-12-29 13:30:01"
+      "synced_at": "2027-01-01 05:13:32"
     },
     {
       "match_id": 9099827061,
@@ -5427,14 +5970,14 @@
       "first_core_time_sec": 1406,
       "shard_time_sec": 1908,
       "final_items_json": "[\"essence_distiller\", \"magic_wand\", \"consecrated_wraps\", \"boots\", \"ward_sentry\", \"idol_of_screeauk\"]",
-      "purchase_timings_json": "[{\"item\": \"consecrated_wraps\", \"item_cn\": \"圣化裹布(Consecrated Wraps)\", \"time_sec\": 1406}, {\"item\": \"aghanims_shard\", \"item_cn\": \"阿哈利姆魔晶\", \"time_sec\": 1908}, {\"item\": \"essence_distiller\", \"item_cn\": \"精华蒸馏器(Essence Distiller)\", \"time_sec\": 2221}, {\"item\": \"force_staff\", \"item_cn\": \"原力法杖(推推)\", \"time_sec\": 2537}]",
+      "purchase_timings_json": "[{\"item\": \"consecrated_wraps\", \"item_cn\": \"圣化裹布\", \"time_sec\": 1406}, {\"item\": \"aghanims_shard\", \"item_cn\": \"阿哈利姆魔晶\", \"time_sec\": 1908}, {\"item\": \"essence_distiller\", \"item_cn\": \"精华蒸馏器\", \"time_sec\": 2221}, {\"item\": \"force_staff\", \"item_cn\": \"原力法杖(推推)\", \"time_sec\": 2537}]",
       "benchmarks_json": "{\"gold_per_min\": {\"raw\": 285, \"pct\": 0.10468478889531521, \"pct_bracket\": 0.09463607948202724}, \"xp_per_min\": {\"raw\": 549, \"pct\": 0.2128397917871602, \"pct_bracket\": 0.19814690779191785}, \"kills_per_min\": {\"raw\": 0.06885998469778118, \"pct\": 0.08849045691150954, \"pct_bracket\": 0.07945411922304085}, \"deaths_per_min\": {\"raw\": 0.13771996939556236, \"pct\": 0.6969346443030653, \"pct_bracket\": 0.6856999330207636}, \"assists_per_min\": {\"raw\": 0.2754399387911247, \"pct\": 0.4025448235974552, \"pct_bracket\": 0.360934360348292}, \"last_hits_per_min\": {\"raw\": 1.2394797245600613, \"pct\": 0.05436668594563331, \"pct_bracket\": 0.07657959365929895}, \"denies_per_min\": {\"raw\": 0.13771996939556236, \"pct\": 0.5211104684788895, \"pct_bracket\": 0.5178611297164546}, \"hero_damage_per_min\": {\"raw\": 339.31905126243305, \"pct\": 0.11798727588201273, \"pct_bracket\": 0.10370618441616432}, \"hero_healing_per_min\": {\"raw\": 2.2953328232593724, \"pct\": 0.8126084441873915, \"pct_bracket\": 0.848989729850413}, \"tower_damage\": {\"raw\": 3701, \"pct\": 0.5928282244071718, \"pct_bracket\": 0.5830542531815137}}",
       "lane_allies_json": "[{\"hero_cn\": \"斧王\"}]",
       "lane_enemies_json": "[{\"hero_cn\": \"小小\"}, {\"hero_cn\": \"巫妖\"}]",
       "deaths_detail_json": "[{\"time\": 969, \"killer_cn\": \"小小\"}, {\"time\": 1344, \"killer_cn\": \"小小\"}, {\"time\": 1601, \"killer_cn\": \"小小\"}, {\"time\": 1657, \"killer_cn\": \"小小\"}, {\"time\": 2171, \"killer_cn\": \"末日使者\"}, {\"time\": 2361, \"killer_cn\": \"小小\"}]",
       "average_rank": 53,
       "is_parsed": 1,
-      "synced_at": "2026-12-29 13:30:01"
+      "synced_at": "2027-01-01 05:13:34"
     }
   ]
 }

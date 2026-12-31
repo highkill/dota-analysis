@@ -156,6 +156,16 @@ def _unit_name_cn(raw_name: str, npc_to_cn: Dict[str, str]) -> str:
         return "兽王战鹰"
     if "beastmaster_boar" in low or low.endswith("_boar"):
         return "兽王豪猪"
+    if "eidolon" in low:
+        return "小谜团"
+    if "furion_treant" in low or low.endswith("_treant"):
+        return "先知树人"
+    if "forged_spirit" in low:
+        return "熔炉火人"
+    if "plague_ward" in low:
+        return "瘟疫蛇棒"
+    if "ice_spire" in low:
+        return "寒冰尖柱"
     if "creep_badguys" in low:
         return "夜魇线上小兵"
     if "creep_goodguys" in low:
@@ -1220,7 +1230,7 @@ class NarrativeFeatureExtractor:
                             t_ms,
                             MicroActionStep(
                                 t, False, atk_cn or "敌方", "受控",
-                                f"被【{atk_cn or '敌方'}】控制/沉默命中（{get_ability_cn(mod_raw)}）",
+                                f"控制/沉默命中了你（{get_ability_cn(mod_raw)}）",
                                 vit_s, is_warning=True, actor_team="enemy", involves_me=True,
                             ),
                         ))
@@ -1247,7 +1257,7 @@ class NarrativeFeatureExtractor:
                             timed_steps.append((
                                 t_ms,
                                 MicroActionStep(
-                                    t, False, atk_cn, "承伤", f"承受【{atk_cn}】{val} 点爆发伤害（{inf_cn}）", "",
+                                    t, False, atk_cn, "承伤", f"对你造成 {val} 点爆发伤害（{inf_cn}）", "",
                                     is_warning=(val >= 240), actor_team="enemy", involves_me=True,
                                 ),
                             ))
@@ -1258,7 +1268,7 @@ class NarrativeFeatureExtractor:
                         timed_steps.append((
                             t_ms,
                             MicroActionStep(
-                                t, False, atk_cn or "敌方", "阵亡", f"你遭到【{atk_cn or '敌方'}】击杀阵亡！", "",
+                                t, False, atk_cn or "敌方", "阵亡", "将你击杀阵亡！", "",
                                 is_warning=True, actor_team="enemy", involves_me=True,
                             ),
                         ))
@@ -1274,7 +1284,7 @@ class NarrativeFeatureExtractor:
                         timed_steps.append((
                             t_ms,
                             MicroActionStep(
-                                t, False, atk_cn or "敌方", "友军阵亡", f"队友【{tgt_cn}】被【{atk_cn or '敌方'}】击杀", "",
+                                t, False, atk_cn or "敌方", "友军阵亡", f"击杀了队友【{tgt_cn}】", "",
                                 actor_team="enemy", involves_me=True,
                             ),
                         ))

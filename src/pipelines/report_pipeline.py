@@ -84,6 +84,15 @@ class PeriodicReportPipeline:
         chosen: List[Tuple[str, int]] = []
         used: set[int] = set()
 
+        # 0. Honor user-requested / pinned featured matches first (even if unparsed on OpenDota, .dem L3 will parse them!)
+        all_by_id = {int(m["match_id"]): m for m in matches}
+        for pin_spec in self.cfg.get("match_filter", {}).get("pinned_featured_matches", []):
+            pmid = int(pin_spec["match_id"])
+            ptag = str(pin_spec.get("tag") or "指定重点对局深度复盘")
+            if pmid in all_by_id and pmid not in used and len(chosen) < max_count:
+                chosen.append((ptag, pmid))
+                used.add(pmid)
+
         # 1. Painful loss (prioritize recent 12 games first, then benchmark hero, then duration)
         losses_good_kp = [
             m for m in pool
@@ -186,8 +195,8 @@ class PeriodicReportPipeline:
         if not matches:
             raise RuntimeError("数据库中无有效对局，请先运行 `python main.py sync`。")
 
-        # Process featured 3~4 deep review matches (optionally downloading & parsing native .dem!)
-        selected_specs = self.select_representative_matches(matches, max_count=4)
+        # Process featured 4~5 deep review matches (optionally downloading & parsing native .dem!)
+        selected_specs = self.select_representative_matches(matches, max_count=5)
         deep_reviews: List[Tuple[str, MatchFeatureBundle, MatchStrategyReport]] = []
         for tag_label, mid in selected_specs:
             fb, s_rep, _ = self.single_reviewer.process_match(
@@ -199,6 +208,9 @@ class PeriodicReportPipeline:
                 out_dir=self.assembler.matches_report_dir,
             )
             deep_reviews.append((tag_label, fb, s_rep))
+
+        # Refresh matches from SQLite so any newly L3-backfilled match (e.g. CN cluster unparsed match) carries full parsed stats
+        matches = self.repo.get_matches(limit=lim)
 
         base_analysis = self.base_analyzer.analyze(matches)
         tactical_rows = self.repo.get_tactical_metrics([int(m["match_id"]) for m in matches])

@@ -124,6 +124,78 @@ class TestModule1Ingestion(unittest.TestCase):
             self.assertEqual(len(bundle.dem_combat_events), 2)
             self.assertEqual(bundle.dem_combat_events[0]["ability"], "grimstroke_dark_artistry")
 
+    def test_cn_perfect_world_replay_url_fallback_and_v5_backfill(self) -> None:
+        # 1. CN Perfect World cluster (>=210) prioritizes .dota2.com.cn over .valve.net
+        cn_urls = DemIngestor._candidate_replay_urls("http://replay308.valve.net/570/9180793115_281319361.dem.bz2")
+        self.assertEqual(cn_urls[0], "http://replay308.dota2.com.cn/570/9180793115_281319361.dem.bz2")
+        self.assertEqual(cn_urls[1], "http://replay308.valve.net/570/9180793115_281319361.dem.bz2")
+
+        sea_urls = DemIngestor._candidate_replay_urls("http://replay154.valve.net/570/9178217866_111.dem.bz2")
+        self.assertEqual(sea_urls[0], "http://replay154.valve.net/570/9178217866_111.dem.bz2")
+
+        # 2. Unparsed OpenDota match (version=None) upgrades to full L3_DEM with minute arrays, wards, purchases & teamfights
+        unparsed = {
+            "match_id": 9003,
+            "start_time": 1798700000,
+            "duration": 1800,
+            "radiant_win": False,
+            "patch": 59,
+            "players": [
+                {"player_slot": 0, "account_id": 1001, "hero_id": 119, "kills": 2, "deaths": 4, "assists": 5},
+                {"player_slot": 131, "account_id": 173389887, "hero_id": 121, "kills": 4, "deaths": 2, "assists": 12},
+            ],
+        }
+        bundle = self.ingestor.normalize_match_json(unparsed)
+        self.assertEqual(bundle.data_tier, DataTier.L1_BASIC)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            dem_ing = DemIngestor(replays_dir=Path(tmp) / "replays", traces_dir=Path(tmp) / "traces")
+            trace_file = dem_ing.get_cached_trace_path(9003)
+            trace_file.write_text(
+                json.dumps(
+                    {
+                        "schema_version": 5,
+                        "game_start_time": 90,
+                        "tick_positions": {
+                            "300": [{"slot": 8, "hero_id": 121, "x": 150.0, "y": 95.0, "hp": 700, "max_hp": 800, "mana": 400, "max_mana": 500, "alive": True, "level": 4}]
+                        },
+                        "dem_minute_stats": {
+                            "0": [[0, 600, 600, 0, 0, 0, 0], [8, 600, 600, 0, 0, 0, 0]],
+                            "10": [[0, 2800, 2600, 3100, 22, 2, 0], [8, 3400, 3200, 3800, 18, 3, 2]],
+                        },
+                        "dem_purchases": [
+                            {"time_sec": 650, "slot": 8, "key": "arcane_boots"},
+                            {"time_sec": 1150, "slot": 8, "key": "glimmer_cape"},
+                        ],
+                        "dem_wards": [
+                            {"ward_type": "observer", "team": 3, "slot": 8, "placed_sec": 720, "left_sec": 1080, "x": 112.0, "y": 140.0},
+                            {"ward_type": "sentry", "team": 3, "slot": 8, "placed_sec": 725, "x": 113.0, "y": 141.0},
+                        ],
+                        "dem_towers": [
+                            {"team": 2, "key": "dota_goodguys_tower1_top", "x": 75.1, "y": 144.6, "destroyed_sec": 410}
+                        ],
+                        "dem_objectives": [{"time": 1200, "type": "CHAT_MESSAGE_ROSHAN_KILL"}],
+                        "dem_combat_events": [
+                            {"time_sec": 500, "time_ms": 500100, "kind": "ability", "slot": 8, "attacker": "npc_dota_hero_grimstroke", "ability": "grimstroke_dark_artistry"},
+                            {"time_sec": 505, "time_ms": 505000, "kind": "kill", "slot": 0, "attacker": "npc_dota_hero_grimstroke", "attacker_slot": 8, "target": "npc_dota_hero_dark_willow", "target_slot": 0},
+                            {"time_sec": 512, "time_ms": 512000, "kind": "kill", "slot": 8, "attacker": "npc_dota_hero_dark_willow", "attacker_slot": 0, "target": "npc_dota_hero_grimstroke", "target_slot": 8},
+                        ],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            dem_ing.enrich_bundle(bundle, auto_download=False)
+            self.assertEqual(bundle.data_tier, DataTier.L3_DEM)
+            self.assertEqual(len(bundle.radiant_gold_adv), 2)
+            self.assertEqual(bundle.radiant_gold_adv[1], -600)
+            me = bundle.find_player(173389887)
+            self.assertEqual(me.obs_placed, 1)
+            self.assertEqual(me.sen_placed, 1)
+            self.assertEqual(me.camps_stacked, 2)
+            self.assertEqual(len(me.purchase_log), 2)
+            self.assertEqual(len(bundle.objectives), 2)
+            self.assertEqual(len(bundle.raw_teamfights), 1)
+
     def test_real_cached_match_9159817415_if_present(self) -> None:
         real_path = Path("data/raw/matches/9159817415.json")
         if not real_path.exists():
